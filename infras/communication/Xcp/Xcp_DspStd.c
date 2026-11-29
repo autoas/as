@@ -33,9 +33,10 @@ Std_ReturnType Xcp_DspConnect(Xcp_MsgContextType *msgContext, Xcp_NegativeRespon
       }
       /* report max CTO data length */
       msgContext->ResData[2] = XCP_PATCKET_MAX_SIZE;
-      /* report max DTO data length */
-      msgContext->ResData[3] = 0;
-      msgContext->ResData[4] = XCP_PATCKET_MAX_SIZE;
+      /* report max DTO data length (WORD in the byte order reported by BYTE_ORDER),
+       * ref ASAM XCP Part 2 CONNECT response: RESOURCE, COMM_MODE_BASIC, MAX_CTO,
+       * MAX_DTO (WORD), PROTOCOL_VERSION, TRANSPORT_VERSION */
+      Xcp_SetU16(&msgContext->ResData[3], XCP_PATCKET_MAX_SIZE);
       /* report msb of protocol layer version number */
       msgContext->ResData[5] = 1;
       /* report msb of transport layer version number */
@@ -134,12 +135,19 @@ Std_ReturnType Xcp_DspUnlock(Xcp_MsgContextType *msgContext, Xcp_NegativeRespons
 Std_ReturnType Xcp_DspGetStatus(Xcp_MsgContextType *msgContext, Xcp_NegativeResponseCodeType *nrc) {
   Std_ReturnType ret = E_OK;
   Xcp_ContextType *context = Xcp_GetContext();
+  P2CONST(Xcp_ConfigType, AUTOMATIC, XCP_CONST) config = Xcp_GetConfig();
+  uint16_t i;
 
   msgContext->ResData[0] = 0;                       /* Session Status */
-  msgContext->ResData[1] = context->LockedResource; /* Protect */
-  msgContext->ResData[2] = 0;                       /* Reserved */
-  msgContext->ResData[3] = 0;                       /* Session Configuration ID */
+  msgContext->ResData[1] = context->LockedResource; /* Resource Protection Status */
+  msgContext->ResData[2] = 0;                       /* Session Status 2 (not supported) */
+  msgContext->ResData[3] = 0; /* Session Configuration ID (not supported, WORD) */
   msgContext->ResData[4] = 0;
+  for (i = 0; i < config->NumOfDaqList; i++) {
+    if (XCP_DAQ_START == config->DaqContexts[i].State) {
+      msgContext->ResData[0] |= XCP_SESSION_STATUS_DAQ_RUNNING; /* SESSION_STATUS.DAQ_RUNNING */
+    }
+  }
   msgContext->ResDataLen = 5;
   return ret;
 }

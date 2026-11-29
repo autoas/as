@@ -320,6 +320,21 @@ boolean Xcp_HasFreePacket(void) {
   return (NULL != SLIST_FIRST(&xcpPacketPool.head));
 }
 
+/* ASAM XCP Part 2: SYNCH aborts any in-progress command and discards all
+ * queued commands for re-synchronization */
+static void Xcp_AbortPending(void) {
+  Xcp_ContextType *context = Xcp_GetContext();
+  Xcp_PacketType *packet;
+
+  EnterCritical();
+  while (NULL != (packet = STAILQ_FIRST(&context->RxPackets))) {
+    STAILQ_REMOVE_HEAD(&context->RxPackets, entry);
+    Xcp_FreePacket(packet);
+  }
+  ExitCritical();
+  context->CurService = NULL;
+}
+
 Xcp_PacketType *Xcp_AllocPacket(void) {
   return (Xcp_PacketType *)mp_alloc(&xcpPacketPool);
 }
@@ -354,8 +369,14 @@ void Xcp_RxIndication(uint8_t channel, const PduInfoType *pduInfoPtr) {
 
   if (XCP_INVALID_CHL == context->ActiveChannel) {
     if (XCP_PID_CMD_STD_CONNECT != pduInfoPtr->SduDataPtr[0]) {
-      ASLOG(XCPE, ("[%d] Xcp no connection established for command %02X\n", channel,
-                   pduInfoPtr->SduDataPtr[0]));
+      if (XCP_PID_CMD_STD_SYNCH == pduInfoPtr->SduDataPtr[0]) {
+        /* ASAM XCP Part 2: SYNCH shall always be answered with ERR_CMD_SYNCH,
+         * even when no connection is established */
+        nrc = XCP_E_CMD_SYNC;
+      } else {
+        ASLOG(XCPE, ("[%d] Xcp no connection established for command %02X\n", channel,
+                     pduInfoPtr->SduDataPtr[0]));
+      }
       ret = E_NOT_OK;
     } else {
       /* mark this channel as active channel for now */
@@ -374,6 +395,14 @@ void Xcp_RxIndication(uint8_t channel, const PduInfoType *pduInfoPtr) {
       ASLOG(XCPE, ("[%d] packet too big\n", channel));
       ret = E_NOT_OK;
     }
+  }
+
+  if ((E_OK == ret) && (XCP_PID_CMD_STD_SYNCH == pduInfoPtr->SduDataPtr[0])) {
+    /* ASAM XCP Part 2: SYNCH is always answered with ERR_CMD_SYNCH, in any
+     * state, and aborts/discards any in-progress or queued command */
+    Xcp_AbortPending();
+    nrc = XCP_E_CMD_SYNC;
+    ret = E_NOT_OK;
   }
 
   if (E_OK == ret) {

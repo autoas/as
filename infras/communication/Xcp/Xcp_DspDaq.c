@@ -16,10 +16,6 @@
 #define AS_LOG_DAQ 1
 #define AS_LOG_DAQE 3
 
-#define XCP_DAQ_STOP 0
-#define XCP_DAQ_START 1
-#define XCP_DAQ_SELECT 2
-
 #define XCP_DAQ_STOP_ALL 0
 #define XCP_DAQ_START_SELECT 1
 #define XCP_DAQ_STOP_SELECT 2
@@ -586,15 +582,19 @@ Std_ReturnType Xcp_DspGetDAQProcessorInfo(Xcp_MsgContextType *msgContext,
   Std_ReturnType ret = E_OK;
   P2CONST(Xcp_ConfigType, AUTOMATIC, XCP_CONST) config = Xcp_GetConfig();
 
+  /* response layout per ASAM XCP Part 2: DAQ_PROPERTIES, MAX_DAQ (WORD),
+   * MAX_EVENT_CHANNEL (WORD), MIN_DAQ (BYTE), DAQ_KEY_BYTE (BYTE) */
   msgContext->ResData[0] = XCP_DAQ_CONFIG_TYPE_STATIC | XCP_DAQ_PRESCALER_SUPPORTED |
                            XCP_DAQ_PID_OFF_SUPPORTED; /* PROPERTIES */
   if (XCP_MAX_DAQ > XCP_MIN_DAQ) {
     msgContext->ResData[0] |= XCP_DAQ_CONFIG_TYPE_DYNAMIC;
   }
   Xcp_SetU16(&msgContext->ResData[1], XCP_MAX_DAQ);
-  msgContext->ResData[3] = 0; /* MAX_EVENT_CHANNEL */
-  msgContext->ResData[4] = config->NumOfEvChls;
-  Xcp_SetU16(&msgContext->ResData[5], XCP_MIN_DAQ);
+  Xcp_SetU16(&msgContext->ResData[3], config->NumOfEvChls);
+  msgContext->ResData[5] = (uint8_t)XCP_MIN_DAQ;
+  /* DAQ_KEY_BYTE: absolute ODT number identification, default optimisation,
+   * no address extension, no packed mode */
+  msgContext->ResData[6] = 0x00;
   msgContext->ResDataLen = 7;
 
   return ret;
@@ -604,13 +604,16 @@ Std_ReturnType Xcp_DspGetDAQResolutionInfo(Xcp_MsgContextType *msgContext,
                                            Xcp_NegativeResponseCodeType *nrc) {
   Std_ReturnType ret = E_OK;
 
+  /* response layout per ASAM XCP Part 2: GRANULARITY_ODT_SIZE_DAQ,
+   * MAX_ODT_SIZE_DAQ, GRANULARITY_ODT_SIZE_STIM, MAX_ODT_SIZE_STIM,
+   * TIMESTAMP_MODE, TIMESTAMP_TICKS (WORD) */
   msgContext->ResData[0] = 1; /* GRANULARITY_ODT_SIZE_DAQ_ODT */
   msgContext->ResData[1] = 8; /* MAX_SIZE_DAT_ODT */
   msgContext->ResData[2] = 0; /* GRANULARITY_ODT_SIZE_STIM_ODT */
   msgContext->ResData[3] = 0; /* MAX_SIZE_STIM_ODT */
   msgContext->ResData[4] = 0; /* TIMESTAMP_MODE */
-  msgContext->ResData[5] = 0; /* MIN_DAQ */
-  msgContext->ResData[6] = 0; /* TIMESTAMP_TICKS */
+  msgContext->ResData[5] = 0; /* TIMESTAMP_TICKS (WORD, little byte) */
+  msgContext->ResData[6] = 0; /* TIMESTAMP_TICKS (WORD, big byte) */
   msgContext->ResDataLen = 7;
 
   return ret;
@@ -682,15 +685,24 @@ Std_ReturnType Xcp_DspGetDAQEventInfo(Xcp_MsgContextType *msgContext,
       msgContext->ResData[1] = 0xFF;             /* MAX_DAQ: unlimit as each DAQ has a timer */
       msgContext->ResData[2] = 0;                /* Length: event channel name is not supported */
       timeMs = config->EvChls[eventChannelNumber].TimeCycle * XCP_MAIN_FUNCTION_PERIOD;
+      /* ASAM XCP Part 2 GET_DAQ_EVENT_INFO: TIME_CYCLE (BYTE) plus TIME_UNIT
+       * (BYTE) shall report the event period exactly, i.e. choose the largest
+       * unit that keeps TIME_CYCLE <= 255.  The previous implementation always
+       * reported the 10ms unit for periods >= 2550ms, which both misstated the
+       * period (10x off) and truncated TIME_CYCLE (e.g. 100000ms/100 = 1000
+       * does not fit into a BYTE). */
       if (timeMs < 255) {
         msgContext->ResData[3] = timeMs;                 /* Time Cycle */
         msgContext->ResData[4] = XCP_TIMESTAMP_UNIT_1MS; /* Time Unit */
       } else if (timeMs < 2550) {
         msgContext->ResData[3] = timeMs / 10;             /* Time Cycle */
         msgContext->ResData[4] = XCP_TIMESTAMP_UNIT_10MS; /* Time Unit */
+      } else if (timeMs < 25500) {
+        msgContext->ResData[3] = timeMs / 100;             /* Time Cycle */
+        msgContext->ResData[4] = XCP_TIMESTAMP_UNIT_100MS; /* Time Unit */
       } else {
-        msgContext->ResData[3] = timeMs / 100;            /* Time Cycle */
-        msgContext->ResData[4] = XCP_TIMESTAMP_UNIT_10MS; /* Time Unit */
+        msgContext->ResData[3] = timeMs / 1000;         /* Time Cycle */
+        msgContext->ResData[4] = XCP_TIMESTAMP_UNIT_1S; /* Time Unit */
       }
       msgContext->ResData[5] = 0; /* Priority: not supported */
       msgContext->ResDataLen = 6;
@@ -749,6 +761,9 @@ Std_ReturnType Xcp_DspAllocDAQ(Xcp_MsgContextType *msgContext, Xcp_NegativeRespo
         pDaq->MaxOdt = XCP_DAQ_LIST_ALLOCATED;
         pDaq->Odts = NULL;
       }
+      /* response per ASAM XCP Part 2: DAQ_LIST_NUMBER_FIRST (WORD) */
+      Xcp_SetU16(&msgContext->ResData[0], XCP_MIN_DAQ);
+      msgContext->ResDataLen = 2;
     }
   }
 
@@ -789,6 +804,10 @@ Std_ReturnType Xcp_DspAllocODT(Xcp_MsgContextType *msgContext, Xcp_NegativeRespo
         } else {
           pDaq->Odts = pOdts;
           pDaq->MaxOdt = odtCount;
+          /* response per ASAM XCP Part 2: ODT_NUMBER_FIRST (WORD); ODT numbers
+           * are relative to the DAQ list and always start from 0 here */
+          Xcp_SetU16(&msgContext->ResData[0], 0);
+          msgContext->ResDataLen = 2;
         }
       }
     }
@@ -840,6 +859,12 @@ Std_ReturnType Xcp_DspAllocODTEntry(Xcp_MsgContextType *msgContext,
         } else {
           pDaq->Odts[odtNumber].OdtEntries = pEntries;
           pDaq->Odts[odtNumber].EntryMaxSize = odtEntryCount;
+          /* response per ASAM XCP Part 2: ODT_NUMBER_FIRST (WORD),
+           * ODT_ENTRY_NUMBER_FIRST (WORD); entry numbers are relative to the
+           * ODT and always start from 0 here */
+          Xcp_SetU16(&msgContext->ResData[0], odtNumber);
+          Xcp_SetU16(&msgContext->ResData[2], 0);
+          msgContext->ResDataLen = 4;
         }
       }
     }

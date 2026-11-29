@@ -103,6 +103,16 @@
 #define XCP_PATCKET_MAX_SIZE 8u
 #endif
 
+/* DAQ list running states, ref ASAM XCP Part 2 SET_DAQ_LIST_MODE / START_STOP */
+#define XCP_DAQ_STOP 0
+#define XCP_DAQ_START 1
+#define XCP_DAQ_SELECT 2
+
+/* SESSION_STATUS bits, ref ASAM XCP Part 2 GET_STATUS response */
+#define XCP_SESSION_STATUS_RESUME 0x20u
+#define XCP_SESSION_STATUS_DAQ_RUNNING 0x40u
+
+
 #ifndef XCP_CACHE_SIZE
 #define XCP_CACHE_SIZE 32u
 #endif
