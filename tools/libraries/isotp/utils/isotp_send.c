@@ -24,7 +24,10 @@ static void usage(char *prog) {
          "\tdevice: protocol.device, for examples, \"CAN.simulator\", \"LIN.simulator\".\n"
          "\tfor J1939Tp: txid = txDT, rxid = rxDT, and follow options required\n"
          "\t-c txCM -f txFC -s txDirect -C rxCM -F rxFC -S rxDirect -j [CMDT|BAM]\n"
-         "\t-V version: 1 for CAN ISO-TP v1, 2 for CAN ISO-TP v2 (default)\n",
+         "\t-g TxPGN[,RxPGN]: a single PGN is used for both TX and RX\n"
+         "\t-G TxPGN[,RxPGN]: dynamically change TX/RX PGN after the instance is created\n"
+         "\t-V version: 1 for CAN ISO-TP v1, 2 for CAN ISO-TP v2 (default)\n"
+         "\t-h print this help\n",
          prog);
 }
 
@@ -50,7 +53,14 @@ int main(int argc, char *argv[]) {
   uint32_t txCM = 0x17ECFFE8, txDirect = 0x17FECAE8, txFC = 0x17ECFFE9;
   uint16_t N_TA = 0xFFFF;
   uint32_t delayUs = 0;
-  uint32_t PgPGN = 0;
+  uint32_t TxPgPGN = 0;
+  uint32_t RxPgPGN = 0;
+  uint32_t setTxPgPGN = 0;
+  uint32_t setRxPgPGN = 0;
+  uint32_t getTxPgPGN = 0;
+  uint32_t getRxPgPGN = 0;
+  int setPgn = 0;
+  char *comma;
   int linkLayerDataLength = 8;
   int length = 0;
   uint8_t data[4095];
@@ -66,10 +76,11 @@ int main(int argc, char *argv[]) {
   IsoTp_ParameterType params;
   static const uint8_t testerKeep[2] = {0x3E, 0x00 | 0x80};
   IsoTp_CanVersionType version = ISOTP_CAN_V2;
+  const char *jprotocolName = "BAM";
 
   memset(&params, 0, sizeof(IsoTp_ParameterType));
   opterr = 0;
-  while ((ch = getopt(argc, argv, "b:d:D:g:l:n:p:r:t:v:V:T:wec:C:f:F:s:S:j:q")) != -1) {
+  while ((ch = getopt(argc, argv, "b:d:D:g:G:l:n:p:r:t:v:V:T:wec:C:f:F:s:S:j:qh")) != -1) {
     switch (ch) {
     case 'b':
       baudrate = toU32(optarg);
@@ -85,7 +96,27 @@ int main(int argc, char *argv[]) {
       delayUs = (uint32_t)toU32(optarg);
       break;
     case 'g':
-      PgPGN = (uint32_t)toU32(optarg);
+      comma = strchr(optarg, ',');
+      if (NULL != comma) {
+        *comma = '\0';
+        TxPgPGN = toU32(optarg);
+        RxPgPGN = toU32(comma + 1);
+      } else {
+        TxPgPGN = toU32(optarg);
+        RxPgPGN = TxPgPGN;
+      }
+      break;
+    case 'G':
+      comma = strchr(optarg, ',');
+      if (NULL != comma) {
+        *comma = '\0';
+        setTxPgPGN = toU32(optarg);
+        setRxPgPGN = toU32(comma + 1);
+      } else {
+        setTxPgPGN = toU32(optarg);
+        setRxPgPGN = setTxPgPGN;
+      }
+      setPgn = 1;
       break;
     case 'l':
       linkLayerDataLength = toU32(optarg);
@@ -204,17 +235,21 @@ int main(int argc, char *argv[]) {
     params.U.J1939TP.RX.DT = rxDT;
     params.U.J1939TP.RX.FC = rxFC | CANL_ID_EXTENDED;
     params.U.J1939TP.Protocol = jprotocol;
-    params.U.J1939TP.PgPGN = PgPGN;
+    params.U.J1939TP.TxPgPGN = TxPgPGN;
+    params.U.J1939TP.RxPgPGN = RxPgPGN;
 
-    printf("J1939TP protocol %s\n", ISOTP_J1939TP_PROTOCOL_CMDT == jprotocol ? "CMDT" : "BAM");
+    if (ISOTP_J1939TP_PROTOCOL_CMDT == jprotocol) {
+      jprotocolName = "CMDT";
+    }
+    printf("J1939TP protocol %s\n", jprotocolName);
     printf("  TX: CM=%08X DT=%08X Direct=%08X FC=%08X\n", txCM, txid, txDirect, txFC);
     printf("  RX: CM=%08X DT=%08X Direct=%08X FC=%08X\n", rxCM, rxid, rxDirect, rxFC);
     printf("  reverse:\n\t%s -d %s"
            " -c 0x%08X -t 0x%08X -f 0x%08X -s 0x%08X"
            " -C 0x%08X -r 0x%08X -F 0x%08X -S 0x%08X"
-           " -j %s\n",
-           argv[0], device, rxCM, rxDT, rxFC, rxDirect, txCM, txDT, txFC, txDirect,
-           ISOTP_J1939TP_PROTOCOL_CMDT == jprotocol ? "CMDT" : "BAM");
+           " -g 0x%08X,0x%08X -j %s\n",
+           argv[0], device, rxCM, rxDT, rxFC, rxDirect, txCM, txDT, txFC, txDirect, TxPgPGN,
+           RxPgPGN, jprotocolName);
 
     params.U.J1939TP.STMin = 10;
     params.U.J1939TP.Tr = 200;
@@ -233,6 +268,30 @@ int main(int argc, char *argv[]) {
 
   if (NULL == isotp) {
     r = -2;
+  }
+
+  if ((0 != setPgn) && (NULL != isotp)) {
+    if (ISOTP_OVER_J1939TP != params.Protocol) {
+      printf("-G is only supported by J1939TP\n");
+    } else {
+      r = IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_SET_TX_PGN, &setTxPgPGN, sizeof(setTxPgPGN));
+      if (0 == r) {
+        r = IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_SET_RX_PGN, &setRxPgPGN, sizeof(setRxPgPGN));
+      }
+      if (0 == r) {
+        r = IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_GET_TX_PGN, &getTxPgPGN, sizeof(getTxPgPGN));
+        if (0 == r) {
+          r = IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_GET_RX_PGN, &getRxPgPGN, sizeof(getRxPgPGN));
+        }
+      }
+      if (0 == r) {
+        printf("PGN changed: TX=%" PRIx32 " RX=%" PRIx32 "\n", getTxPgPGN, getRxPgPGN);
+      } else {
+        printf("failed to change PGN: %d\n", r);
+        IsoTp_Destroy(isotp);
+        return r;
+      }
+    }
   }
 
   if (length > 0) {
@@ -273,8 +332,8 @@ int main(int argc, char *argv[]) {
       r = IsoTp_Receive(isotp, data, sizeof(data));
       if (r > 0) {
         if (ISOTP_OVER_J1939TP == params.Protocol) {
-          (void)IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_GET_PGN, &PgPGN, sizeof(PgPGN));
-          printf("RX PgPGN %" PRIx32 ": ", PgPGN);
+          (void)IsoTp_IoCtl(isotp, ISOTP_IOCTL_J1939TP_GET_RX_PGN, &RxPgPGN, sizeof(RxPgPGN));
+          printf("RX PgPGN %" PRIx32 ": ", RxPgPGN);
         } else {
           printf("RX: ");
         }

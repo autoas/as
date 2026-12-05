@@ -74,6 +74,7 @@ MCU/ECU platforms currently supported by AS:
 | NvM | [CN](doc/CN/nvm.md) | [EN](doc/EN/NvM.md) |
 | CAN Interface (CanIf) | [CN](doc/CN/CanIf.md) | [EN](doc/EN/CanIf.md) |
 | CAN Transport Layer (CanTp) | [CN](doc/CN/CanTp.md) | [EN](doc/EN/CanTp.md) |
+| SAE J1939 Transport Layer (J1939Tp) | [CN](doc/CN/J1939Tp.md) | [EN](doc/EN/J1939Tp.md) |
 | LIN Interface (LinIf) | [CN](doc/CN/LinIf.md) | [EN](doc/EN/LinIf.md) |
 | Communication (Com) | [CN](doc/CN/Com.md) | [EN](doc/EN/Com.md) |
 | PDU Router (PduR) | [CN](doc/CN/PduR.md) | [EN](doc/EN/PduR.md) |

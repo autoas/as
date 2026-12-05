@@ -417,3 +417,27 @@ class ApplicationE2EDemoRx(ApplicationE2EDemo):
     configDir = "DemoRx"
     configs = configsE2ERx
     sources = sourcesE2ERx
+
+
+# platform independent J1939Tp BAM/CMDT example: scons --app=J1939Tp
+libsForJ1939Tp = {
+    "Com": Glob("config/J1939Tp/Com.json"),
+    "PduR": Glob("config/J1939Tp/PduR.json"),
+    "CanIf": Glob("config/J1939Tp/CanIf.json"),
+    "J1939Tp": Glob("config/J1939Tp/J1939Tp.json"),
+}
+
+objsJ1939Tp = Glob("main.c") + Glob("src/app.c") + Glob("config/J1939Tp/*.c")
+
+
+@register_application
+class ApplicationJ1939Tp(ApplicationApp):
+    def platform_config(self):
+        self.Append(CPPDEFINES=["USE_CAN", "USE_STD_DEBUG"])
+        self.LIBS.append("Simulator")
+
+    def config(self):
+        self.libsForApp = libsForJ1939Tp
+        super().config()
+        self.source = objsJ1939Tp
+        self.platform_config()

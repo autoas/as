@@ -13,6 +13,9 @@
 /* ================================ [ INCLUDES  ] ============================================== */
 #include "ComStack_Types.h"
 #include "sys/queue.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* ================================ [ MACROS    ] ============================================== */
 #define DET_THIS_MODULE_ID MODULE_ID_XCP
 /* @[1] CMD-STD                                Is Optional */
@@ -405,4 +408,7 @@ uint16_t Xcp_GetU16(const uint8_t *data);
 void Xcp_SetU16(uint8_t *data, uint16_t u16);
 
 void Xcp_RxIndication(uint8_t channel, const PduInfoType *pduInfoPtr);
+#ifdef __cplusplus
+}
+#endif
 #endif /* XCP_PRIV_H */

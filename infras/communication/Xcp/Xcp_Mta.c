@@ -11,62 +11,44 @@
 #include <string.h>
 /* ================================ [ MACROS    ] ============================================== */
 #define AS_LOG_XCP 0
-/* on the host (linux/_WIN32) builds, the MTA memory access is skipped by
- * default: a host application normally has no valid target addresses. The
- * unit test (gtest_Xcp) defines XCP_MTA_HOST_ACCESS to enable the memory
- * access below so that UPLOAD/DOWNLOAD and the extension validation branches
- * become reachable. On a 64-bit host a 32-bit MTA address cannot be cast to a
- * pointer safely, so the host build maps the address onto a simulated memory
- * buffer (the test reads/writes it through Xcp_MtaGetHostMem()). */
-#if defined(linux) || defined(_WIN32)
-#if !defined(XCP_MTA_HOST_ACCESS)
-#define XCP_MTA_SKIP_ACCESS
-#endif
-#endif
 
-#ifdef XCP_MTA_HOST_ACCESS
-#define XCP_MTA_HOST_MEM_SIZE 0x10000u
+/* Use the same address mapping method as FEE_ADDRESS() in
+ * infras/memory/Fee/Fee.c: on a 64-bit host (linux/_WIN32) a 32-bit MTA
+ * address cannot be cast to a pointer, so map it onto g_FlsAcMirror, the
+ * simulated memory that is provided by the simulator platform
+ * (app/platform/simulator/src/FlsAc.cpp) or by the unit test
+ * (test/unit_test/communication/Xcp/gtest_Xcp.cpp). On the target the MTA
+ * address is the real memory address. */
+#if defined(_WIN32) || defined(linux)
+#define XCP_MTA_ADDRESS(v) ((void *)(&g_FlsAcMirror[(v)]))
+#else
+#define XCP_MTA_ADDRESS(v) ((void *)(v))
 #endif
 /* ================================ [ TYPES     ] ============================================== */
 /* ================================ [ DECLARES  ] ============================================== */
+#if defined(_WIN32) || defined(linux)
+/* defined by FlsAc.cpp for simulator applications and by gtest_Xcp.cpp for
+ * the Xcp unit test; Fls.h declares the same symbol for C/C++ host builds. */
+extern uint8_t g_FlsAcMirror[];
+#endif
 /* ================================ [ DATAS     ] ============================================== */
-#ifdef XCP_MTA_HOST_ACCESS
-static uint8_t Xcp_MtaHostMem[XCP_MTA_HOST_MEM_SIZE];
-#endif
 /* ================================ [ LOCALS    ] ============================================== */
-#ifdef XCP_MTA_HOST_ACCESS
-static uint8_t *Xcp_MtaHostPtr(uint32_t address) {
-  return &Xcp_MtaHostMem[address & (XCP_MTA_HOST_MEM_SIZE - 1u)];
-}
-#endif
 /* ================================ [ FUNCTIONS ] ============================================== */
-#ifdef XCP_MTA_HOST_ACCESS
-uint8_t *Xcp_MtaGetHostMem(uint32_t address) {
-  return Xcp_MtaHostPtr(address);
-}
-#endif
-
 Std_ReturnType Xcp_MtaRead(uint8_t extension, uint32_t address, uint8_t *data, Xcp_MsgLenType len,
                            Xcp_NegativeResponseCodeType *nrc) {
   Std_ReturnType ret = E_OK;
 
   ASLOG(XCP, ("MTA Read(%d, %x, %d)\n", extension, (unsigned int)address, len));
-#ifndef XCP_MTA_SKIP_ACCESS
   switch (extension) {
   case XCP_MTA_EXT_MEMORY:
   case XCP_MTA_EXT_FLASH:
-#ifdef XCP_MTA_HOST_ACCESS
-    memcpy(data, Xcp_MtaHostPtr(address), len);
-#else
-    memcpy(data, (void *)address, len);
-#endif
+    memcpy(data, XCP_MTA_ADDRESS(address), len);
     break;
   default:
     ret = E_NOT_OK;
     *nrc = XCP_E_OUT_OF_RANGE;
     break;
   }
-#endif
   return ret;
 }
 
@@ -75,20 +57,14 @@ Std_ReturnType Xcp_MtaWrite(uint8_t extension, uint32_t address, uint8_t *data, 
   Std_ReturnType ret = E_OK;
 
   ASLOG(XCP, ("MTA Write(%d, %x, %d)\n", extension, (unsigned int)address, len));
-#ifndef XCP_MTA_SKIP_ACCESS
   switch (extension) {
   case XCP_MTA_EXT_MEMORY:
-#ifdef XCP_MTA_HOST_ACCESS
-    memcpy(Xcp_MtaHostPtr(address), data, len);
-#else
-    memcpy((void *)address, data, len);
-#endif
+    memcpy(XCP_MTA_ADDRESS(address), data, len);
     break;
   default:
     ret = E_NOT_OK;
     *nrc = XCP_E_OUT_OF_RANGE;
     break;
   }
-#endif
   return ret;
 }

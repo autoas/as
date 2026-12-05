@@ -546,7 +546,7 @@ the generator **declares a callback the application must implement**:
 
 ```c
 Std_ReturnType Dem_FFD_GetBattery(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType DTCOrigin);
-Std_ReturnType Dem_EXTD_GetFaultOccuranceCounter(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType origin);
+Std_ReturnType Dem_EXTD_GetFaultOccurrenceCounter(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType origin);
 ```
 
 Missing implementations are link errors; wrong `Type` size corrupts the record

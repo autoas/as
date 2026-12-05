@@ -58,9 +58,10 @@ static void IsoTp_J1939TpServerMain(IsoTp_Type *isotp) {
   param.LinkLayerDataLength = (uint8_t)isotp->Params.LinkLayerDataLength;
 
   J1939Tp_ReConfig(Channel, &param);
+  J1939Tp_SetTxPgPGN(Channel, isotp->Params.U.J1939TP.TxPgPGN);
+  J1939Tp_SetRxPgPGN(Channel, isotp->Params.U.J1939TP.RxPgPGN);
   J1939Tp_InitRxChannel(Channel);
   J1939Tp_InitTxChannel(Channel);
-  J1939Tp_SetTxPgPGN(Channel, isotp->Params.U.J1939TP.PgPGN);
   ret = Can_SetControllerMode(controller, CAN_CS_STARTED);
 
   Std_TimerSet(&timer10ms, 10000);
@@ -266,16 +267,43 @@ int IsoTp_J1939TpReceive(IsoTp_Type *isotp, uint8_t *rxBuffer, size_t rxSize) {
 
 int IsoTp_J1939TpIoCtl(IsoTp_Type *isotp, int cmd, const void *data, size_t size) {
   int r = -__LINE__;
-  std::lock_guard<std::mutex> lg(isotp->Mutex);
-  switch (cmd) {
-  case ISOTP_IOCTL_J1939TP_GET_PGN:
-    if ((NULL != data) && (size == sizeof(uint32_t))) {
-      J1939Tp_GetRxPgPGN(isotp->Channel, (uint32_t *)data);
+  uint32_t pgn;
+  uint32_t oldPgN;
+  uint32_t *pgnPtr;
+  uint16_t channel;
+
+  channel = isotp->Channel;
+  if ((NULL != data) && (sizeof(uint32_t) == size) && (channel < J1939TP_MAX_CHANNELS)) {
+    pgnPtr = (uint32_t *)data;
+    std::lock_guard<std::mutex> lg(isotp->Mutex);
+    switch (cmd) {
+    case ISOTP_IOCTL_J1939TP_SET_TX_PGN:
+      pgn = *pgnPtr;
+      oldPgN = J1939Tp_GetTxPgPGN((uint8_t)channel);
+      J1939Tp_SetTxPgPGN((uint8_t)channel, pgn);
+      *pgnPtr = oldPgN;
+      isotp->Params.U.J1939TP.TxPgPGN = pgn;
       r = 0;
+      break;
+    case ISOTP_IOCTL_J1939TP_SET_RX_PGN:
+      pgn = *pgnPtr;
+      oldPgN = J1939Tp_GetRxPgPGN((uint8_t)channel);
+      J1939Tp_SetRxPgPGN((uint8_t)channel, pgn);
+      *pgnPtr = oldPgN;
+      isotp->Params.U.J1939TP.RxPgPGN = pgn;
+      r = 0;
+      break;
+    case ISOTP_IOCTL_J1939TP_GET_RX_PGN:
+      *pgnPtr = J1939Tp_GetRxPgPGN((uint8_t)channel);
+      r = 0;
+      break;
+    case ISOTP_IOCTL_J1939TP_GET_TX_PGN:
+      *pgnPtr = J1939Tp_GetTxPgPGN((uint8_t)channel);
+      r = 0;
+      break;
+    default:
+      break;
     }
-    break;
-  default:
-    break;
   }
 
   return r;

@@ -1,0 +1,107 @@
+{
+  "Class": "Com",
+  "Networks": [
+    {
+      "Name": "CAN0",
+      "Network": "CAN",
+      "Device": "simulator_v2",
+      "Port": 0,
+      "Baudrate": 500000,
+      "Me": "J1939Tp",
+      "Messages": [
+        {
+          "Name": "DM1_BAM",
+          "Id": "0x98FECAE8",
+          "Dlc": 112,
+          "Node": "J1939Tp",
+          "CycleTime": 0,
+          "TxNotification": "J1939Tp_DM1_TxDone",
+          "ErrorNotification": "J1939Tp_DM1_TxDone",
+          "Signals": [
+            { "Name": "DM1_BAM_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM1_CMDT",
+          "Id": "0x98FECBE8",
+          "Dlc": 112,
+          "Node": "J1939Tp",
+          "CycleTime": 0,
+          "TxNotification": "J1939Tp_DM1_TxDone",
+          "ErrorNotification": "J1939Tp_DM1_TxDone",
+          "Signals": [
+            { "Name": "DM1_CMDT_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM1B_BAM",
+          "Id": "0x98FECCE8",
+          "Dlc": 112,
+          "Node": "J1939Tp",
+          "CycleTime": 0,
+          "TxNotification": "J1939Tp_DM1_TxDone",
+          "ErrorNotification": "J1939Tp_DM1_TxDone",
+          "Signals": [
+            { "Name": "DM1B_BAM_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM1B_CMDT",
+          "Id": "0x98FECDE8",
+          "Dlc": 112,
+          "Node": "J1939Tp",
+          "CycleTime": 0,
+          "TxNotification": "J1939Tp_DM1_TxDone",
+          "ErrorNotification": "J1939Tp_DM1_TxDone",
+          "Signals": [
+            { "Name": "DM1B_CMDT_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM2_BAM",
+          "Id": "0x98E8FECA",
+          "Dlc": 112,
+          "Node": "TesterBAM",
+          "CycleTime": 0,
+          "RxNotification": "J1939Tp_DM2_BAM_RxNotification",
+          "Signals": [
+            { "Name": "DM2_BAM_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM2_CMDT",
+          "Id": "0x98E8FECB",
+          "Dlc": 112,
+          "Node": "TesterCMDT",
+          "CycleTime": 0,
+          "RxNotification": "J1939Tp_DM2_CMDT_RxNotification",
+          "Signals": [
+            { "Name": "DM2_CMDT_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM2B_BAM",
+          "Id": "0x98E8FECC",
+          "Dlc": 112,
+          "Node": "TesterBAM",
+          "CycleTime": 0,
+          "RxNotification": "J1939Tp_DM2B_BAM_RxNotification",
+          "Signals": [
+            { "Name": "DM2B_BAM_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        },
+        {
+          "Name": "DM2B_CMDT",
+          "Id": "0x98E8FECD",
+          "Dlc": 112,
+          "Node": "TesterCMDT",
+          "CycleTime": 0,
+          "RxNotification": "J1939Tp_DM2B_CMDT_RxNotification",
+          "Signals": [
+            { "Name": "DM2B_CMDT_DTC", "Start": 0, "Size": 896, "Endian": "little", "Sign": "+", "Dyn": true }
+          ]
+        }
+      ]
+    }
+  ]
+}

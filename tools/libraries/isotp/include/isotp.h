@@ -12,8 +12,11 @@ extern "C" {
 #endif
 /* ================================ [ MACROS    ] ============================================== */
 #define ISOTP_IOCTL_SET_TX_ID 0
-#define ISOTP_IOCTL_J1939TP_GET_PGN 1
 #define ISOTP_IOCTL_SET_TIMEOUT 2
+#define ISOTP_IOCTL_J1939TP_SET_TX_PGN 3
+#define ISOTP_IOCTL_J1939TP_SET_RX_PGN 4
+#define ISOTP_IOCTL_J1939TP_GET_TX_PGN 5
+#define ISOTP_IOCTL_J1939TP_GET_RX_PGN 6
 /* ================================ [ TYPES     ] ============================================== */
 typedef enum {
   ISOTP_OVER_CAN,
@@ -61,7 +64,8 @@ typedef struct {
     uint32_t DT;
     uint32_t FC;
   } RX;
-  uint32_t PgPGN;
+  uint32_t TxPgPGN;
+  uint32_t RxPgPGN;
   uint16_t STMin;
   uint16_t Tr;
   uint16_t T1;

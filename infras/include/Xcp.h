@@ -8,6 +8,9 @@
 #define XCP_H
 /* ================================ [ INCLUDES  ] ============================================== */
 #include "ComStack_Types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* ================================ [ MACROS    ] ============================================== */
 /* XCP predefined channels */
 #define XCP_ON_CAN_CHL ((uint8_t)0)
@@ -133,4 +136,7 @@ void Xcp_PerformReset(void);
 
 /* @SWS_Xcp_00807 */
 void Xcp_GetVersionInfo(Std_VersionInfoType *versionInfo);
+#ifdef __cplusplus
+}
+#endif
 #endif /* XCP_H */

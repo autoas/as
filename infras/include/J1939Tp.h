@@ -75,8 +75,8 @@ typedef struct J1939Tp_Config_s J1939Tp_ConfigType;
 /* @SWS_J1939Tp_00087 */
 void J1939Tp_Init(const J1939Tp_ConfigType *ConfigPtr);
 
-void J1939Tp_InitRxChannel(PduIdType Channel);
-void J1939Tp_InitTxChannel(PduIdType Channel);
+void J1939Tp_InitRxChannel(uint16_t Channel);
+void J1939Tp_InitTxChannel(uint16_t Channel);
 
 /* @SWS_J1939Tp_00093 */
 void J1939Tp_Shutdown(void);
@@ -112,9 +112,6 @@ void J1939Tp_MainFunctionFast(void);
 
 void J1939Tp_MainFunction_TxChannelFast(uint16_t Channel);
 void J1939Tp_MainFunction_RxChannelFast(uint16_t Channel);
-
-Std_ReturnType J1939Tp_GetRxPgPGN(PduIdType Channel, uint32_t *PgPGN);
-Std_ReturnType J1939Tp_SetTxPgPGN(PduIdType Channel, uint32_t PgPGN);
 
 /* @SWS_J1939Tp_00089 */
 void J1939Tp_GetVersionInfo(Std_VersionInfoType *versionInfo);

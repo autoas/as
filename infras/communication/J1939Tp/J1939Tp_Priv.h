@@ -9,6 +9,9 @@
 /* ================================ [ INCLUDES  ] ============================================== */
 #include "ComStack_Types.h"
 #include "J1939Tp.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
 /* ================================ [ MACROS    ] ============================================== */
 #ifndef DET_THIS_MODULE_ID
 #define DET_THIS_MODULE_ID MODULE_ID_J1939TP
@@ -35,13 +38,22 @@ typedef uint8_t J1939Tp_ProtocolType;
 
 typedef struct {
   uint32_t PgPGN;
-  uint32_t NextSN;
+  PduIdType PduR_RxPduId;
+} J1939Tp_RxPgType;
+
+typedef struct {
   PduInfoType PduInfo;
+  uint32_t NextSN;
   PduLengthType TpSduLength;
+  uint16_t PgIndex;
+  uint16_t Timer;
   uint8_t MaxPacketsPerBlock;
   uint8_t NumPacketsThisBlock;
-  uint16_t Timer;
   uint8_t State;
+  /* session was opened by a BAM announce message: the responder shall never
+   * transmit CTS or EOMA in a BAM session (SAE J1939-21 5.10.2.4, J1939-22
+   * 6.6.3.6) */
+  boolean BamMode;
 } J1939Tp_RxChannelContextType;
 
 /* @ECUC_J1939Tp_00053 */
@@ -49,7 +61,9 @@ typedef struct {
   J1939Tp_RxChannelContextType *Context;
   uint8_t *Data; /* data buffer to TP frame transmission */
 
-  PduIdType PduR_RxPduId;
+  const J1939Tp_RxPgType *RxPgs;
+  uint16_t NumOfRxPgs;
+
   PduIdType CanIf_TxCmNPdu;
 
   uint16_t Tr;
@@ -89,25 +103,38 @@ typedef struct {
   // boolean RxDynamicBlockCalculation;
 } J1939Tp_RxChannelType;
 
+/* One shared context per Tx channel. It owns the single in-flight transfer;
+ * PgIndex identifies the exact PG currently being sent, so resend and
+ * confirmation never have to guess which N-SDU started it. */
 typedef struct {
-  uint32_t PgPGN;
-  uint32_t NextSN;
   PduInfoType PduInfo;
+  uint32_t NextSN;
   PduLengthType TpSduLength;
+  uint16_t PgIndex;
   uint16_t Timer;
   uint8_t NumPacketsToSend;
   uint8_t State;
 } J1939Tp_TxChannelContextType;
+
+typedef struct {
+  uint32_t PgPGN;
+  PduIdType PduR_TxPduId;
+  PduIdType CanIf_TxDirectNPdu;
+} J1939Tp_TxPgType;
+
+typedef struct {
+  PduIdType Channel;
+  uint16_t PgIndex;
+} J1939Tp_TxNSduType;
 
 /* @ECUC_J1939Tp_00059 */
 typedef struct {
   J1939Tp_TxChannelContextType *Context;
   uint8_t *Data; /* data buffer to TP frame transmission */
 
-  uint32_t TxPgPGN; /* @PGN of the referenced N-SDUs. */
+  const J1939Tp_TxPgType *TxPgs;
+  uint16_t NumOfTxPgs;
 
-  PduIdType PduR_TxPduId;
-  PduIdType CanIf_TxDirectNPdu;
   PduIdType CanIf_TxCmNPdu;
   PduIdType CanIf_TxDtNPdu;
 
@@ -118,6 +145,7 @@ typedef struct {
   uint16_t T2;
   uint16_t T3;
   uint16_t T4;
+  uint16_t T5;
 
   J1939Tp_ProtocolType TxProtocol;
 
@@ -153,11 +181,13 @@ typedef uint8_t J1939Tp_PacketType;
 
 typedef struct {
   uint16_t RxChannel;
+  uint16_t PgIndex; /* DIRECT: index into RxPgs of that channel */
   J1939Tp_PacketType PacketType;
 } J1939Tp_RxPduInfoType;
 
 typedef struct {
   uint16_t TxChannel;
+  uint16_t NSduIndex; /* DIRECT: index into TxNSdus of the in-flight PG */
   J1939Tp_PacketType PacketType;
 } J1939Tp_TxPduInfoType;
 
@@ -173,10 +203,12 @@ typedef struct {
 struct J1939Tp_Config_s {
   const J1939Tp_RxChannelType *RxChannels;
   const J1939Tp_TxChannelType *TxChannels;
+  const J1939Tp_TxNSduType *TxNSdus;
   const J1939Tp_PduInfoType *RxPduInfos;
   const J1939Tp_PduInfoType *TxPduInfos;
   uint16_t NumOfRxChannels;
   uint16_t NumOfTxChannels;
+  uint16_t NumOfTxNSdus;
   uint16_t NumOfRxPduInfos;
   uint16_t NumOfTxPduInfos;
 };
@@ -184,4 +216,7 @@ struct J1939Tp_Config_s {
 /* ================================ [ DATAS     ] ============================================== */
 /* ================================ [ LOCALS    ] ============================================== */
 /* ================================ [ FUNCTIONS ] ============================================== */
+#ifdef __cplusplus
+}
+#endif
 #endif /* J1939_TP_PRIV_H */

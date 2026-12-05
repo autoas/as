@@ -493,7 +493,7 @@ typedef struct {
 
 ```c
 Std_ReturnType Dem_FFD_GetBattery(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType DTCOrigin);
-Std_ReturnType Dem_EXTD_GetFaultOccuranceCounter(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType origin);
+Std_ReturnType Dem_EXTD_GetFaultOccurrenceCounter(Dem_DtcIdType EventId, uint8_t *data, Dem_DTCOriginType origin);
 ```
 
 缺实现是链接错误；`Type` 大小写错会破坏记录布局。

@@ -1,0 +1,34 @@
+{
+  "Class": "CanIf",
+  "RxPacketPoolSize": 8,
+  "RxPacketDataSize": 64,
+  "TxPacketPoolSize": 8,
+  "TxPacketDataSize": 64,
+  "Networks": [
+    {
+      "Name": "CAN0",
+      "RxPdus": [
+        { "Name": "CAN0_DM1_CMDT_CM_RX", "Id": "0x98E8ECF1", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_BAM_CM_RX", "Id": "0x98E8ECFF", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_BAM_DT_RX", "Id": "0x98E8EBFF", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_BAM_DIRECT_RX", "Id": "0x98E8FECA", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2B_BAM_DIRECT_RX", "Id": "0x98E8FECC", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_CMDT_CM_RX", "Id": "0x98E8ECF2", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_CMDT_DT_RX", "Id": "0x98E8EBF2", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_CMDT_DIRECT_RX", "Id": "0x98E8FECB", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2B_CMDT_DIRECT_RX", "Id": "0x98E8FECD", "Hoh": 0, "Up": "J1939Tp" }
+      ],
+      "TxPdus": [
+        { "Name": "CAN0_DM1_BAM_CM_TX", "Id": "0x98ECFFE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1_BAM_DT_TX", "Id": "0x98EBFFE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1_BAM_DIRECT_TX", "Id": "0x98FECAE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1B_BAM_DIRECT_TX", "Id": "0x98FECCE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1_CMDT_CM_TX", "Id": "0x98ECF1E8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1_CMDT_DT_TX", "Id": "0x98EBF1E8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1_CMDT_DIRECT_TX", "Id": "0x98FECBE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM1B_CMDT_DIRECT_TX", "Id": "0x98FECDE8", "Hoh": 0, "Up": "J1939Tp" },
+        { "Name": "CAN0_DM2_CMDT_CM_TX", "Id": "0x98ECF2E8", "Hoh": 0, "Up": "J1939Tp" }
+      ]
+    }
+  ]
+}

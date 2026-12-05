@@ -1,0 +1,41 @@
+<svg viewBox="0 0 960 540" width="100%" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="J1939Tp PGN ownership model">
+  <title>J1939Tp PGN ownership model</title>
+  <desc>A J1939Tp channel owns transport resources. TxPg and RxPg own PGNs and N-SDUs. Multi-frame TP traffic uses channel CAN identifiers, while direct frames use the PG CAN identifier.</desc>
+  <defs>
+    <marker id="pgnOwnershipArrowEn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#5F5E5A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <text x="480" y="38" text-anchor="middle" font-family="Arial,sans-serif" font-size="18" font-weight="bold" fill="#2C2C2A">J1939Tp PGN ownership</text>
+  <text x="480" y="62" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#5F5E5A">The channel owns transport resources; the PG owns its PGN and N-SDUs</text>
+
+  <rect x="260" y="90" width="440" height="72" rx="10" fill="#E6F1FB" stroke="#185FA5" stroke-width="0.8"/>
+  <text x="480" y="117" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#042C53">J1939Tp channel</text>
+  <text x="480" y="140" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#0C447C">SA/DA, protocol, timers, CM/DT N-PDUs, channel id</text>
+
+  <path d="M480 162 L480 186 L240 186 L240 208" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#pgnOwnershipArrowEn)"/>
+  <path d="M480 162 L480 186 L720 186 L720 208" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#pgnOwnershipArrowEn)"/>
+
+  <rect x="80" y="214" width="320" height="120" rx="10" fill="#EAF3DE" stroke="#3B6D11" stroke-width="0.8"/>
+  <text x="240" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#173404">TxPg [1..*]</text>
+  <text x="240" y="264" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#27500A">PgPGN</text>
+  <text x="240" y="286" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#27500A">one TX N-SDU id per TxPg</text>
+  <text x="240" y="308" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#27500A">PduR TX id belongs to the PG</text>
+
+  <rect x="560" y="214" width="320" height="120" rx="10" fill="#EEEDFE" stroke="#534AB7" stroke-width="0.8"/>
+  <text x="720" y="240" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#26215C">RxPg [1..*]</text>
+  <text x="720" y="264" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#3C3489">PgPGN and PduR RX id</text>
+  <text x="720" y="286" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#3C3489">RX N-SDU id for each RxPg</text>
+  <text x="720" y="308" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#3C3489">Direct frame selects RxPg by RxPduId</text>
+
+  <path d="M240 334 L240 362" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#pgnOwnershipArrowEn)"/>
+  <path d="M720 334 L720 362" fill="none" stroke="#5F5E5A" stroke-width="1.5" marker-end="url(#pgnOwnershipArrowEn)"/>
+
+  <rect x="160" y="368" width="640" height="100" rx="10" fill="#FFFFFF" stroke="#5F5E5A" stroke-width="0.8"/>
+  <text x="480" y="394" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="bold" fill="#2C2C2A">CanIf transport PDU ids</text>
+  <text x="480" y="420" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#444444">TP.CM and TP.DT use channel CAN identifiers; the CM payload carries PgPGN</text>
+  <text x="480" y="444" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#444444">Direct frames use the PG CAN identifier</text>
+
+  <text x="480" y="506" text-anchor="middle" font-family="Arial,sans-serif" font-size="12" fill="#5F5E5A">Session context stores only PgIndex; PgPGN and PduR id come from the selected PG.</text>
+</svg>

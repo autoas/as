@@ -281,11 +281,11 @@ static void DoIp_HandleUdpMessage(DoIp_ClientType *client, TcpIp_SockAddrType *R
                DoIp_BuildHexString(data, length).c_str()));
 
   if ((length >= DOIP_HEADER_LENGTH) && (DOIP_PROTOCOL_VERSION == data[0]) &&
-      (data[0] = ((~data[1])) & 0xFF)) {
+      (data[0] == (uint8_t)(~data[1]))) {
     payloadType = ((uint16_t)data[2] << 8) + data[3];
     payloadLength =
       ((uint32_t)data[4] << 24) + ((uint32_t)data[5] << 16) + ((uint32_t)data[6] << 8) + data[7];
-    if ((payloadLength + DOIP_HEADER_LENGTH) <= length) {
+    if (payloadLength <= (uint32_t)(length - DOIP_HEADER_LENGTH)) {
       switch (payloadType) {
       case DOIP_VID_REQUEST:
         r = DOIP_E_OK_SILENT;
@@ -344,6 +344,7 @@ static void DoIp_Daemon(void *arg) {
   ASLOG(DOIPI, ("DoIP Client offline\n"));
 
   TcpIp_Close(client->Discovery, TRUE);
+  TcpIp_Close(client->TestEquipmentRequest, TRUE);
 }
 
 static void DoIp_AliveCheckRequest(struct DoIp_NodeContext_s *node) {
@@ -507,21 +508,30 @@ static void DoIp_NodeDaemon(void *arg) {
       length = DOIP_HEADER_LENGTH - offset;
     } else {
       length = payloadLength - (offset - DOIP_HEADER_LENGTH);
+      if (length > (uint32_t)(buffer.size() - offset)) {
+        length = buffer.size() - offset;
+      }
     }
     ret = TcpIp_TlsRecv(node, &buffer[offset], &length);
     if ((E_OK == ret) && (length > 0)) {
       ASLOG(DOIP, ("recv: %s\n", DoIp_BuildHexString(&buffer[offset], length).c_str()));
       offset += length;
       if (offset >= DOIP_HEADER_LENGTH) {
-        if ((DOIP_PROTOCOL_VERSION == buffer[0]) && (buffer[0] = ((~buffer[1])) & 0xFF)) {
+        if ((DOIP_PROTOCOL_VERSION == buffer[0]) && (buffer[0] == (uint8_t)(~buffer[1]))) {
           payloadLength = ((uint32_t)buffer[4] << 24) + ((uint32_t)buffer[5] << 16) +
                           ((uint32_t)buffer[6] << 8) + buffer[7];
+          if (payloadLength > (uint32_t)(buffer.size() - DOIP_HEADER_LENGTH)) {
+            ASLOG(DOIPE, ("too big payload length %u\n", payloadLength));
+            offset = 0;
+            payloadLength = UINT16_MAX;
+          }
         } else {
           offset = 0;
           ASLOG(DOIPE, ("invalid tcp message\n"));
         }
       }
-      if (offset >= (payloadLength + DOIP_HEADER_LENGTH)) {
+      if ((UINT16_MAX != payloadLength) &&
+          (offset >= (payloadLength + DOIP_HEADER_LENGTH))) {
         DoIp_HandleTcpResponse(node, buffer.data(), offset);
         offset = 0;
         payloadLength = UINT16_MAX;
@@ -638,12 +648,12 @@ static void DoIp_HandleTcpResponse(struct DoIp_NodeContext_s *node, uint8_t *dat
   uint32_t payloadLength;
   // TODO: the data possible contains multiply response
   if ((length >= DOIP_HEADER_LENGTH) && (DOIP_PROTOCOL_VERSION == data[0]) &&
-      (data[0] = ((~data[1])) & 0xFF)) {
+      (data[0] == (uint8_t)(~data[1]))) {
     payloadType = ((uint16_t)data[2] << 8) + data[3];
     payloadLength =
       ((uint32_t)data[4] << 24) + ((uint32_t)data[5] << 16) + ((uint32_t)data[6] << 8) + data[7];
     ASLOG(DOIP, ("payload: %s\n", DoIp_BuildHexString(data, length).c_str()));
-    if ((payloadLength + DOIP_HEADER_LENGTH) <= length) {
+    if (payloadLength <= (uint32_t)(length - DOIP_HEADER_LENGTH)) {
       switch (payloadType) {
       case DOIP_GENERAL_HEADER_NEGATIVE_ACK:
         r = DoIp_HandleGeneralNegativeAck(node, &data[DOIP_HEADER_LENGTH], payloadLength);
@@ -802,7 +812,8 @@ DoIp_ClientType *DoIp_CreateClient(const char *ip, int port, const char *casPem)
       client->Discovery = discovery;
       client->TestEquipmentRequest = test_equipment_request;
       client->IsStopped = false;
-      strcpy(client->Ip, ip);
+      strncpy(client->Ip, ip, sizeof(client->Ip) - 1);
+      client->Ip[sizeof(client->Ip) - 1] = '\0';
       client->Port = port;
       client->NumOfNodes = 0;
       if (nullptr != casPem) {
@@ -913,7 +924,9 @@ int DoIp_Connect(DoIp_NodeType *node) {
       n->Sem.Wait();
       if (true != n->IsConnected) {
         ASLOG(DOIPE, ("Failed to connect\n"));
+        n->Thread.join(); /* the daemon thread has exited */
         ret = E_NOT_OK;
+        r = DOIP_E_NODEV;
       }
     } else {
       r = DOIP_E_NODEV;

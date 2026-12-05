@@ -45,6 +45,10 @@ typedef struct {
 /* ================================ [ LOCALS    ] ============================================== */
 /* ================================ [ FUNCTIONS ] ============================================== */
 void J1939Tp_ReConfig(uint8_t channel, J1939Tp_ParamType *params);
+void J1939Tp_SetTxPgPGN(uint8_t channel, uint32_t pgN);
+void J1939Tp_SetRxPgPGN(uint8_t channel, uint32_t pgN);
+uint32_t J1939Tp_GetTxPgPGN(uint8_t channel);
+uint32_t J1939Tp_GetRxPgPGN(uint8_t channel);
 #ifdef __cplusplus
 }
 #endif

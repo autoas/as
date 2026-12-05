@@ -1,0 +1,53 @@
+{
+  "Class": "J1939Tp",
+  "MainFunctionPeriod": 10,
+  "TxChannels": [
+    {
+      "Name": "CAN0_DM1_BAM",
+      "Protocol": "BAM",
+      "Padding": 255,
+      "LinkLayerDataLength": 8,
+      "PacketsPerBlock": 8,
+      "TxPgs": [
+        { "Name": "CAN0_DM1_BAM", "PgPGN": 65226, "NSdu": "CAN0_DM1_BAM" },
+        { "Name": "CAN0_DM1B_BAM", "PgPGN": 65228, "NSdu": "CAN0_DM1B_BAM" }
+      ]
+    },
+    {
+      "Name": "CAN0_DM1_CMDT",
+      "Protocol": "CMDT",
+      "Padding": 255,
+      "LinkLayerDataLength": 8,
+      "STMin": 10,
+      "PacketsPerBlock": 8,
+      "TxPgs": [
+        { "Name": "CAN0_DM1_CMDT", "PgPGN": 65227, "NSdu": "CAN0_DM1_CMDT" },
+        { "Name": "CAN0_DM1B_CMDT", "PgPGN": 65229, "NSdu": "CAN0_DM1B_CMDT" }
+      ]
+    }
+  ],
+  "RxChannels": [
+    {
+      "Name": "CAN0_DM2_BAM",
+      "Protocol": "BAM",
+      "Padding": 255,
+      "LinkLayerDataLength": 8,
+      "PacketsPerBlock": 255,
+      "RxPgs": [
+        { "Name": "CAN0_DM2_BAM", "PgPGN": 65226, "NSdu": "CAN0_DM2_BAM" },
+        { "Name": "CAN0_DM2B_BAM", "PgPGN": 65228, "NSdu": "CAN0_DM2B_BAM" }
+      ]
+    },
+    {
+      "Name": "CAN0_DM2_CMDT",
+      "Protocol": "CMDT",
+      "Padding": 255,
+      "LinkLayerDataLength": 8,
+      "PacketsPerBlock": 8,
+      "RxPgs": [
+        { "Name": "CAN0_DM2_CMDT", "PgPGN": 65227, "NSdu": "CAN0_DM2_CMDT" },
+        { "Name": "CAN0_DM2B_CMDT", "PgPGN": 65229, "NSdu": "CAN0_DM2B_CMDT" }
+      ]
+    }
+  ]
+}

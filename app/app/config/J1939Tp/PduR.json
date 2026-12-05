@@ -1,0 +1,13 @@
+{
+  "Class": "PduR",
+  "Routines": [
+    { "Name": "CAN0_DM1_BAM_TX", "From": "Com", "To": "J1939Tp" },
+    { "Name": "CAN0_DM1_CMDT_TX", "From": "Com", "To": "J1939Tp" },
+    { "Name": "CAN0_DM1B_BAM_TX", "From": "Com", "To": "J1939Tp", "Dest": "CAN0_DM1B_BAM_TX" },
+    { "Name": "CAN0_DM1B_CMDT_TX", "From": "Com", "To": "J1939Tp", "Dest": "CAN0_DM1B_CMDT_TX" },
+    { "Name": "CAN0_DM2_BAM_RX", "From": "J1939Tp", "To": "Com" },
+    { "Name": "CAN0_DM2B_BAM_RX", "From": "J1939Tp", "To": "Com" },
+    { "Name": "CAN0_DM2_CMDT_RX", "From": "J1939Tp", "To": "Com" },
+    { "Name": "CAN0_DM2B_CMDT_RX", "From": "J1939Tp", "To": "Com" }
+  ]
+}
