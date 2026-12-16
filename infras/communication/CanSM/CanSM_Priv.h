@@ -7,7 +7,12 @@
 #ifndef CAN_SM_PRIV_H
 #define CAN_SM_PRIV_H
 /* ================================ [ INCLUDES  ] ============================================== */
+#include "CanSM.h"
+#include "Can_GeneralTypes.h"
 #include "ComStack_Types.h"
+#ifdef USE_DEM
+#include "Dem.h"
+#endif
 #include "Rte_ComM_Type.h"
 /* ================================ [ MACROS    ] ============================================== */
 #define DET_THIS_MODULE_ID MODULE_ID_CANSM
@@ -64,6 +69,7 @@ typedef struct {
   ComM_ModeType RequestedMode;
   CanSM_BusStateType BusState;
   CanSM_BusSubStateType BusSubState;
+  boolean InitTransitionDone;
   boolean BusOff;
   boolean TxTimeout;
   boolean StartWakeup;
@@ -77,9 +83,12 @@ typedef struct {
   uint16_t BorTimeTxEnsured; /* @ECUC_CanSM_00130 */
   uint16_t TxRecoveryTime;   /* User Defined */
   uint8_t BorCounterL1ToL2;  /* @ECUC_CanSM_00131 */
+#ifdef USE_DEM
+  Dem_EventIdType BusOffEventId; /* @ECUC_CanSM_00070 */
+#endif
   uint8_t ControllerId;
   uint8_t TransceiverId;
-#ifdef USE_COMM
+#if defined(USE_COMM) || defined(USE_BSWM)
   NetworkHandleType ComMHandle; /* @ECUC_CanSM_00161 */
 #endif
   boolean BorTxConfirmationPolling; /* @ECUC_CanSM_00339 */
@@ -89,7 +98,11 @@ typedef struct {
 struct CanSM_Config_s {
   const CanSM_NetworkConfigType *Networks;
   CanSM_ChannelContextType *Contexts;
+  const uint8_t *ControllerIdToNetworkIdMap;
+  const uint8_t *TransceiverIdToNetworkIdMap;
   uint8_t NumOfNetworks;
+  uint8_t NumOfControllerIds;
+  uint8_t NumOfTransceiverIds;
   uint8_t ModeRequestRepetitionMax; /* @ECUC_CanSM_00335 */
   uint16_t RequestRepetitionTime;   /* @ECUC_CanSM_00336 */
 };

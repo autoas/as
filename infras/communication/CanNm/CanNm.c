@@ -46,6 +46,7 @@
 #define CANNM_COORDINATOR_SLEEP_SYNC_MASK 0x80u
 #define CANNM_PN_ENABLED_MASK 0x100u
 #define CANNM_RX_REPEAT_MESSAGE_BIT_SET_MASK 0x200u
+#define CANNM_REPEAT_MESSAGE_IND_MASK 0x400u
 
 #ifdef CANNM_USE_STD_TIMER
 #define CanNmSetAlarm(Timer, v)                                                                    \
@@ -223,6 +224,8 @@ static void CanNm_EnterNetworkMode(CanNm_ChannelContextType *context,
 
   CanNmSetAlarm(NmTimeout, config->NmTimeoutTime);
   CanNmSetAlarm(RepeatMessage, config->RepeatMessageTime);
+  /* A wake-up from Prepare Bus-Sleep must not inherit the old wait timer. */
+  CanNmCancelAlarm(WaitBusSleep);
 
   CanNmEnterCritical();
   context->Flags &= ~(CANNM_NM_PDU_RECEIVED_MASK | CANNM_PASSIVE_STARTUP_REQUEST_MASK |
@@ -310,7 +313,8 @@ static void CanNm_RepeatMessageMain(CanNm_ChannelContextType *context,
                       context->Flags));
       } else {
         context->State = NM_STATE_READY_SLEEP;
-#ifdef USE_NM /* @SWS_CanNm_00166 */
+        CanNmCancelAlarm(Tx); /* @SWS_CanNm_00108 */
+#ifdef USE_NM                 /* @SWS_CanNm_00166 */
         Nm_StateChangeNotification(config->NetworkHandle, NM_STATE_REPEAT_MESSAGE,
                                    NM_STATE_READY_SLEEP);
 #endif
@@ -323,6 +327,9 @@ static void CanNm_RepeatMessageMain(CanNm_ChannelContextType *context,
         context->Data[config->PduCbvPosition] &= ~CANNM_CBV_REPEAT_MESSAGE_REQUEST;
         CanNmExitCritical();
       }
+      CanNmEnterCritical();
+      context->Flags &= ~CANNM_REPEAT_MESSAGE_IND_MASK;
+      CanNmExitCritical();
     }
   } else {
     CanNmSetAlarm(RepeatMessage, config->RepeatMessageTime);
@@ -535,8 +542,11 @@ static void CanNm_NetworkNormalOperationMain(CanNm_ChannelContextType *context,
     CanNmEnterCritical();
     context->Flags &= ~CANNM_RX_INDICATION_REQUEST_MASK;
     CanNmExitCritical();
-    if (config->MsgReducedTime > 0u) {
-      CanNmSetAlarm(Tx, config->MsgReducedTime);
+    /* @SWS_CanNm_00157, SWS_CanNm_00069 */
+    if (TRUE == config->BusLoadReductionEnabled) {
+      if (config->MsgReducedTime > 0u) {
+        CanNmSetAlarm(Tx, config->MsgReducedTime);
+      }
     }
 #ifdef CANNM_REMOTE_SLEEP_IND_ENABLED
     CanNmSetAlarm(RemoteSleepInd, config->RemoteSleepIndTime);
@@ -588,7 +598,8 @@ static void CanNm_NetworkNormalOperationMain(CanNm_ChannelContextType *context,
     CanNm_EnterRepeatMessageMode(context, config);
   } else if (0u == (context->Flags & CANNM_REQUEST_MASK)) {
     context->State = NM_STATE_READY_SLEEP;
-#ifdef USE_NM /* @SWS_CanNm_00166 */
+    CanNmCancelAlarm(Tx); /* @SWS_CanNm_00108 */
+#ifdef USE_NM             /* @SWS_CanNm_00166 */
     Nm_StateChangeNotification(config->NetworkHandle, NM_STATE_NORMAL_OPERATION,
                                NM_STATE_READY_SLEEP);
 #endif
@@ -653,6 +664,8 @@ void CanNm_Init(const CanNm_ConfigType *cannmConfigPtr) {
     context->State = NM_STATE_BUS_SLEEP; /* @SWS_CanNm_00141 */
     context->TxCounter = 0u;
     context->Flags = 0u; /* @SWS_CanNm_00403 */
+    /* @SWS_CanNm_00023, SWS_CanNm_00033, SWS_CanNm_00061 */
+    (void)memset(&context->Alarm, 0, sizeof(context->Alarm));
     (void)memset(context->RxPdu, 0xFF, sizeof(context->RxPdu));
     (void)memset(context->Data, 0xFF, sizeof(context->Data)); /* @SWS_CanNm_00025 */
     if (config->PduNidPosition < CANNM_PDU_OFF) {
@@ -835,7 +848,7 @@ void CanNm_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
   uint16_t flags = CANNM_RX_INDICATION_REQUEST_MASK | CANNM_NM_PDU_RECEIVED_MASK;
   Std_ReturnType ret = E_NOT_OK;
 #ifdef CANNM_CAR_WAKEUP_SUPPORT
-  const Can_HwType *Mailbox = (const Can_HwType *)pduInfoPtr->MetaDataPtr;
+  const Can_HwType *Mailbox;
 #endif
   uint16_t rxLen;
 
@@ -843,6 +856,9 @@ void CanNm_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
   DET_VALIDATE(rxPduId < CANNM_CONFIG->NumOfChannels, 0x42, CANNM_E_INVALID_CHANNEL, return);
   DET_VALIDATE((NULL != pduInfoPtr) && (NULL != pduInfoPtr->SduDataPtr), 0x42,
                CANNM_E_PARAM_POINTER, return);
+#ifdef CANNM_CAR_WAKEUP_SUPPORT
+  Mailbox = (const Can_HwType *)pduInfoPtr->MetaDataPtr;
+#endif
 
   context = &CANNM_CONFIG->ChannelContexts[rxPduId];
   config = &CANNM_CONFIG->ChannelConfigs[rxPduId];
@@ -869,11 +885,14 @@ void CanNm_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
           }
         }
 
-        /* @SWS_CanNm_00014 */
-        if ((TRUE == config->RepeatMsgIndEnabled) && (TRUE == config->NodeDetectionEnabled)) {
+        /* @SWS_CanNm_00014: report only the first request until the Repeat
+         * Message State has been left again. */
+        if ((TRUE == config->RepeatMsgIndEnabled) && (TRUE == config->NodeDetectionEnabled) &&
+            (0u == (context->Flags & CANNM_REPEAT_MESSAGE_IND_MASK))) {
 #ifdef USE_NM
           Nm_RepeatMessageIndication(config->NetworkHandle);
 #endif
+          flags |= CANNM_REPEAT_MESSAGE_IND_MASK;
         }
       }
 #ifdef CANNM_COORDINATOR_SYNC_SUPPORT
@@ -900,7 +919,9 @@ void CanNm_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
       }
 #endif
 #ifdef CANNM_CAR_WAKEUP_SUPPORT
-      CanNm_CarWakeupProcess(config, context, Mailbox->CanId & config->NodeMask);
+      if (NULL != Mailbox) {
+        CanNm_CarWakeupProcess(config, context, Mailbox->CanId & config->NodeMask);
+      }
 #endif
     }
     if ((NM_STATE_NORMAL_OPERATION == context->State) ||
@@ -977,9 +998,9 @@ Std_ReturnType CanNm_GetUserData(NetworkHandleType nmChannelHandle, uint8_t *nmU
   Std_ReturnType ret = E_OK;
   CanNm_ChannelContextType *context;
   const CanNm_ChannelConfigType *config;
-  uint8_t notUserDataMask = 0;
+  uint8_t notUserDataMask = 0u;
   uint16_t i;
-  uint16_t j = 0;
+  uint16_t j = 0u;
 
   DET_VALIDATE(NULL != CANNM_CONFIG, 0x05, CANNM_E_UNINIT, return E_NOT_OK);
   DET_VALIDATE(nmChannelHandle < CANNM_CONFIG->NumOfChannels, 0x05, CANNM_E_INVALID_CHANNEL,
@@ -1001,9 +1022,9 @@ Std_ReturnType CanNm_GetUserData(NetworkHandleType nmChannelHandle, uint8_t *nmU
     }
   }
 #endif
-  for (i = 0; i < 8u; i++) {
+  for (i = 0u; i < 8u; i++) {
     if (0u == (notUserDataMask & (1u << i))) {
-      nmUserDataPtr[j] = context->Data[i];
+      nmUserDataPtr[j] = context->RxPdu[i];
       j++;
     }
   }

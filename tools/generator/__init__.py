@@ -15,6 +15,7 @@ from .Factory import Gen as FactoryGen
 from .MemCluster import Gen as MCGen
 from .PduR import Gen as PduRGen
 from .CanTp import Gen as CanTpGen
+from .CanTSync import Gen as CanTSynGen
 from .LinTp import Gen as LinTpGen
 from .CanIf import Gen as CanIfGen
 from .CanNm import Gen as CanNmGen
@@ -51,6 +52,7 @@ __GEN__ = {
     "MemCluster": MCGen,
     "PduR": PduRGen,
     "CanTp": CanTpGen,
+    "CanTSyn": CanTSynGen,
     "LinTp": LinTpGen,
     "CanIf": CanIfGen,
     "Rte": RteGen,

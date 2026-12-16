@@ -84,6 +84,7 @@ flowchart TB
 | `NodeId` | 0/1 | 源节点 id；NM CAN ID = `0x500 + NodeId` |
 | `ImmediateNmCycleTime` / `ImmediateNmTransmissions` | 100 / 10 | 启动阶段快周期与次数 |
 | `MsgCycleOffset` / `MsgCycleTime` / `MsgReducedTime` | 10 / 1000 / 500 | 正常发送周期（offset 是第一帧）；`MsgReducedTime` 用于降功耗模式 |
+| `BusLoadReductionEnabled` | true | Normal Operation 收到 NM PDU 后用 `MsgReducedTime` 重置发送定时器 |
 | `MsgTimeoutTime` | 10 | 发送确认超时（`TxTimeout` 报警） |
 | `RepeatMessageTime` | 1050 | REPEAT_MESSAGE 状态持续时间 |
 | `NmTimeoutTime` | 2000 | 收不到 NM PDU 后进入 PREPARE_BUS_SLEEP 的时间 |
@@ -197,9 +198,8 @@ NormalOperation，以及 `NetworkRelease` 后沿 `NmTimeoutTime` -> `WaitBusSlee
    `CanNm.py:199` 生成）：未编入 `USE_CANIF` 时 `CanNm_Transmit` 永远写控制器
    0，CAN1 上的 `CANNM1` 通道无法发送。
 2. **NM PDU 固定 8 字节、经典 CAN** - 没有 CAN FD 版 NM PDU。
-3. **`MsgReducedTime` 只被协调器同步路径使用**；常规降功耗模式未实现。
-4. **PN 过滤每通道只支持一个 info 偏移** - 不支持 AUTOSAR 的多 PNI 位置。
-5. **垫片路径的 `CanNm_Transmit` 忽略 `TxPduId`** - 没有 CanIf 时每通道只能有
+3. **PN 过滤每通道只支持一个 info 偏移** - 不支持 AUTOSAR 的多 PNI 位置。
+4. **垫片路径的 `CanNm_Transmit` 忽略 `TxPduId`** - 没有 CanIf 时每通道只能有
    一个 NM PDU。
 
 **相关文档：** [Nm](Nm.md) - [ComM](ComM.md) - [CanSM](CanSM.md) -

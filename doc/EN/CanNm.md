@@ -88,6 +88,7 @@ Without ComM/Nm in the build, the application calls `CanNm_*` directly (see
 | `NodeId` | 0/1 | Source node id; the NM CAN ID is `0x500 + NodeId` |
 | `ImmediateNmCycleTime` / `ImmediateNmTransmissions` | 100 / 10 | Fast cycle + count at network start |
 | `MsgCycleOffset` / `MsgCycleTime` / `MsgReducedTime` | 10 / 1000 / 500 | Normal TX period (offset is the first one); `MsgReducedTime` used in reduced mode |
+| `BusLoadReductionEnabled` | true | Reload the TX timer with `MsgReducedTime` on RX in Normal Operation |
 | `MsgTimeoutTime` | 10 | TX confirmation timeout (alarm `TxTimeout`) |
 | `RepeatMessageTime` | 1050 | Duration of the REPEAT_MESSAGE state |
 | `NmTimeoutTime` | 2000 | Time without NM PDUs before PREPARE_BUS_SLEEP |
@@ -205,11 +206,9 @@ RepeatMessage -> NormalOperation and, after `NetworkRelease`, the
    emitted by `CanNm.py:199`): without `USE_CANIF`, `CanNm_Transmit` always
    writes to controller 0, so a `CANNM1` channel on CAN1 cannot transmit.
 2. **NM PDU is fixed 8 bytes, classic CAN** - no CAN FD variant of the NM PDU.
-3. **`MsgReducedTime` is used only by the coordinator sync path**; plain
-   reduced-power mode is not implemented.
-4. **PN filter supports a single info offset per channel** - AUTOSAR's multiple
+3. **PN filter supports a single info offset per channel** - AUTOSAR's multiple
    PNI positions are not supported.
-5. **`CanNm_Transmit` ignores `TxPduId`** in the shim path - only one NM PDU per
+4. **`CanNm_Transmit` ignores `TxPduId`** in the shim path - only one NM PDU per
    channel is possible without CanIf.
 
 **Related documents:** [Nm](Nm.md) - [ComM](ComM.md) - [CanSM](CanSM.md) -

@@ -46,6 +46,7 @@ typedef struct {
   CanNm_PduPositionType PduNidPosition; /* @ECUC_CanNm_00025 */
   boolean ActiveWakeupBitEnabled;       /* @ECUC_CanNm_00084 */
   boolean PassiveModeEnabled;           /* @ECUC_CanNm_00010 */
+  boolean BusLoadReductionEnabled;      /* @ECUC_CanNm_00040 */
   boolean RepeatMsgIndEnabled;          /* @ECUC_CanNm_00089 */
   boolean NodeDetectionEnabled;         /* @ECUC_CanNm_00088 */
 #ifdef CANNM_GLOBAL_PN_SUPPORT

@@ -26,6 +26,7 @@
 #define OSEKNM_MASK_LIMPHOME ((uint8_t)0x04)
 #define OSEKNM_MASK_SI ((uint8_t)0x10) /* sleep ind */
 #define OSEKNM_MASK_SA ((uint8_t)0x20) /* sleep ack */
+#define OSEKNM_MASK_OPCODE_RESERVED ((uint8_t)0xC8)
 
 #ifdef OSEKNM_USE_STD_TIMER
 #define OsekNmSetAlarm(Timer)                                                                      \
@@ -69,6 +70,14 @@
     if (ercd != E_OK) {                                                                            \
       OsekNmSetAlarm(TTx); /* re-Transmit after TTx */                                             \
     }                                                                                              \
+  } while (0)
+
+/* set the defined OpCode bits while keeping the reserved bits copied from the
+ * last received NM message, as required by nm253 2.2.1.1 / Figure 6 */
+#define OSEKNM_SET_OPCODE(bits)                                                                    \
+  do {                                                                                             \
+    context->NmTxPdu.OpCode =                                                                      \
+      (uint8_t)((context->NmTxPdu.OpCode & OSEKNM_MASK_OPCODE_RESERVED) | (uint8_t)(bits));        \
   } while (0)
 
 #define OsekNmInit(NetId)
@@ -173,6 +182,8 @@ static void OsekNm_NormalStandard(NetworkHandleType netId, OsekNm_PduType *nmPdu
   OsekNm_ChannelContextType *context = &OSEKNM_CONFIG->ChannelContexts[netId];
   boolean bIsMeSkipped;
   context->NmRxCount = 0;
+  context->NmTxPdu.OpCode = (uint8_t)((context->NmTxPdu.OpCode & OSEKNM_MASK_OPCODE_RESERVED) |
+                                      (nmPdu->OpCode & OSEKNM_MASK_OPCODE_RESERVED));
   if (0u != (nmPdu->OpCode & OSEKNM_MASK_LIMPHOME)) {
     /* add sender to config.limphome */
     OsekNm_AddToLimphome(netId, nmPdu->Source);
@@ -198,7 +209,7 @@ static void OsekNm_NormalStandard(NetworkHandleType netId, OsekNm_PduType *nmPdu
         bIsMeSkipped = OsekNm_IsMeSkipped(nmPdu->Source, config->NodeId, nmPdu->Destination);
         if (TRUE == bIsMeSkipped) {
           if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_ACTIVE)) {
-            context->NmTxPdu.OpCode = OSEKNM_MASK_ALIVE;
+            OSEKNM_SET_OPCODE(OSEKNM_MASK_ALIVE);
             context->NmTxPdu.Destination = config->NodeId;
             if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_BUS_SLEEP)) {
               context->NmTxPdu.OpCode |= OSEKNM_MASK_SI;
@@ -300,7 +311,7 @@ static void OsekNm_NormalMain(NetworkHandleType netId) {
       OsekNmCancelAlarm(TMax);
       OsekNmSetAlarm(TMax);
       if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_ACTIVE)) {
-        context->NmTxPdu.OpCode = OSEKNM_MASK_RING;
+        OSEKNM_SET_OPCODE(OSEKNM_MASK_RING);
         if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_BUS_SLEEP)) {
           context->NmTxPdu.OpCode |= OSEKNM_MASK_SI;
         }
@@ -320,9 +331,7 @@ static void OsekNm_NormalMain(NetworkHandleType netId) {
         }
       }
     }
-  }
-
-  if (OsekNmIsAlarmStarted(TMax)) {
+  } else if (OsekNmIsAlarmStarted(TMax)) {
     OsekNmSignalAlarm(TMax);
     if (OsekNmIsAlarmTimeout(TMax)) {
       OsekNmCancelAlarm(TMax);
@@ -348,7 +357,7 @@ static void OsekNm_LimphomeMain(NetworkHandleType netId) {
     if (OsekNmIsAlarmTimeout(TError)) {
       OsekNmCancelAlarm(TError);
       OsekNm_D_Online(netId);
-      context->NmTxPdu.OpCode = OSEKNM_MASK_LIMPHOME;
+      OSEKNM_SET_OPCODE(OSEKNM_MASK_LIMPHOME);
       if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_BUS_SLEEP)) {
         OsekNmSetAlarm(TMax);
         context->NmTxPdu.OpCode |= OSEKNM_MASK_SI;
@@ -374,7 +383,7 @@ static void OsekNm_NormalPrepSleepMain(NetworkHandleType netId) {
       OsekNmCancelAlarm(TTyp);
       if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_ACTIVE)) {
         /* Send ring message with set sleep.ack bit */
-        context->NmTxPdu.OpCode = OSEKNM_MASK_RING | OSEKNM_MASK_SI | OSEKNM_MASK_SA;
+        OSEKNM_SET_OPCODE(OSEKNM_MASK_RING | OSEKNM_MASK_SI | OSEKNM_MASK_SA);
         OsekNmSendMessage();
       } else {
         OsekNm_D_Offline(netId);
@@ -652,6 +661,8 @@ void OsekNm_TxConfirmation(PduIdType netId, Std_ReturnType result) {
         if (0u != (context->NmTxPdu.OpCode & OSEKNM_MASK_SI)) {
           if (0u != (context->Status.NetworkStatus & OSEKNM_STATUS_BUS_SLEEP)) {
             context->NmTxPdu.OpCode |= OSEKNM_MASK_SA;
+            OsekNmCancelAlarm(TMax);
+            OsekNmSetAlarm(TTyp);
             ASLOG(OSEK_NM, ("[%d] Goto Normal Prepare Sleep\n", netId));
             context->NmState = OSEKNM_STATE_NORMAL_PREPARE_SLEEP;
           }
@@ -802,7 +813,7 @@ void OsekNm_RxIndication(PduIdType netId, const PduInfoType *pduInfoPtr) {
       break;
     }
     case OSEKNM_STATE_LIMPHOME_PREPARE_SLEEP: {
-      if (0u == (nmPdu.OpCode & OSEKNM_MASK_SI)) {
+      if (0u != (nmPdu.OpCode & OSEKNM_MASK_SI)) {
       } else {
         context->NmState = OSEKNM_STATE_LIMPHOME;
         OsekNmSetAlarm(TError);
@@ -889,7 +900,7 @@ void OsekNm_MainFunction(void) {
 }
 
 void OsekNm_GetVersionInfo(Std_VersionInfoType *versionInfo) {
-    versionInfo->VendorId = STD_VENDOR_ID_AS;
+  versionInfo->VendorId = STD_VENDOR_ID_AS;
   versionInfo->ModuleId = 0;
   versionInfo->SwMajorVersion = 4;
   versionInfo->SwMinorVersion = 0;

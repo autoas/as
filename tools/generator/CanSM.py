@@ -40,6 +40,36 @@ def Gen_CanSM(cfg, dir):
     C.write("/* ================================ [ TYPES     ] ============================================== */\n")
     C.write("/* ================================ [ DECLARES  ] ============================================== */\n")
     C.write("/* ================================ [ DATAS     ] ============================================== */\n")
+
+    controller_id_map = []
+    transceiver_id_map = []
+    for idx, network in enumerate(cfg["Networks"]):
+        controller_id = int(network.get("ControllerId", idx))
+        transceiver_id = int(network.get("TransceiverId", idx))
+        if controller_id > 0xFF:
+            raise ValueError("CanSM ControllerId %d is larger than 0xFF" % (controller_id))
+        if transceiver_id > 0xFF:
+            raise ValueError("CanSM TransceiverId %d is larger than 0xFF" % (transceiver_id))
+        if controller_id >= len(controller_id_map):
+            controller_id_map.extend([0xFF] * (controller_id + 1 - len(controller_id_map)))
+        if transceiver_id >= len(transceiver_id_map):
+            transceiver_id_map.extend([0xFF] * (transceiver_id + 1 - len(transceiver_id_map)))
+        if 0xFF != controller_id_map[controller_id]:
+            raise ValueError("CanSM duplicated ControllerId %d" % (controller_id))
+        if 0xFF != transceiver_id_map[transceiver_id]:
+            raise ValueError("CanSM duplicated TransceiverId %d" % (transceiver_id))
+        controller_id_map[controller_id] = idx
+        transceiver_id_map[transceiver_id] = idx
+
+    C.write("static const uint8_t CanSM_ControllerIdToNetworkIdMap[] = {\n")
+    for controller_id, network_id in enumerate(controller_id_map):
+        C.write("  %su, /* ControllerId %u */\n" % (network_id, controller_id))
+    C.write("};\n\n")
+    C.write("static const uint8_t CanSM_TransceiverIdToNetworkIdMap[] = {\n")
+    for transceiver_id, network_id in enumerate(transceiver_id_map):
+        C.write("  %su, /* TransceiverId %u */\n" % (network_id, transceiver_id))
+    C.write("};\n\n")
+
     C.write("static const CanSM_NetworkConfigType CanSM_NetworkConfigs[] = {\n")
     for idx, network in enumerate(cfg["Networks"]):
         C.write("  {\n")
@@ -49,9 +79,18 @@ def Gen_CanSM(cfg, dir):
         C.write("    CANSM_CONVERT_MS_TO_MAIN_CYCLES(%su), /* BorTimeTxEnsured */\n" % (network["BorTimeTxEnsured"]))
         C.write("    CANSM_CONVERT_MS_TO_MAIN_CYCLES(%su), /* TxRecoveryTime */\n" % (network["TxRecoveryTime"]))
         C.write("    %su, /* BorCounterL1ToL2 */\n" % (network["BorCounterL1ToL2"]))
-        C.write("    %su, /* ControllerId */\n" % (idx))
-        C.write("    %su, /* TransceiverId */\n" % (idx))
+        C.write("#ifdef USE_DEM\n")
+        C.write("    %su, /* BusOffEventId */\n" % (network.get("BusOffEventId", 0)))
+        C.write("#endif\n")
+        C.write(
+            "    %su, /* ControllerId */\n" % (int(network.get("ControllerId", idx)))
+        )
+        C.write(
+            "    %su, /* TransceiverId */\n" % (int(network.get("TransceiverId", idx)))
+        )
+        C.write("#if defined(USE_COMM) || defined(USE_BSWM)\n")
         C.write("    %su, /* ComMHandle */\n" % (idx))
+        C.write("#endif\n")
         C.write(
             "    %s, /* BorTxConfirmationPolling */\n" % (str(network.get("BorTxConfirmationPolling", False)).upper())
         )
@@ -64,7 +103,11 @@ def Gen_CanSM(cfg, dir):
     C.write("const CanSM_ConfigType CanSM_Config = {\n")
     C.write("  CanSM_NetworkConfigs,\n")
     C.write("  CanSm_ChannelContexts,\n")
+    C.write("  CanSM_ControllerIdToNetworkIdMap,\n")
+    C.write("  CanSM_TransceiverIdToNetworkIdMap,\n")
     C.write("  ARRAY_SIZE(CanSM_NetworkConfigs),\n")
+    C.write("  ARRAY_SIZE(CanSM_ControllerIdToNetworkIdMap),\n")
+    C.write("  ARRAY_SIZE(CanSM_TransceiverIdToNetworkIdMap),\n")
     C.write("  %su, /* ModeRequestRepetitionMax */\n" % (cfg.get("ModeRequestRepetitionMax", 10)))
     C.write(
         "  CANSM_CONVERT_MS_TO_MAIN_CYCLES(%su), /* RequestRepetitionTime */\n"

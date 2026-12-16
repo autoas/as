@@ -116,6 +116,7 @@ def Gen_CanNm(cfg, dir):
         C.write("    CANNM_PDU_BYTE_%s, /* PduNidPosition */\n" % (network.get("PduNidPosition", 0)))
         C.write("    %s, /* ActiveWakeupBitEnabled */\n" % (str(network.get("ActiveWakeupBitEnabled", False)).upper()))
         C.write("    %s, /* PassiveModeEnabled */\n" % (str(network.get("PassiveModeEnabled", False)).upper()))
+        C.write("    %s, /* BusLoadReductionEnabled */\n" % (str(network.get("BusLoadReductionEnabled", True)).upper()))
         C.write("    %s, /* RepeatMsgIndEnabled */\n" % (str(network.get("RepeatMsgIndEnabled", False)).upper()))
         C.write("    %s, /* NodeDetectionEnabled */\n" % (str(network.get("NodeDetectionEnabled", False)).upper()))
         C.write("    #ifdef CANNM_GLOBAL_PN_SUPPORT\n")

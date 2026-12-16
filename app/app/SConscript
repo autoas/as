@@ -58,7 +58,7 @@ libsForCanApp = {
     "CanTp": Glob("config/CanTp/CanTp.json"),
     "PduR": Glob("config/Com/PduR.json"),
     "CanIf": Glob("config/Com/CanIf.json"),
-    "CanTSyn": Glob("config/CanTSyn/slave/CanTSyn_Cfg.c"),
+    "CanTSyn": Glob("config/CanTSyn/slave/CanTSyn.json"),
     "Xcp": Glob("config/Xcp/Xcp.json"),
     "StdTrace": Glob("config/Trace/Trace.json"),
     "Csm": Glob("config/Csm/Csm.json"),
