@@ -25,9 +25,10 @@ comments: true
 1. [What the module is for](#1-what-the-module-is-for)
 2. [Configuration](#2-configuration)
 3. [How it works at runtime](#3-how-it-works-at-runtime)
-4. [Public API](#4-public-api)
-5. [Key notes and gotchas](#5-key-notes-and-gotchas)
-6. [Known limitations](#6-known-limitations)
+4. [Implementation](#4-implementation)
+5. [Public API](#5-public-api)
+6. [Key notes and gotchas](#6-key-notes-and-gotchas)
+7. [Known limitations](#7-known-limitations)
 
 ---
 
@@ -101,7 +102,228 @@ stateDiagram-v2
 
 ---
 
-## 4. Public API
+## 4. Implementation
+
+Fee turns a page/block-erased flash into a block-readable/writable non-volatile
+store. Configuration and API are described above; this section goes into the
+internal implementation behind `Banks[]` and the runtime behaviour.
+
+### 4.1 Why Fee
+
+The key difference between flash and EEPROM is the minimum erase unit: EEPROM is
+typically erased/written per byte (or 8~32 bytes), while flash must be erased a
+whole block at a time (often 512 bytes or more). It is therefore impossible to
+assign a fixed address to each datum and overwrite it repeatedly as with EEPROM;
+instead updates must be *appended* into free space and reclaimed when that space
+runs out — this is flash emulation of EEPROM.
+
+AUTOSAR assigns this job to Fee: upward it exposes block-job interfaces such as
+`Fee_Read` / `Fee_Write` to NvM through MemIf, and downward it calls `Fls` for
+erase and read/write. The core idea is **append-only writes + multi-bank circular
+rotation**:
+
+* Each bank grows from both the low and high addresses towards the middle: block
+  admin headers (`Fee_BlockType`) are appended from the low end, block data
+  (with CRC) from the high end, leaving free space in between.
+* Every block write appends a new copy into the free space; the newest copy wins
+  and older copies become stale without any erase.
+* When the free space can no longer hold the next block, all newest valid blocks
+  of the current bank are copied to the next bank and the old bank is erased,
+  rotating circularly to spread erase/write cycles evenly across banks.
+
+<center><img src="../images/fee.svg" alt="AUTOSAR FEE mapping" /></center>
+<center> Figure 1 AUTOSAR FEE mapping </center>
+
+Figure 1 shows this with two banks: in Group1 blocks are allocated dynamically
+from both ends in write order (each block may have a different length), in
+Group2 the two ends meet and all newest data is backed up to BANK1, and in
+Group3 BANK0 is erased for the next round. Each data block ends with a CRC and
+an inverted CRC to detect half-written or corrupted copies. The number of banks
+is not limited to two; the layout and rotation are the same.
+
+### 4.2 Memory layout and power-loss protection
+
+[Fee_Priv.h](../../infras/memory/Fee/Fee_Priv.h) gives the complete bank mapping
+(`Fee_BankAdminType`):
+
+```c
+ High:
+       | data ...     | Crc | ~Crc | <-+
+   +-> | data ...     | Crc | ~Crc |   |
+   |   | ...                       |   | ----------\
+   |   | ...                       |   |           + Free Space
+   |   | ...                       |   | ----------/
+   |   | BN  | BS   |  Crc |  ~CRC |   | ----------\
+   |   |   Address  |  NoOfWrite   |   |           + Admin Data of Fee Block {BN}
+   |         + ------------------------+           |
+   |   |   Address  |  NoOfWrite   | ------------/
+   |   |  BN | BS   | Crc | ~CRC   | ----------\
+   +--------+                      |            + Admin Data of Fee Block {BN}
+       |  Address   |  NoOfWrite   | ----------/
+       |       Full Magic          | <- Status -\
+       | Number     | ~ Number     | <- Info     + <- Bank Admin
+ Low:  | FEE Magic  | ~ FEE Magic  | <- Header -/
+```
+
+At the low end of a bank sits the Bank Admin, made of three independent pages,
+each with an inverted copy so it can be written individually:
+
+* **Header (FEE Magic)**: `'FEEF'` and its complement, marking the bank as
+  managed by Fee; empty or invalid means the bank is awaiting formatting.
+* **Info (Number)**: the cumulative erase count of this bank; reaching the
+  `NumberOfErasedCycles` threshold means the bank is worn out.
+* **Status (Full Magic)**: defaults to `FEE_BANK_NOT_FULL_MAGIC`
+  (`FLS_ERASED_VALUE`, usually `0xFFFFFFFF`); when a backup starts it is written
+  as `FEE_BANK_FULL_MAGIC` (`'DEAD'`), marking the bank as full and in need of
+  reclamation.
+
+Above the Bank Admin, each block admin header `Fee_BlockType` records the block
+number, size, `Address` (the block's data address within the bank),
+`NumberOfWriteCycles`, and its own `Crc`/`InvCrc`. Each data block carries
+another `Crc`/`InvCrc` pair at its end. All pages are aligned to `FEE_PAGE_SIZE`
+(default 8 bytes), and the data area reserves an extra 4 bytes for the CRC and
+inverted CRC (`FEE_DATA_ALIGNED`).
+
+Power-loss safety relies on these magic numbers and double CRCs: a half-written
+block left by an interrupted write is rejected on read due to CRC failure and
+falls back to the previous valid copy; an interrupted backup is completed at
+boot by `Fee_Init` inspecting the bank status. `FEE_USE_CONTEXT_CRC` additionally
+checks the CRC of `Fee_Context` and the factory context in RAM so a corrupted
+context is never written back.
+
+### 4.3 State machines and factory nodes
+
+Fee organises jobs with the in-house [factory library](../../infras/libraries/factory).
+[factory.json](../../infras/memory/Fee/factory.json) defines four state machines
+and their nodes; each node implements `Main` / `End` / `Error` callbacks, driven
+by `Fee_MainFunction()` with retries on failure. The four state machines map to
+four work states:
+
+* `Init` (initialisation): `ReadBankAdmin` → `BlankCheckInfo` →
+  `BlankCheckBlock` → `EraseInvalidBank` → `CheckBankInfo` → `CheckBankMagic` →
+  `GetWorkingBank` → `SearchFreeSpace`
+* `Read` (read data): `ReadData` → `SearchNext`
+* `Write` (write data): `WriteCheckDataChanged` → `WriteAdmin` → `WriteData`
+* `Backup` (data backup): see 4.3.4
+
+#### 4.3.1 Initialisation (Fee_Init)
+
+Initialisation walks the Admin of every bank to recover counters and magic
+numbers, picks the active bank, and checks that enough free space remains; if
+not, it switches directly to backup. Node transitions are shown in Figure 2.
+
+<center><img src="../images/Fee_Init.svg" alt="FEE initialization" /></center>
+<center> Figure 2 FEE initialization </center>
+
+* **ReadBankAdmin**: reads each bank's Bank Admin and the first block admin page
+  right after it. A bank with an invalid magic is considered invalid and erased
+  by `EraseInvalidBank`; because an erased flash is not guaranteed to read as
+  `FLS_ERASED_VALUE`, `BlankCheckInfo` / `BlankCheckBlock` use `Fls_BlankCheck`
+  to confirm Info and the first block are really blank (optional, for devices
+  such as tc387).
+* **CheckBankInfo**: if a bank's erase count Number is invalid (e.g. power loss
+  while writing Number), write a known maximum Number so this bank is not erased
+  again.
+* **CheckBankMagic**: if an invalid magic exists (a freshly erased bank), write
+  a valid magic.
+* **GetWorkingBank**: chooses the active bank by the number of banks holding
+  data — none: bank 0; one: that bank; two: one of them must be FULL, so pick it
+  as active for subsequent backup reclamation; more than two with data is an
+  error.
+* **SearchFreeSpace**: scans block admin headers from the active bank's
+  `AdminFreeAddr`, rebuilding each block's newest address (`BlockContexts`) and
+  advancing `AdminFreeAddr` and `DataFreeAddr`. If the remaining space is below
+  `FEE_MIN_FREE_SPACE`, switch to the `Backup` state machine; otherwise
+  initialisation is complete.
+
+#### 4.3.2 Read data (Fee_Read)
+
+`Fee_Read()` only validates parameters (`DET_VALIDATE`), runs
+`Fee_CheckContextCrc()`, starts the `READ` state machine and fills the job
+context (`JobBlockId` / `JobBlockOffset` / `JobDataBufferPtr` / `JobLength` /
+`JobNextAddr`), then returns asynchronously. `Fee_MainFunction()` drives the
+`ReadData` and `SearchNext` nodes; after an async Fls job ends,
+`Fee_JobEndNotification()` → `factory_on_event()` triggers the node's `End`
+callback. The node transitions and back-jump loop are shown in Figure 3:
+
+<center><img src="../images/Fee_Read.svg" alt="FEE read" /></center>
+<center> Figure 3 FEE read </center>
+
+Key points:
+
+* **ReadData**: if the block has a valid address, read `FEE_DATA_ALIGNED(BlockSize)`
+  bytes, verify the trailer `Crc`/`~Crc` and CRC16, and copy the requested range
+  on success; if the address is `FEE_INVALID_ADDRESS`, copy the block's `Rom`
+  default directly.
+* **SearchNext back-jump**: when CRC is invalid, invalidate the current copy
+  address and scan backwards from `JobNextAddr` towards lower addresses for
+  earlier block admin headers. Each scan step moves `JobNextAddr` back by a
+  batch of pages: if a valid copy is found, update `BlockContexts` and
+  `factory_goto(ReadData)` to re-read; if this batch has none, stay in
+  `SearchNext` to scan older pages (without returning to `ReadData`); once the
+  bank start is reached with no valid copy, finish and read from the `Rom`
+  default.
+* **Access mode difference**: without `FLS_DIRECT_ACCESS`, `SearchNext` loads a
+  batch of admin headers asynchronously via `Fls_Read` and makes the above
+  decision in the `End` callback (`E_OK` → `goto ReadData`, otherwise
+  `goto SearchNext`); with `FLS_DIRECT_ACCESS`, `FEE_ADDRESS()` reads
+  `g_FlsAcMirror` directly and the same decision is made synchronously in `Main`.
+
+#### 4.3.3 Write data (Fee_Write)
+
+`Fee_Write()` likewise only validates parameters (including the write-cycle
+endurance check under `FLS_DIRECT_ACCESS`), runs `Fee_CheckContextCrc()`, starts
+the `WRITE` state machine and fills the job context, then returns
+asynchronously. A write is always append-only, needing no erase or blank check;
+`WriteCheckDataChanged`, `WriteAdmin` and `WriteData` advance in order, as shown
+in Figure 4:
+
+<center><img src="../images/Fee_Write.svg" alt="FEE write" /></center>
+<center> Figure 4 FEE write </center>
+
+Key points:
+
+* **WriteCheckDataChanged**: if the block has a valid copy, read and verify its
+  CRC, then `memcmp` against the data to write; an exact match finishes the job
+  (the write is ignored), while changed data or an invalid CRC enters the write
+  flow; no valid copy skips the comparison.
+* **WriteAdmin**: confirm the free space can hold
+  `FEE_BLOCK_ADMIN_AND_DATA_SIZE(BlockSize)`, then append a `Fee_BlockType`
+  admin header (new data address, write cycles and CRC) at `AdminFreeAddr`;
+  once the new header lands, the old copy becomes stale. Insufficient space
+  reports `No space left, flash is dead`.
+* **WriteData**: append data and `Crc`/`~Crc` at `DataFreeAddr` and update the
+  block's `BlockContexts` address; if the remaining space falls below
+  `FEE_MIN_FREE_SPACE`, `factory_switch(BACKUP)` switches to the backup state
+  machine to reclaim the bank.
+
+#### 4.3.4 Data backup (Backup)
+
+When the active bank runs out of space, all its newest valid blocks are migrated
+to the next bank and the old bank is erased. Node transitions are shown in
+Figure 5.
+
+<center><img src="../images/Fee_Backup.svg" alt="FEE backup" /></center>
+<center> Figure 5 FEE backup </center>
+
+* **ReadAdmin** / **CheckBankStatus** / **EnsureFull**: read the current bank's
+  Admin, blank-check Status and write `FEE_BANK_FULL_MAGIC` (`'DEAD'`) when
+  blank, marking the bank as full.
+* **ReadNextBankAdmin** / **BlankCheckNextBankEmpty** / **EnsureNextBankEmpty** /
+  **EraseNextBank** / **SetNextBankAdmin**: check whether the next bank is
+  empty; if not, erase it first, then write a valid Bank Admin. This way even a
+  power loss mid-backup can be detected from "destination bank not empty", so
+  the backup can simply erase and restart instead of walking the destination
+  bank to infer progress.
+* **CopyAdmin** / **CopyReadData** / **SearchNextData** / **CopyData**: loop over
+  the current bank, reading each CRC-valid newest block and appending it to the
+  next bank until all valid data is copied.
+* **EraseBank** / **SetBankAdmin**: erase the original bank and rebuild its
+  valid Bank Admin so it becomes a clean empty bank for the next rotation.
+
+---
+
+## 5. Public API
 
 | Function | Purpose |
 | --- | --- |
@@ -118,7 +340,7 @@ stateDiagram-v2
 
 ---
 
-## 5. Key notes and gotchas
+## 6. Key notes and gotchas
 
 1. **Page size is 8 bytes** (`FEE_PAGE_SIZE`) - small writes cost a whole page
    including admin; do not expect byte-granular efficiency.
@@ -137,7 +359,7 @@ stateDiagram-v2
 
 ---
 
-## 6. Known limitations
+## 7. Known limitations
 
 1. **No immediate block priority / escape line** - AUTOSAR immediate blocks are
    not special-cased.

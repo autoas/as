@@ -125,6 +125,7 @@ typedef struct {
   uint8_t UserByte0;             /* @SWS_CanTSyn_00011, @SWS_CanTSyn_00014 */
   uint8_t UserByte1;             /* @SWS_CanTSyn_00011, @SWS_CanTSyn_00014 */
   uint8_t HysteresisCounter;     /* @SWS_CanTSyn_00226, @SWS_CanTSyn_00227 */
+  uint16_t RxDebounceCounter;    /* @SWS_CanTSyn_00183: RX frame debounce */
   boolean FirstInTimeout;        /* @SWS_CanTSyn_00224 - 00226 */
   CanTSync_SlaveStateType State; /* @SWS_CanTSyn_00063, @SWS_CanTSyn_00182 */
 } CanTSyn_SlaveContextType;

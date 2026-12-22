@@ -34,7 +34,7 @@ A distinctive feature of a CAN network is broadcasting: a frame sent by any node
 
 Linux already provides a native [virtual CAN](https://www.pragmaticlinux.com/2021/10/how-to-create-a-virtual-can-interface-on-linux/) (vcan) interface, which interested readers may want to explore. Windows has no equivalent built-in mechanism, which is why this project implements its own socket-based CAN bus simulation.
 
-![canbus-sim](../images/canbus-sim.png)
+![canbus-sim](../images/canbus-sim.svg)
 
 As shown above, CAN Sim acts as a TCP server, while N0, N1 and N2 are TCP clients, each holding a TCP connection to CAN Sim. When N0 sends a CAN frame, it is first delivered to CAN Sim, which then forwards it to N1 and N2, emulating bus broadcasting. This is the v1 TCP simulator; its source is [can_simulator.c](../../tools/libraries/Can/utils/can_simulator.c), which is less than 500 lines and easy to read.
 

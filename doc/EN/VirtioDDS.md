@@ -181,13 +181,13 @@ Real processes crash and stall, so the writer runs a monitor thread every
   unconsumed buffer in its own USED ring and then clears its slot state to
   FREE.
 
-![virtio ring dds arch](../images/virtio-ring-buffer-arch.png)
+![virtio ring dds arch](../images/virtio-ring-buffer-arch.svg)
 
 The figure above shows the rings and index movement around a descriptor; the
 figure below shows the end-to-end zero-copy data path through the shared
 memory regions.
 
-![virtio ring buffer dds](../images/virtio-ring-buffer-dds.png)
+![virtio ring buffer dds](../images/virtio-ring-buffer-dds.svg)
 
 ## 3. Application API
 

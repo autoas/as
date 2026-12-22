@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="319" height="219" viewBox="258.000 144.000 206.400 141.800" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>canbus-sim.svg</title>
+  <desc>Editable vector SVG converted from canbus-sim.graphml.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/></marker>
+  </defs>
+  <g id="edges">
+    <path id="e0" d="M 290.629 178.502 L 348.643 247.800" fill="none" stroke="#000000" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path id="e1" d="M 361.200 182.000 L 361.200 247.800" fill="none" stroke="#000000" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+    <path id="e2" d="M 431.771 178.502 L 373.757 247.800" fill="none" stroke="#000000" stroke-width="1" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  </g>
+  <g id="nodes">
+    <g id="n0" inkscape:label="N0" data-graphml-id="n0">
+      <ellipse cx="281.000" cy="167.000" rx="15.000" ry="15.000" fill="#FFCC00" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="281.000" y="171.200">N0</tspan></text>
+    </g>
+    <g id="n1" inkscape:label="N1" data-graphml-id="n1">
+      <ellipse cx="361.200" cy="167.000" rx="15.000" ry="15.000" fill="#FFCC00" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="361.200" y="171.200">N1</tspan></text>
+    </g>
+    <g id="n2" inkscape:label="N2" data-graphml-id="n2">
+      <ellipse cx="441.400" cy="167.000" rx="15.000" ry="15.000" fill="#FFCC00" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="441.400" y="171.200">N2</tspan></text>
+    </g>
+    <g id="n3" inkscape:label="CAN Sim" data-graphml-id="n3">
+      <polygon points="325.700,247.800 396.700,247.800 404.200,255.300 404.200,270.300 396.700,277.800 325.700,277.800 318.200,270.300 318.200,255.300" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="361.200" y="267.000">CAN Sim</tspan></text>
+    </g>
+  </g>
+</svg>

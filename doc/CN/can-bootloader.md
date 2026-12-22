@@ -20,7 +20,7 @@ bootloader 有两大主要功能：
 
 汽车 MCU 的程序通常固化在 Flash 中。MCU 上电后从 Flash 的特定地址取第一条指令，这个起始区间就是 **boot 区**，存放 bootloader；其余空间划分为 **app 区**，存放应用程序。下图是一个简单的分区实例，红色区域分别表示 boot 和 app 的中断向量表。
 
-![boot-flash-map](../images/boot-flash-map-startup-loader-chart.png)
+![boot-flash-map](../images/boot-flash-map-startup-loader-chart.svg)
 
 中断向量表的第一项是系统复位向量，存放程序入口函数（通常为汇编）的地址，负责准备 C 运行时环境：初始化 data 段、bss 段和堆栈，然后调用 main 函数。
 

@@ -152,12 +152,12 @@ sequenceDiagram
 * **读者正常退出**：读者析构时会先把自己 USED ring 中未消费的缓冲区全部 release，
   再把槽位状态清回 FREE。
 
-![virtio ring dds arch](../images/virtio-ring-buffer-arch.png)
+![virtio ring dds arch](../images/virtio-ring-buffer-arch.svg)
 
 上图展示了 ring 的结构与描述符周围的索引移动；下图展示了穿越共享内存区域的端到端
 零拷贝数据路径。
 
-![virtio ring buffer dds](../images/virtio-ring-buffer-dds.png)
+![virtio ring buffer dds](../images/virtio-ring-buffer-dds.svg)
 
 ## 3. 应用 API
 

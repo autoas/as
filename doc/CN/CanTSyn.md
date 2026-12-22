@@ -180,7 +180,7 @@ flowchart LR
 | `GlobalTimeMinMsgGap` | `10` | ms | SYNC 最小间隔配置字段（当前实现未使用） |
 | `GlobalTimeSequenceCounterJumpWidth` | `3` | 次 | 非 timeout 状态允许的 SC 跳变；`0` 表示关闭 SC 检查 |
 | `GlobalTimeSequenceCounterHysteresis` | `0` | 次 | timeout 状态下需要的连续有效跳变次数 |
-| `GlobalTimeRxDebounceTime` | `0` | ms | 接收去抖配置字段（当前实现未使用） |
+| `GlobalTimeRxDebounceTime` | `0` | ms | 每收到 SYNC/FUP 重启的接收去抖窗口；窗口内再次收到 SYNC/FUP 会被丢弃 |
 | `RxCrcValidated` | `Ignored` | - | `Ignored`、`NotValidated`、`Optional`、`Validated`；`Mandatory` 作为 `Validated` 的别名 |
 | `RxTmacValidated` | `false` | - | 配置字段（当前实现未使用） |
 | `SyncDataIdList` | `0..15` | 16 字节 | 校验 CRC 时必须与主节点一致 |
@@ -249,7 +249,8 @@ SYNC/FUP 序列进行中的触发会被忽略（`_00118`、`_00028`）。`SYNCED
   （`SWS_CanTSyn_00117`、`_00118`）。触发后进入 `SYNC_IMMEDIATE`，发送后进入
   `SYNCED_IMMEDIATE`，去抖和每周期限制只推迟实际发送（`_00125`）。只有该立即 SYNC
   收到 `E_OK` 确认时才把 `CyclicMsgResumeTime` 装入 `CyclicMsgResumeCounter`
-  （`_00120`），因此发送失败的立即 SYNC 不会暂停周期发送。
+  （`_00120`），因此发送失败的立即 SYNC 不会暂停周期发送。SYNC/FUP 序列仍在进行时
+  发现的时基更新不会立即消费，而是等序列结束后再触发（`_00233`）。
 * **去抖**：每个主函数递减；成功确认后重新装载。去抖计数非 0 时推迟 SYNC/FUP。
 * **每周期限制**：`SyncTransmissionsPerCycle` 与每个 `CanTSyn_MainFunction()` 开始时清零
   的计数器比较；`0` 表示不限（`_00228` - `_00230`）。
@@ -271,6 +272,8 @@ CRC 使用 CRC8-H2F：对 payload 第 2 字节到第 n-1 字节计算，初值 `
 
 * 只有帧类型、CRC 策略、域 id 和序列号都合法时，SYNC 才会被接受。`t2r` 在校验之前采样，
   避免 CRC 计算影响接收时刻（`_00144`）。
+* FUP 超时期间收到的 SYNC 会被丢弃并复位序列（`_00182`）；在上一条时间报文之后
+  `GlobalTimeRxDebounceTime` 窗口内收到的任意 SYNC/FUP 也会被丢弃（`_00183`）。
 * 启动后的第一个 SC 无条件接受（`_00221`）；`JumpWidth == 0` 关闭 SC 检查（`_00222`）；
   非 timeout 状态下 `0 < delta <= JumpWidth` 接受（`_00223`）。
 * timeout 状态下，停滞的 SC 被拒绝，第一个非停滞 SC 被接受，之后的跳变需要连续
@@ -285,7 +288,7 @@ CRC 使用 CRC8-H2F：对 payload 第 2 字节到第 n-1 字节计算，初值 `
 | 函数 | 调用方 | 用途 |
 | --- | --- | --- |
 | `CanTSyn_Init(const CanTSyn_ConfigType *)` | EcuM | 复位域上下文；传入生成 C 中的 `&CanTSyn_Config` |
-| `CanTSyn_GetVersionInfo(Std_VersionInfoType *)` | 任意 | 模块版本（4.0.1） |
+| `CanTSyn_GetVersionInfo(Std_VersionInfoType *)` | 任意 | 模块版本（4.1.1） |
 | `CanTSyn_SetTransmissionMode(uint8_t, CanTSyn_TransmissionModeType)` | ComM / 应用 | 按控制器使能/禁止主节点发送 |
 | `CanTSyn_RxIndication(PduIdType, const PduInfoType *)` | CanIf | 接收 SYNC/FUP；id 为 CanIf 网络索引 |
 | `CanTSyn_TxConfirmation(PduIdType, Std_ReturnType)` | CanIf | 主节点 SYNC/FUP 的成功/失败确认 |
@@ -345,8 +348,7 @@ scons --app=gtest_CanTSyn
 
 1. **没有实现 TMAC。** `TxTmacCalculated`、`RxTmacValidated` 和
    `GlobalTimeSecureTmacLength` 仅为 API/ECU 兼容性生成。
-2. **`EnableTimeValidation`、`GlobalTimeMinMsgGap` 和 `GlobalTimeRxDebounceTime`
-   只是保存，当前状态机未使用。**
+2. **`EnableTimeValidation` 和 `GlobalTimeMinMsgGap` 只是保存，当前状态机未使用。**
 3. **`CanTSyn_Init()` 在校验指针非空后使用链接进来的 `CanTSyn_Config`**；传入另一个配置对象不受支持。
 4. **仅支持 CAN**，没有 LinTSyn / Ethernet TSyn。
 5. **每个域同时只允许一个在途主节点发送。** 延迟的确认会阻塞下一个 SYNC。超时后进入

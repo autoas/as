@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1484" height="814" viewBox="-95.115 -214.026 752.625 432.159" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>boot-flash-map-startup-loader-chart.svg</title>
+  <desc>Editable vector SVG converted from bootloader.graphml.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/></marker>
+    <linearGradient id="grad_25436" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#E8EEF7"/><stop offset="100%" stop-color="#B7C9E3"/></linearGradient>
+  </defs>
+  <g id="edges">
+    <path id="e0" d="M 106.365 -142.224 L 106.365 -112.224" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e1" d="M 169.405 -18.704 L 279.565 -16.047 L 279.565 42.048" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e2" d="M 279.565 84.720 L 279.565 112.048" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e3" d="M 106.365 -0.224 L 106.365 39.376" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e4" d="M 165.565 61.625 L 213.565 62.366" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e5" d="M 106.365 82.048 L 106.365 116.913" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e6" d="M 106.365 -72.224 L 106.365 -40.224" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e7" d="M 455.660 -166.026 L 455.660 -136.026" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e8" d="M 455.660 -96.026 L 455.660 -63.456" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e9" d="M 455.660 -23.456 L 455.660 9.115" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e10" d="M 455.503 49.115 L 455.267 79.024" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e11" d="M 455.110 119.024 L 455.110 150.224" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e12" d="M 495.110 170.224 L 536.710 170.224 L 539.110 -126.576 L 607.110 -126.576 L 607.110 -104.976" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e13" d="M 607.032 -64.976 L 606.898 -30.952" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e14" d="M 606.236 9.048 L 605.224 43.696" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e15" d="M 605.041 83.696 L 605.509 107.024" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e16" d="M -68.599 -128.316 L -69.963 -138.045" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e17" d="M -62.966 -168.467 L -75.995 -178.445" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+  </g>
+  <g id="nodes">
+    <g id="n0" inkscape:label="boot" data-graphml-id="n0">
+      <rect x="-87.115" y="-178.445" width="77.080" height="42.000" fill="#FFCC00" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-48.575" y="-153.245">boot</tspan></text>
+    </g>
+    <g id="n1" inkscape:label="app" data-graphml-id="n1">
+      <rect x="-87.115" y="-138.045" width="77.080" height="305.072" fill="#00FF00" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-48.575" y="18.691">app</tspan></text>
+    </g>
+    <g id="n2" inkscape:label="" data-graphml-id="n2">
+      <rect x="-86.485" y="-177.987" width="34.608" height="9.520" fill="#FF0000" stroke="none" stroke-width="1"/>
+
+    </g>
+    <g id="n3" inkscape:label="" data-graphml-id="n3">
+      <rect x="-86.570" y="-137.836" width="34.608" height="9.520" fill="#FF0000" stroke="none" stroke-width="1"/>
+
+    </g>
+    <g id="n4" inkscape:label="开始" data-graphml-id="n4">
+      <ellipse cx="106.365" cy="-162.224" rx="20.000" ry="20.000" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="-158.024">开始</tspan></text>
+    </g>
+    <g id="n5" inkscape:label="是否有升级请求" data-graphml-id="n5">
+      <rect x="43.325" y="-40.224" width="126.080" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="-16.024">是否有升级请求</tspan></text>
+    </g>
+    <g id="n6" inkscape:label="停留在bootloader，
+响应升级请求" data-graphml-id="n6">
+      <rect x="213.565" y="42.048" width="132.000" height="42.672" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="279.565" y="60.384">停留在bootloader，</tspan><tspan x="279.565" y="74.784">响应升级请求</tspan></text>
+    </g>
+    <g id="n7" inkscape:label="复位系统，结束" data-graphml-id="n7">
+      <rect x="234.765" y="112.048" width="89.600" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="279.565" y="136.248">复位系统，结束</tspan></text>
+    </g>
+    <g id="n8" inkscape:label="校验APP是否有效" data-graphml-id="n8">
+      <rect x="47.165" y="39.376" width="118.400" height="42.672" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="64.912">校验APP是否有效</tspan></text>
+    </g>
+    <g id="n9" inkscape:label="获取app向量表里的
+start地址，跳转到app" data-graphml-id="n9">
+      <rect x="47.165" y="116.913" width="118.400" height="54.080" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="140.953">获取app向量表里的</tspan><tspan x="106.365" y="155.353">start地址，跳转到app</tspan></text>
+    </g>
+    <g id="n10" inkscape:label="必要的初始化" data-graphml-id="n10">
+      <rect x="66.365" y="-112.224" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="-88.024">必要的初始化</tspan></text>
+    </g>
+    <g id="n11" inkscape:label="图1：Flash Map" data-graphml-id="n11">
+      <rect x="-85.555" y="162.547" width="80.000" height="40.000" rx="20.000" ry="20.000" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-45.555" y="186.747">图1：Flash Map</tspan></text>
+    </g>
+    <g id="n12" inkscape:label="图2：启动流程" data-graphml-id="n12">
+      <rect x="141.811" y="167.827" width="80.000" height="40.000" rx="20.000" ry="20.000" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="181.811" y="192.027">图2：启动流程</tspan></text>
+    </g>
+    <g id="n13" inkscape:label="开始" data-graphml-id="n13">
+      <ellipse cx="455.660" cy="-186.026" rx="20.000" ry="20.000" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.660" y="-181.826">开始</tspan></text>
+    </g>
+    <g id="n14" inkscape:label="进入扩展会话" data-graphml-id="n14">
+      <rect x="415.660" y="-136.026" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.660" y="-111.826">进入扩展会话</tspan></text>
+    </g>
+    <g id="n15" inkscape:label="安全等级1访问" data-graphml-id="n15">
+      <rect x="415.660" y="-63.456" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.660" y="-39.256">安全等级1访问</tspan></text>
+    </g>
+    <g id="n16" inkscape:label="进入编程会话" data-graphml-id="n16">
+      <rect x="415.660" y="9.115" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.660" y="33.315">进入编程会话</tspan></text>
+    </g>
+    <g id="n17" inkscape:label="安全等级2访问" data-graphml-id="n17">
+      <rect x="415.110" y="79.024" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.110" y="103.224">安全等级2访问</tspan></text>
+    </g>
+    <g id="n18" inkscape:label="下载Flash驱动" data-graphml-id="n18">
+      <rect x="415.110" y="150.224" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="455.110" y="174.424">下载Flash驱动</tspan></text>
+    </g>
+    <g id="n19" inkscape:label="擦除APP空间" data-graphml-id="n19">
+      <rect x="567.110" y="-104.976" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="607.110" y="-80.776">擦除APP空间</tspan></text>
+    </g>
+    <g id="n20" inkscape:label="下载APP" data-graphml-id="n20">
+      <rect x="566.820" y="-30.952" width="80.000" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="606.820" y="-6.752">下载APP</tspan></text>
+    </g>
+    <g id="n21" inkscape:label="校验APP完整性" data-graphml-id="n21">
+      <rect x="561.440" y="43.696" width="86.400" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="604.640" y="67.896">校验APP完整性</tspan></text>
+    </g>
+    <g id="n22" inkscape:label="复位系统，结束" data-graphml-id="n22">
+      <rect x="562.310" y="107.024" width="87.200" height="40.000" rx="2" ry="2" fill="url(#grad_25436)" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="605.910" y="131.224">复位系统，结束</tspan></text>
+    </g>
+    <g id="n23" inkscape:label="图3：升级流程" data-graphml-id="n23">
+      <rect x="503.742" y="170.133" width="80.000" height="40.000" rx="20.000" ry="20.000" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="543.742" y="194.333">图3：升级流程</tspan></text>
+    </g>
+  </g>
+  <g id="edge-labels">
+    <text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="172.420" y="-14.431">是</tspan></text>
+    <text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="-1.710">否</tspan></text>
+    <text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="132.776" y="65.319">否</tspan></text>
+    <text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="106.365" y="79.260">是</tspan></text>
+  </g>
+</svg>

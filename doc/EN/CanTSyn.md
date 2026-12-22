@@ -192,7 +192,7 @@ to attach the generated source to the `CanTSyn` library.
 | `GlobalTimeMinMsgGap` | `10` | ms | Config field for the minimum gap between SYNC messages (currently not consumed) |
 | `GlobalTimeSequenceCounterJumpWidth` | `3` | counts | Allowed SC jump outside timeout; `0` disables SC checking |
 | `GlobalTimeSequenceCounterHysteresis` | `0` | counts | Consecutive valid jumps required during timeout |
-| `GlobalTimeRxDebounceTime` | `0` | ms | Config field for RX debounce (currently not consumed) |
+| `GlobalTimeRxDebounceTime` | `0` | ms | RX debounce window restarted by every SYNC/FUP; another SYNC/FUP inside the window is discarded |
 | `RxCrcValidated` | `Ignored` | - | `Ignored`, `NotValidated`, `Optional`, `Validated`; `Mandatory` is accepted as an alias of `Validated` |
 | `RxTmacValidated` | `false` | - | Config field (currently not consumed) |
 | `SyncDataIdList` | `0..15` | 16 bytes | Must match the master's SYNC list when CRC is validated |
@@ -269,6 +269,8 @@ the generated `ControllerIdToDomainIdMap`, so no domain search is needed.
   transmission (`_00125`). `CyclicMsgResumeCounter` is loaded with
   `CyclicMsgResumeTime` only when that immediate SYNC is confirmed with `E_OK`
   (`_00120`), so a failed immediate SYNC does not suspend cyclic transmission.
+  A time base update seen while a SYNC/FUP sequence is active is not consumed
+  until that sequence completes (`_00233`).
 * **Debounce**: decremented every main function; after a successful TX
   confirmation it is reloaded. While it is non-zero, SYNC/FUP transmission is
   postponed.
@@ -297,6 +299,9 @@ CRC is CRC8-H2F over payload bytes 2..n-1 with initial value `0xFF` and
 * SYNC is accepted only if the frame type, CRC policy, domain id and sequence
   counter are valid. `t2r` is sampled before validation so it is not skewed by
   CRC calculation (`_00144`).
+* A SYNC received while the FUP timeout is running is discarded and the sequence
+  is reset (`_00182`). Any SYNC/FUP received inside `GlobalTimeRxDebounceTime`
+  after the previous time message is also discarded (`_00183`).
 * The first SC after startup is always accepted (`_00221`). `JumpWidth == 0`
   disables SC checking (`_00222`). Outside timeout, `0 < delta <= JumpWidth`
   is accepted (`_00223`).
@@ -314,7 +319,7 @@ CRC is CRC8-H2F over payload bytes 2..n-1 with initial value `0xFF` and
 | Function | Caller | Purpose |
 | --- | --- | --- |
 | `CanTSyn_Init(const CanTSyn_ConfigType *)` | EcuM | Reset domain contexts; pass `&CanTSyn_Config` from generated C |
-| `CanTSyn_GetVersionInfo(Std_VersionInfoType *)` | anyone | Module version (4.0.1) |
+| `CanTSyn_GetVersionInfo(Std_VersionInfoType *)` | anyone | Module version (4.1.1) |
 | `CanTSyn_SetTransmissionMode(uint8_t, CanTSyn_TransmissionModeType)` | ComM / app | Enable/disable master TX per controller |
 | `CanTSyn_RxIndication(PduIdType, const PduInfoType *)` | CanIf | SYNC/FUP reception; id is the CanIf network id |
 | `CanTSyn_TxConfirmation(PduIdType, Std_ReturnType)` | CanIf | Confirmation/failure of a master SYNC or FUP |
@@ -381,8 +386,8 @@ not touch CanTSyn context structures. The suite automatically repeats twice with
 
 1. **TMAC is not implemented.** `TxTmacCalculated`, `RxTmacValidated` and
    `GlobalTimeSecureTmacLength` are generated for API/ECU compatibility only.
-2. **`EnableTimeValidation`, `GlobalTimeMinMsgGap` and `GlobalTimeRxDebounceTime`
-   are stored but not consumed** by the current state machine.
+2. **`EnableTimeValidation` and `GlobalTimeMinMsgGap` are stored but not consumed**
+   by the current state machine.
 3. **`CanTSyn_Init()` uses the linked `CanTSyn_Config`** after validating that
    the pointer is non-NULL; passing a different config object is not supported.
 4. **No LinTSyn / Ethernet TSyn** - CAN only.

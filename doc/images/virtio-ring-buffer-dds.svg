@@ -1,0 +1,847 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1272" height="905" viewBox="-406.108 11.833 1434.652 1046.785" preserveAspectRatio="xMidYMid meet" role="img">
+  <title>virtio-ring-buffer-dds.svg</title>
+  <desc>Editable vector SVG converted from virtio-ring-buffer-dds.graphml.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#000000"/></marker>
+  </defs>
+  <g id="edges">
+    <path id="e0" d="M -299.392 291.337 Q -299.392 255.497 -299.392 238.057" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e1" d="M -209.696 291.337 Q -209.696 265.917 -209.696 258.897" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e2" d="M -120.000 291.337 Q -120.000 265.917 -120.000 258.897" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e3" d="M -30.304 291.337 Q -30.304 265.917 -30.304 258.897" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e4" d="M -205.510 314.617 Q -213.882 291.337 -205.510 314.617" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e5" d="M -299.392 337.961 Q -299.392 327.601 -299.392 314.617" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e6" d="M 9.230 361.457 Q -143.224 367.356 -269.544 311.977" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e7" d="M -208.801 439.953 Q -210.591 463.233 -208.801 439.953" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e8" d="M -299.392 486.577 Q -299.392 476.217 -299.392 463.233" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e9" d="M -247.860 490.379 Q -268.821 482.161 -286.266 463.233" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e10" d="M -207.659 155.520 Q -211.733 132.240 -207.659 155.520" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e11" d="M -299.392 108.896 Q -299.392 119.256 -299.392 132.240" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e12" d="M -249.692 107.289 Q -267.033 127.079 -280.418 132.240" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e13" d="M -209.696 821.865 Q -209.696 796.445 -209.696 789.425" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e14" d="M -120.000 821.865 Q -120.000 796.445 -120.000 789.425" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e15" d="M -30.304 821.865 Q -30.304 796.445 -30.304 789.425" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e16" d="M -208.931 821.865 Q -210.461 845.145 -208.931 821.865" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e17" d="M -209.696 862.193 Q -209.696 860.801 -209.696 856.785" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e18" d="M -299.392 875.145 Q -299.392 861.457 -299.392 845.145" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e19" d="M -209.321 970.481 Q -210.071 993.761 -209.321 970.481" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e20" d="M -299.392 1017.105 Q -299.392 1006.745 -299.392 993.761" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e21" d="M -247.860 1020.907 Q -268.821 1012.689 -286.266 993.761" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e22" d="M -209.199 686.048 Q -210.193 662.768 -209.199 686.048" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e23" d="M -299.392 639.424 Q -299.392 649.784 -299.392 662.768" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e24" d="M -249.692 637.817 Q -267.033 657.607 -280.418 662.768" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e25" d="M -342.449 753.785 Q -321.070 793.444 -305.685 821.865" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e26" d="M 260.854 290.393 Q 260.854 264.973 260.854 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e27" d="M 350.550 290.393 Q 350.550 264.973 350.550 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e28" d="M 440.246 290.393 Q 440.246 264.973 440.246 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e29" d="M 290.702 309.175 Q 231.006 294.890 290.702 309.175" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e30" d="M 260.854 330.721 Q 260.854 329.329 260.854 325.313" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e31" d="M 171.158 343.673 Q 171.158 329.985 171.158 313.673" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e32" d="M 269.981 439.009 Q 251.727 462.289 269.981 439.009" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e33" d="M 171.158 485.633 Q 171.158 475.273 171.158 462.289" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e34" d="M 242.249 485.716 Q 252.162 454.084 232.866 499.073" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e35" d="M 283.209 154.576 Q 238.499 131.296 283.209 154.576" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e36" d="M 171.158 107.952 Q 171.158 118.312 171.158 131.296" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e37" d="M 241.465 106.968 Q 250.163 115.535 255.626 131.296" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e38" d="M 171.158 154.576 Q 171.158 184.204 171.158 195.433" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e39" d="M 175.350 439.009 Q 249.721 328.861 178.664 237.113" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e40" d="M 249.460 486.805 Q 259.891 480.834 259.248 462.289" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e41" d="M 266.454 818.650 Q 266.454 793.230 266.454 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e42" d="M 356.150 818.650 Q 356.150 793.230 356.150 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e43" d="M 445.846 818.650 Q 445.846 793.230 445.846 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e44" d="M 274.053 841.930 Q 258.856 818.650 274.053 841.930" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e45" d="M 266.454 858.978 Q 266.454 857.586 266.454 853.570" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e46" d="M 176.758 871.930 Q 176.758 858.242 176.758 841.930" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e47" d="M 284.840 990.546 Q 248.068 967.266 284.840 990.546" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e48" d="M 176.758 1013.890 Q 176.758 1003.530 176.758 990.546" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e49" d="M 247.849 1013.973 Q 257.762 982.342 238.466 1027.330" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e50" d="M 296.302 661.225 Q 236.606 681.161 296.302 661.225" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e51" d="M 195.572 633.312 Q 223.089 648.018 244.674 659.553" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e52" d="M 285.804 629.390 Q 282.864 645.974 273.038 659.553" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e53" d="M 176.758 682.833 Q 176.758 712.461 176.758 723.690" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e54" d="M 180.950 967.266 Q 255.321 857.118 184.264 765.370" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e55" d="M 255.060 1015.062 Q 265.492 1009.092 264.848 990.546" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e56" d="M 108.504 723.725 Q 142.345 697.679 161.634 682.833" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e57" d="M -299.392 821.865 Q -299.392 786.025 -299.392 768.585" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e58" d="M 737.004 290.393 Q 737.004 264.973 737.004 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e59" d="M 826.700 290.393 Q 826.700 264.973 826.700 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e60" d="M 916.396 290.393 Q 916.396 264.973 916.396 257.953" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e61" d="M 707.156 304.835 Q 766.852 299.231 707.156 304.835" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e62" d="M 737.004 330.721 Q 737.004 329.329 737.004 325.313" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e63" d="M 647.308 343.673 Q 647.308 329.985 647.308 313.673" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e64" d="M 713.737 439.009 Q 760.271 462.289 713.737 439.009" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e65" d="M 647.308 485.633 Q 647.308 475.273 647.308 462.289" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e66" d="M 718.399 485.716 Q 728.312 454.084 709.016 499.073" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e67" d="M 707.156 149.033 Q 766.852 136.839 707.156 149.033" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e68" d="M 666.122 105.055 Q 693.639 119.761 715.224 131.296" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e69" d="M 756.354 101.133 Q 753.415 117.717 743.588 131.296" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e70" d="M 647.308 154.576 Q 647.308 184.204 647.308 195.433" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e71" d="M 651.500 439.009 Q 725.871 328.861 654.814 237.113" fill="none" stroke="#993366" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e72" d="M 725.610 486.805 Q 736.042 480.834 735.398 462.289" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e73" d="M 742.604 818.650 Q 742.604 793.230 742.604 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e74" d="M 832.300 818.650 Q 832.300 793.230 832.300 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e75" d="M 921.996 818.650 Q 921.996 793.230 921.996 786.210" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e76" d="M 749.645 841.930 Q 735.563 818.650 749.645 841.930" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e77" d="M 742.604 858.978 Q 742.604 857.586 742.604 853.570" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e78" d="M 668.781 875.221 Q 699.382 856.596 723.479 841.930" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e79" d="M 759.642 990.546 Q 725.566 967.266 759.642 990.546" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e80" d="M 671.722 1016.787 Q 699.239 1002.082 720.824 990.546" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e81" d="M 723.999 1013.973 Q 733.912 982.342 714.616 1027.330" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e82" d="M 772.452 660.436 Q 712.756 681.950 772.452 660.436" fill="none" stroke="#000000" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e83" d="M 671.722 633.312 Q 699.239 648.018 720.824 659.553" fill="none" stroke="#CC99FF" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e84" d="M 761.954 629.390 Q 759.015 645.974 749.188 659.553" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e85" d="M 731.210 1015.062 Q 741.642 1009.092 740.998 990.546" fill="none" stroke="#FF99CC" stroke-width="1" marker-end="url(#arrow)"/>
+    <path id="e86" d="M 652.908 818.650 Q 652.908 782.810 652.908 765.370" fill="none" stroke="#99CCFF" stroke-width="1" marker-end="url(#arrow)"/>
+  </g>
+  <g id="nodes">
+    <g id="n0" inkscape:label="" data-graphml-id="n0">
+      <rect x="-367.212" y="951.978" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n1" inkscape:label="" data-graphml-id="n1">
+      <rect x="103.338" y="420.506" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n2" inkscape:label="" data-graphml-id="n2">
+      <rect x="103.338" y="61.913" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n3" inkscape:label="" data-graphml-id="n3">
+      <rect x="-367.212" y="803.361" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n4" inkscape:label="" data-graphml-id="n4">
+      <rect x="-367.212" y="62.857" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n5" inkscape:label="" data-graphml-id="n5">
+      <rect x="-367.212" y="421.450" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n6" inkscape:label="DESC[0]
+ref = 0" data-graphml-id="n6">
+      <rect x="-329.240" y="196.377" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="214.217">DESC[0]</tspan><tspan x="-299.392" y="228.617">ref = 0</tspan></text>
+    </g>
+    <g id="n7" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n7">
+      <rect x="-239.544" y="196.377" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="214.217">DESC[1]</tspan><tspan x="-209.696" y="228.617">ref = 0</tspan></text>
+    </g>
+    <g id="n8" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n8">
+      <rect x="-60.152" y="196.377" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="214.217">DESC[3]</tspan><tspan x="-30.304" y="228.617">ref = 0</tspan></text>
+    </g>
+    <g id="n9" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n9">
+      <rect x="-149.848" y="196.377" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="214.217">DESC[2]</tspan><tspan x="-120.000" y="228.617">ref = 0</tspan></text>
+    </g>
+    <g id="n10" inkscape:label="RING[0]" data-graphml-id="n10">
+      <rect x="-329.240" y="291.337" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="307.177">RING[0]</tspan></text>
+    </g>
+    <g id="n11" inkscape:label="RING[1]" data-graphml-id="n11">
+      <rect x="-239.544" y="291.337" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="307.177">RING[1]</tspan></text>
+    </g>
+    <g id="n12" inkscape:label="RING[2]" data-graphml-id="n12">
+      <rect x="-149.848" y="291.337" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="307.177">RING[2]</tspan></text>
+    </g>
+    <g id="n13" inkscape:label="RING[3]" data-graphml-id="n13">
+      <rect x="-60.152" y="291.337" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="307.177">RING[3]</tspan></text>
+    </g>
+    <g id="n14" inkscape:label="idx=4" data-graphml-id="n14">
+      <ellipse cx="32.894" cy="362.985" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="32.894" y="367.185">idx=4</tspan></text>
+    </g>
+    <g id="n15" inkscape:label="lastIdx=0" data-graphml-id="n15">
+      <ellipse cx="-299.392" cy="350.913" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="355.113">lastIdx=0</tspan></text>
+    </g>
+    <g id="n16" inkscape:label="" data-graphml-id="n16">
+      <rect x="-367.212" y="269.117" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n17" inkscape:label="AVAIL" data-graphml-id="n17">
+      <rect x="-372.812" y="272.833" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-346.612" y="283.073">AVAIL</tspan></text>
+    </g>
+    <g id="n18" inkscape:label="RING[0]" data-graphml-id="n18">
+      <rect x="-329.240" y="439.953" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="455.793">RING[0]</tspan></text>
+    </g>
+    <g id="n19" inkscape:label="RING[1]" data-graphml-id="n19">
+      <rect x="-239.544" y="439.953" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="455.793">RING[1]</tspan></text>
+    </g>
+    <g id="n20" inkscape:label="RING[2]" data-graphml-id="n20">
+      <rect x="-149.848" y="439.953" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="455.793">RING[2]</tspan></text>
+    </g>
+    <g id="n21" inkscape:label="RING[3]" data-graphml-id="n21">
+      <rect x="-60.152" y="439.953" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="455.793">RING[3]</tspan></text>
+    </g>
+    <g id="n22" inkscape:label="idx=0" data-graphml-id="n22">
+      <ellipse cx="-230.994" cy="499.529" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-230.994" y="503.729">idx=0</tspan></text>
+    </g>
+    <g id="n23" inkscape:label="lastIdx=0" data-graphml-id="n23">
+      <ellipse cx="-299.392" cy="499.529" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="503.729">lastIdx=0</tspan></text>
+    </g>
+    <g id="n24" inkscape:label="USED[0]" data-graphml-id="n24">
+      <rect x="-367.212" y="421.450" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-341.012" y="431.690">USED[0]</tspan></text>
+    </g>
+    <g id="n25" inkscape:label="RING[0]" data-graphml-id="n25">
+      <rect x="-329.240" y="132.240" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="148.080">RING[0]</tspan></text>
+    </g>
+    <g id="n26" inkscape:label="RING[1]" data-graphml-id="n26">
+      <rect x="-239.544" y="132.240" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="148.080">RING[1]</tspan></text>
+    </g>
+    <g id="n27" inkscape:label="RING[2]" data-graphml-id="n27">
+      <rect x="-149.848" y="132.240" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="148.080">RING[2]</tspan></text>
+    </g>
+    <g id="n28" inkscape:label="RING[3]" data-graphml-id="n28">
+      <rect x="-60.152" y="132.240" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="148.080">RING[3]</tspan></text>
+    </g>
+    <g id="n29" inkscape:label="idx=0" data-graphml-id="n29">
+      <ellipse cx="-238.194" cy="95.944" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-238.194" y="100.144">idx=0</tspan></text>
+    </g>
+    <g id="n30" inkscape:label="lastIdx=0" data-graphml-id="n30">
+      <ellipse cx="-299.392" cy="95.944" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="100.144">lastIdx=0</tspan></text>
+    </g>
+    <g id="n31" inkscape:label="USED[1]" data-graphml-id="n31">
+      <rect x="-367.212" y="62.857" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-341.012" y="73.097">USED[1]</tspan></text>
+    </g>
+    <g id="n32" inkscape:label="USED[1]" data-graphml-id="n32">
+      <rect x="-367.212" y="593.385" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-341.012" y="603.625">USED[1]</tspan></text>
+    </g>
+    <g id="n33" inkscape:label="lastIdx=0" data-graphml-id="n33">
+      <ellipse cx="-299.392" cy="626.472" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="630.672">lastIdx=0</tspan></text>
+    </g>
+    <g id="n34" inkscape:label="idx=0" data-graphml-id="n34">
+      <ellipse cx="-238.194" cy="626.472" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-238.194" y="630.672">idx=0</tspan></text>
+    </g>
+    <g id="n35" inkscape:label="RING[3]" data-graphml-id="n35">
+      <rect x="-60.152" y="662.768" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="678.608">RING[3]</tspan></text>
+    </g>
+    <g id="n36" inkscape:label="RING[2]" data-graphml-id="n36">
+      <rect x="-149.848" y="662.768" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="678.608">RING[2]</tspan></text>
+    </g>
+    <g id="n37" inkscape:label="RING[1]" data-graphml-id="n37">
+      <rect x="-239.544" y="662.768" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="678.608">RING[1]</tspan></text>
+    </g>
+    <g id="n38" inkscape:label="RING[0]" data-graphml-id="n38">
+      <rect x="-329.240" y="662.768" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="678.608">RING[0]</tspan></text>
+    </g>
+    <g id="n39" inkscape:label="USED[0]" data-graphml-id="n39">
+      <rect x="-367.212" y="951.978" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-341.012" y="962.218">USED[0]</tspan></text>
+    </g>
+    <g id="n40" inkscape:label="lastIdx=0" data-graphml-id="n40">
+      <ellipse cx="-299.392" cy="1030.057" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="1034.257">lastIdx=0</tspan></text>
+    </g>
+    <g id="n41" inkscape:label="idx=0" data-graphml-id="n41">
+      <ellipse cx="-230.994" cy="1030.057" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-230.994" y="1034.257">idx=0</tspan></text>
+    </g>
+    <g id="n42" inkscape:label="RING[3]" data-graphml-id="n42">
+      <rect x="-60.152" y="970.481" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="986.321">RING[3]</tspan></text>
+    </g>
+    <g id="n43" inkscape:label="RING[2]" data-graphml-id="n43">
+      <rect x="-149.848" y="970.481" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="986.321">RING[2]</tspan></text>
+    </g>
+    <g id="n44" inkscape:label="RING[1]" data-graphml-id="n44">
+      <rect x="-239.544" y="970.481" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="986.321">RING[1]</tspan></text>
+    </g>
+    <g id="n45" inkscape:label="RING[0]" data-graphml-id="n45">
+      <rect x="-329.240" y="970.481" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="986.321">RING[0]</tspan></text>
+    </g>
+    <g id="n46" inkscape:label="AVAIL" data-graphml-id="n46">
+      <rect x="-376.172" y="803.361" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-349.972" y="813.601">AVAIL</tspan></text>
+    </g>
+    <g id="n47" inkscape:label="lastIdx=1" data-graphml-id="n47">
+      <ellipse cx="-209.696" cy="888.097" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="892.297">lastIdx=1</tspan></text>
+    </g>
+    <g id="n48" inkscape:label="idx=4" data-graphml-id="n48">
+      <ellipse cx="-299.392" cy="888.097" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="892.297">idx=4</tspan></text>
+    </g>
+    <g id="n49" inkscape:label="RING[3]" data-graphml-id="n49">
+      <rect x="-60.152" y="821.865" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="837.705">RING[3]</tspan></text>
+    </g>
+    <g id="n50" inkscape:label="RING[2]" data-graphml-id="n50">
+      <rect x="-149.848" y="821.865" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="837.705">RING[2]</tspan></text>
+    </g>
+    <g id="n51" inkscape:label="RING[1]" data-graphml-id="n51">
+      <rect x="-239.544" y="821.865" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="837.705">RING[1]</tspan></text>
+    </g>
+    <g id="n52" inkscape:label="RING[0]" data-graphml-id="n52">
+      <rect x="-329.240" y="821.865" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="837.705">RING[0]</tspan></text>
+    </g>
+    <g id="n53" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n53">
+      <rect x="-149.848" y="726.905" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-120.000" y="744.745">DESC[2]</tspan><tspan x="-120.000" y="759.145">ref = 0</tspan></text>
+    </g>
+    <g id="n54" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n54">
+      <rect x="-60.152" y="726.905" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-30.304" y="744.745">DESC[3]</tspan><tspan x="-30.304" y="759.145">ref = 0</tspan></text>
+    </g>
+    <g id="n55" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n55">
+      <rect x="-239.544" y="726.905" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-209.696" y="744.745">DESC[1]</tspan><tspan x="-209.696" y="759.145">ref = 0</tspan></text>
+    </g>
+    <g id="n56" inkscape:label="DESC[0]
+ref = 0" data-graphml-id="n56">
+      <rect x="-329.240" y="726.905" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-299.392" y="744.745">DESC[0]</tspan><tspan x="-299.392" y="759.145">ref = 0</tspan></text>
+    </g>
+    <g id="n57" inkscape:label="" data-graphml-id="n57">
+      <rect x="-367.212" y="593.385" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n58" inkscape:label="Hold by USER" data-graphml-id="n58">
+      <rect x="-398.108" y="741.705" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-390.389" y="751.945">Hold by USER</tspan></text>
+    </g>
+    <g id="n59" inkscape:label="" data-graphml-id="n59">
+      <rect x="103.338" y="267.113" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n60" inkscape:label="When the User call put to publish the DESC buffer" data-graphml-id="n60">
+      <rect x="173.206" y="19.833" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="236.621" y="49.463">When the User call put to publish the DESC buffer</tspan></text>
+    </g>
+    <g id="n61" inkscape:label="USED[1]" data-graphml-id="n61">
+      <rect x="103.338" y="61.913" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="129.538" y="72.153">USED[1]</tspan></text>
+    </g>
+    <g id="n62" inkscape:label="lastIdx=0" data-graphml-id="n62">
+      <ellipse cx="171.158" cy="95.000" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="99.200">lastIdx=0</tspan></text>
+    </g>
+    <g id="n63" inkscape:label="idx=1" data-graphml-id="n63">
+      <ellipse cx="232.356" cy="95.000" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="232.356" y="99.200">idx=1</tspan></text>
+    </g>
+    <g id="n64" inkscape:label="RING[3]" data-graphml-id="n64">
+      <rect x="410.398" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="440.246" y="147.136">RING[3]</tspan></text>
+    </g>
+    <g id="n65" inkscape:label="RING[2]" data-graphml-id="n65">
+      <rect x="320.702" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="350.550" y="147.136">RING[2]</tspan></text>
+    </g>
+    <g id="n66" inkscape:label="RING[1]" data-graphml-id="n66">
+      <rect x="231.006" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="260.854" y="147.136">RING[1]</tspan></text>
+    </g>
+    <g id="n67" inkscape:label="RING[0]" data-graphml-id="n67">
+      <rect x="141.310" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="147.136">RING[0]</tspan></text>
+    </g>
+    <g id="n68" inkscape:label="USED[0]" data-graphml-id="n68">
+      <rect x="103.338" y="420.506" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="129.538" y="430.746">USED[0]</tspan></text>
+    </g>
+    <g id="n69" inkscape:label="lastIdx=0" data-graphml-id="n69">
+      <ellipse cx="171.158" cy="498.585" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="502.785">lastIdx=0</tspan></text>
+    </g>
+    <g id="n70" inkscape:label="idx=1" data-graphml-id="n70">
+      <ellipse cx="239.556" cy="498.585" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="239.556" y="502.785">idx=1</tspan></text>
+    </g>
+    <g id="n71" inkscape:label="RING[3]" data-graphml-id="n71">
+      <rect x="410.398" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="440.246" y="454.849">RING[3]</tspan></text>
+    </g>
+    <g id="n72" inkscape:label="RING[2]" data-graphml-id="n72">
+      <rect x="320.702" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="350.550" y="454.849">RING[2]</tspan></text>
+    </g>
+    <g id="n73" inkscape:label="RING[1]" data-graphml-id="n73">
+      <rect x="231.006" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="260.854" y="454.849">RING[1]</tspan></text>
+    </g>
+    <g id="n74" inkscape:label="RING[0]" data-graphml-id="n74">
+      <rect x="141.310" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="454.849">RING[0]</tspan></text>
+    </g>
+    <g id="n75" inkscape:label="AVAIL" data-graphml-id="n75">
+      <rect x="97.738" y="271.889" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="123.938" y="282.129">AVAIL</tspan></text>
+    </g>
+    <g id="n76" inkscape:label="lastIdx=1" data-graphml-id="n76">
+      <ellipse cx="260.854" cy="356.625" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="260.854" y="360.825">lastIdx=1</tspan></text>
+    </g>
+    <g id="n77" inkscape:label="idx=4" data-graphml-id="n77">
+      <ellipse cx="171.158" cy="356.625" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="360.825">idx=4</tspan></text>
+    </g>
+    <g id="n78" inkscape:label="RING[3]" data-graphml-id="n78">
+      <rect x="410.398" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="440.246" y="306.233">RING[3]</tspan></text>
+    </g>
+    <g id="n79" inkscape:label="RING[2]" data-graphml-id="n79">
+      <rect x="320.702" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="350.550" y="306.233">RING[2]</tspan></text>
+    </g>
+    <g id="n80" inkscape:label="RING[1]" data-graphml-id="n80">
+      <rect x="231.006" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="260.854" y="306.233">RING[1]</tspan></text>
+    </g>
+    <g id="n81" inkscape:label="RING[0]" data-graphml-id="n81">
+      <rect x="141.310" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="306.233">RING[0]</tspan></text>
+    </g>
+    <g id="n82" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n82">
+      <rect x="320.702" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="350.550" y="213.273">DESC[2]</tspan><tspan x="350.550" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n83" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n83">
+      <rect x="410.398" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="440.246" y="213.273">DESC[3]</tspan><tspan x="440.246" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n84" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n84">
+      <rect x="231.006" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="260.854" y="213.273">DESC[1]</tspan><tspan x="260.854" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n85" inkscape:label="DESC[0]
+ref = 2" data-graphml-id="n85">
+      <rect x="141.310" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="171.158" y="213.273">DESC[0]</tspan><tspan x="171.158" y="227.673">ref = 2</tspan></text>
+    </g>
+    <g id="n86" inkscape:label="" data-graphml-id="n86">
+      <rect x="108.938" y="948.763" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n87" inkscape:label="" data-graphml-id="n87">
+      <rect x="108.938" y="590.170" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n88" inkscape:label="" data-graphml-id="n88">
+      <rect x="108.938" y="795.370" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n89" inkscape:label="When the consumer USED[1] call get the avaiable message" data-graphml-id="n89">
+      <rect x="173.206" y="549.146" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="265.021" y="578.776">When the consumer USED[1] call get the avaiable message</tspan></text>
+    </g>
+    <g id="n90" inkscape:label="USED[1]" data-graphml-id="n90">
+      <rect x="108.938" y="590.170" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="135.138" y="600.410">USED[1]</tspan></text>
+    </g>
+    <g id="n91" inkscape:label="lastIdx=1" data-graphml-id="n91">
+      <ellipse cx="176.758" cy="623.257" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="627.457">lastIdx=1</tspan></text>
+    </g>
+    <g id="n92" inkscape:label="idx=1" data-graphml-id="n92">
+      <ellipse cx="289.570" cy="616.601" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="289.570" y="620.801">idx=1</tspan></text>
+    </g>
+    <g id="n93" inkscape:label="RING[3]" data-graphml-id="n93">
+      <rect x="415.998" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="445.846" y="675.393">RING[3]</tspan></text>
+    </g>
+    <g id="n94" inkscape:label="RING[2]" data-graphml-id="n94">
+      <rect x="326.302" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="356.150" y="675.393">RING[2]</tspan></text>
+    </g>
+    <g id="n95" inkscape:label="RING[1]" data-graphml-id="n95">
+      <rect x="236.606" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="266.454" y="675.393">RING[1]</tspan></text>
+    </g>
+    <g id="n96" inkscape:label="RING[0]" data-graphml-id="n96">
+      <rect x="146.910" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="675.393">RING[0]</tspan></text>
+    </g>
+    <g id="n97" inkscape:label="USED[0]" data-graphml-id="n97">
+      <rect x="108.938" y="948.763" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="135.138" y="959.003">USED[0]</tspan></text>
+    </g>
+    <g id="n98" inkscape:label="lastIdx=0" data-graphml-id="n98">
+      <ellipse cx="176.758" cy="1026.842" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="1031.042">lastIdx=0</tspan></text>
+    </g>
+    <g id="n99" inkscape:label="idx=1" data-graphml-id="n99">
+      <ellipse cx="245.156" cy="1026.842" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="245.156" y="1031.042">idx=1</tspan></text>
+    </g>
+    <g id="n100" inkscape:label="RING[3]" data-graphml-id="n100">
+      <rect x="415.998" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="445.846" y="983.106">RING[3]</tspan></text>
+    </g>
+    <g id="n101" inkscape:label="RING[2]" data-graphml-id="n101">
+      <rect x="326.302" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="356.150" y="983.106">RING[2]</tspan></text>
+    </g>
+    <g id="n102" inkscape:label="RING[1]" data-graphml-id="n102">
+      <rect x="236.606" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="266.454" y="983.106">RING[1]</tspan></text>
+    </g>
+    <g id="n103" inkscape:label="RING[0]" data-graphml-id="n103">
+      <rect x="146.910" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="983.106">RING[0]</tspan></text>
+    </g>
+    <g id="n104" inkscape:label="AVAIL" data-graphml-id="n104">
+      <rect x="103.338" y="800.146" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="129.538" y="810.386">AVAIL</tspan></text>
+    </g>
+    <g id="n105" inkscape:label="lastIdx=1" data-graphml-id="n105">
+      <ellipse cx="266.454" cy="884.882" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="266.454" y="889.082">lastIdx=1</tspan></text>
+    </g>
+    <g id="n106" inkscape:label="idx=4" data-graphml-id="n106">
+      <ellipse cx="176.758" cy="884.882" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="889.082">idx=4</tspan></text>
+    </g>
+    <g id="n107" inkscape:label="RING[3]" data-graphml-id="n107">
+      <rect x="415.998" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="445.846" y="834.490">RING[3]</tspan></text>
+    </g>
+    <g id="n108" inkscape:label="RING[2]" data-graphml-id="n108">
+      <rect x="326.302" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="356.150" y="834.490">RING[2]</tspan></text>
+    </g>
+    <g id="n109" inkscape:label="RING[1]" data-graphml-id="n109">
+      <rect x="236.606" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="266.454" y="834.490">RING[1]</tspan></text>
+    </g>
+    <g id="n110" inkscape:label="RING[0]" data-graphml-id="n110">
+      <rect x="146.910" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="834.490">RING[0]</tspan></text>
+    </g>
+    <g id="n111" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n111">
+      <rect x="326.302" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="356.150" y="741.530">DESC[2]</tspan><tspan x="356.150" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n112" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n112">
+      <rect x="415.998" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="445.846" y="741.530">DESC[3]</tspan><tspan x="445.846" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n113" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n113">
+      <rect x="236.606" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="266.454" y="741.530">DESC[1]</tspan><tspan x="266.454" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n114" inkscape:label="DESC[0]
+ref = 2" data-graphml-id="n114">
+      <rect x="146.910" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="176.758" y="741.530">DESC[0]</tspan><tspan x="176.758" y="755.930">ref = 2</tspan></text>
+    </g>
+    <g id="n115" inkscape:label="Hold by USER" data-graphml-id="n115">
+      <rect x="40.116" y="665.153" width="47.660" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="87.776" y="743.965">Hold by USER</tspan></text>
+    </g>
+    <g id="n116" inkscape:label="" data-graphml-id="n116">
+      <rect x="579.488" y="420.506" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n117" inkscape:label="" data-graphml-id="n117">
+      <rect x="579.488" y="61.913" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n118" inkscape:label="" data-graphml-id="n118">
+      <rect x="579.488" y="267.113" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n119" inkscape:label="When the consumer USED[1] call release the avaiable message" data-graphml-id="n119">
+      <rect x="649.356" y="19.833" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="749.974" y="55.217">When the consumer USED[1] call release the avaiable message</tspan></text>
+    </g>
+    <g id="n120" inkscape:label="USED[1]" data-graphml-id="n120">
+      <rect x="579.488" y="61.913" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="605.688" y="72.153">USED[1]</tspan></text>
+    </g>
+    <g id="n121" inkscape:label="lastIdx=1" data-graphml-id="n121">
+      <ellipse cx="647.308" cy="95.000" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="99.200">lastIdx=1</tspan></text>
+    </g>
+    <g id="n122" inkscape:label="idx=1" data-graphml-id="n122">
+      <ellipse cx="760.120" cy="88.344" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="760.120" y="92.544">idx=1</tspan></text>
+    </g>
+    <g id="n123" inkscape:label="RING[3]" data-graphml-id="n123">
+      <rect x="886.548" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="916.396" y="147.136">RING[3]</tspan></text>
+    </g>
+    <g id="n124" inkscape:label="RING[2]" data-graphml-id="n124">
+      <rect x="796.852" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="826.700" y="147.136">RING[2]</tspan></text>
+    </g>
+    <g id="n125" inkscape:label="RING[1]" data-graphml-id="n125">
+      <rect x="707.156" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="737.004" y="147.136">RING[1]</tspan></text>
+    </g>
+    <g id="n126" inkscape:label="RING[0]" data-graphml-id="n126">
+      <rect x="617.460" y="131.296" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="147.136">RING[0]</tspan></text>
+    </g>
+    <g id="n127" inkscape:label="USED[0]" data-graphml-id="n127">
+      <rect x="579.488" y="420.506" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="605.688" y="430.746">USED[0]</tspan></text>
+    </g>
+    <g id="n128" inkscape:label="lastIdx=0" data-graphml-id="n128">
+      <ellipse cx="647.308" cy="498.585" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="502.785">lastIdx=0</tspan></text>
+    </g>
+    <g id="n129" inkscape:label="idx=1" data-graphml-id="n129">
+      <ellipse cx="715.706" cy="498.585" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="715.706" y="502.785">idx=1</tspan></text>
+    </g>
+    <g id="n130" inkscape:label="RING[3]" data-graphml-id="n130">
+      <rect x="886.548" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="916.396" y="454.849">RING[3]</tspan></text>
+    </g>
+    <g id="n131" inkscape:label="RING[2]" data-graphml-id="n131">
+      <rect x="796.852" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="826.700" y="454.849">RING[2]</tspan></text>
+    </g>
+    <g id="n132" inkscape:label="RING[1]" data-graphml-id="n132">
+      <rect x="707.156" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="737.004" y="454.849">RING[1]</tspan></text>
+    </g>
+    <g id="n133" inkscape:label="RING[0]" data-graphml-id="n133">
+      <rect x="617.460" y="439.009" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="454.849">RING[0]</tspan></text>
+    </g>
+    <g id="n134" inkscape:label="AVAIL" data-graphml-id="n134">
+      <rect x="573.888" y="271.889" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="600.088" y="282.129">AVAIL</tspan></text>
+    </g>
+    <g id="n135" inkscape:label="lastIdx=1" data-graphml-id="n135">
+      <ellipse cx="737.004" cy="356.625" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="737.004" y="360.825">lastIdx=1</tspan></text>
+    </g>
+    <g id="n136" inkscape:label="idx=4" data-graphml-id="n136">
+      <ellipse cx="647.308" cy="356.625" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="360.825">idx=4</tspan></text>
+    </g>
+    <g id="n137" inkscape:label="RING[3]" data-graphml-id="n137">
+      <rect x="886.548" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="916.396" y="306.233">RING[3]</tspan></text>
+    </g>
+    <g id="n138" inkscape:label="RING[2]" data-graphml-id="n138">
+      <rect x="796.852" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="826.700" y="306.233">RING[2]</tspan></text>
+    </g>
+    <g id="n139" inkscape:label="RING[1]" data-graphml-id="n139">
+      <rect x="707.156" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="737.004" y="306.233">RING[1]</tspan></text>
+    </g>
+    <g id="n140" inkscape:label="RING[0]" data-graphml-id="n140">
+      <rect x="617.460" y="290.393" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="306.233">RING[0]</tspan></text>
+    </g>
+    <g id="n141" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n141">
+      <rect x="796.852" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="826.700" y="213.273">DESC[2]</tspan><tspan x="826.700" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n142" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n142">
+      <rect x="886.548" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="916.396" y="213.273">DESC[3]</tspan><tspan x="916.396" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n143" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n143">
+      <rect x="707.156" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="737.004" y="213.273">DESC[1]</tspan><tspan x="737.004" y="227.673">ref = 0</tspan></text>
+    </g>
+    <g id="n144" inkscape:label="DESC[0]
+ref = 1" data-graphml-id="n144">
+      <rect x="617.460" y="195.433" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="647.308" y="213.273">DESC[0]</tspan><tspan x="647.308" y="227.673">ref = 1</tspan></text>
+    </g>
+    <g id="n145" inkscape:label="" data-graphml-id="n145">
+      <rect x="585.088" y="948.763" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n146" inkscape:label="" data-graphml-id="n146">
+      <rect x="585.088" y="590.170" width="435.456" height="98.640" fill="none" stroke="#CCFFCC" stroke-width="1"/>
+
+    </g>
+    <g id="n147" inkscape:label="" data-graphml-id="n147">
+      <rect x="585.088" y="795.370" width="435.456" height="109.840" fill="none" stroke="#99CCFF" stroke-width="1"/>
+
+    </g>
+    <g id="n148" inkscape:label="When the consumer USED[0] call get and release the avaiable message" data-graphml-id="n148">
+      <rect x="654.956" y="516.386" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="775.579" y="580.370">When the consumer USED[0] call get and release the avaiable message</tspan></text>
+    </g>
+    <g id="n149" inkscape:label="USED[1]" data-graphml-id="n149">
+      <rect x="585.088" y="590.170" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="611.288" y="600.410">USED[1]</tspan></text>
+    </g>
+    <g id="n150" inkscape:label="lastIdx=1" data-graphml-id="n150">
+      <ellipse cx="652.908" cy="623.257" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="627.457">lastIdx=1</tspan></text>
+    </g>
+    <g id="n151" inkscape:label="idx=1" data-graphml-id="n151">
+      <ellipse cx="765.720" cy="616.601" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="765.720" y="620.801">idx=1</tspan></text>
+    </g>
+    <g id="n152" inkscape:label="RING[3]" data-graphml-id="n152">
+      <rect x="892.148" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="921.996" y="675.393">RING[3]</tspan></text>
+    </g>
+    <g id="n153" inkscape:label="RING[2]" data-graphml-id="n153">
+      <rect x="802.452" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="832.300" y="675.393">RING[2]</tspan></text>
+    </g>
+    <g id="n154" inkscape:label="RING[1]" data-graphml-id="n154">
+      <rect x="712.756" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="742.604" y="675.393">RING[1]</tspan></text>
+    </g>
+    <g id="n155" inkscape:label="RING[0]" data-graphml-id="n155">
+      <rect x="623.060" y="659.553" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="675.393">RING[0]</tspan></text>
+    </g>
+    <g id="n156" inkscape:label="USED[0]" data-graphml-id="n156">
+      <rect x="585.088" y="948.763" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="611.288" y="959.003">USED[0]</tspan></text>
+    </g>
+    <g id="n157" inkscape:label="lastIdx=0" data-graphml-id="n157">
+      <ellipse cx="652.908" cy="1026.842" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="1031.042">lastIdx=0</tspan></text>
+    </g>
+    <g id="n158" inkscape:label="idx=1" data-graphml-id="n158">
+      <ellipse cx="721.306" cy="1026.842" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="721.306" y="1031.042">idx=1</tspan></text>
+    </g>
+    <g id="n159" inkscape:label="RING[3]" data-graphml-id="n159">
+      <rect x="892.148" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="921.996" y="983.106">RING[3]</tspan></text>
+    </g>
+    <g id="n160" inkscape:label="RING[2]" data-graphml-id="n160">
+      <rect x="802.452" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="832.300" y="983.106">RING[2]</tspan></text>
+    </g>
+    <g id="n161" inkscape:label="RING[1]" data-graphml-id="n161">
+      <rect x="712.756" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="742.604" y="983.106">RING[1]</tspan></text>
+    </g>
+    <g id="n162" inkscape:label="RING[0]" data-graphml-id="n162">
+      <rect x="623.060" y="967.266" width="59.696" height="23.280" fill="#CCFFFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="983.106">RING[0]</tspan></text>
+    </g>
+    <g id="n163" inkscape:label="AVAIL" data-graphml-id="n163">
+      <rect x="579.488" y="800.146" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="605.688" y="810.386">AVAIL</tspan></text>
+    </g>
+    <g id="n164" inkscape:label="lastIdx=1" data-graphml-id="n164">
+      <ellipse cx="742.604" cy="884.882" rx="29.848" ry="12.952" fill="#CC99FF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="742.604" y="889.082">lastIdx=1</tspan></text>
+    </g>
+    <g id="n165" inkscape:label="idx=5" data-graphml-id="n165">
+      <ellipse cx="652.908" cy="884.882" rx="23.830" ry="12.952" fill="#FF99CC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="889.082">idx=5</tspan></text>
+    </g>
+    <g id="n166" inkscape:label="RING[3]" data-graphml-id="n166">
+      <rect x="892.148" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="921.996" y="834.490">RING[3]</tspan></text>
+    </g>
+    <g id="n167" inkscape:label="RING[2]" data-graphml-id="n167">
+      <rect x="802.452" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="832.300" y="834.490">RING[2]</tspan></text>
+    </g>
+    <g id="n168" inkscape:label="RING[1]" data-graphml-id="n168">
+      <rect x="712.756" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="742.604" y="834.490">RING[1]</tspan></text>
+    </g>
+    <g id="n169" inkscape:label="RING[0]" data-graphml-id="n169">
+      <rect x="623.060" y="818.650" width="59.696" height="23.280" fill="#99CCFF" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="834.490">RING[0]</tspan></text>
+    </g>
+    <g id="n170" inkscape:label="DESC[2]
+ref = 0" data-graphml-id="n170">
+      <rect x="802.452" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="832.300" y="741.530">DESC[2]</tspan><tspan x="832.300" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n171" inkscape:label="DESC[3]
+ref = 0" data-graphml-id="n171">
+      <rect x="892.148" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="921.996" y="741.530">DESC[3]</tspan><tspan x="921.996" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n172" inkscape:label="DESC[1]
+ref = 0" data-graphml-id="n172">
+      <rect x="712.756" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="742.604" y="741.530">DESC[1]</tspan><tspan x="742.604" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n173" inkscape:label="DESC[0]
+ref = 0" data-graphml-id="n173">
+      <rect x="623.060" y="723.690" width="59.696" height="41.680" fill="#CCFFCC" stroke="#000000" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="652.908" y="741.530">DESC[0]</tspan><tspan x="652.908" y="755.930">ref = 0</tspan></text>
+    </g>
+    <g id="n174" inkscape:label="When the User call get to get a free DESC buffer" data-graphml-id="n174">
+      <rect x="-297.344" y="551.305" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="12" fill="#000000" text-anchor="middle"><tspan x="-230.812" y="580.935">When the User call get to get a free DESC buffer</tspan></text>
+    </g>
+    <g id="n175" inkscape:label="Figure 0" data-graphml-id="n175">
+      <rect x="-248.924" y="31.713" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="-203.784" y="43.353">Figure 0</tspan></text>
+    </g>
+    <g id="n176" inkscape:label="Figure 1" data-graphml-id="n176">
+      <rect x="-207.164" y="549.146" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="-180.964" y="560.786">Figure 1</tspan></text>
+    </g>
+    <g id="n177" inkscape:label="Figure 2" data-graphml-id="n177">
+      <rect x="246.172" y="19.833" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="272.372" y="31.473">Figure 2</tspan></text>
+    </g>
+    <g id="n178" inkscape:label="Figure 3" data-graphml-id="n178">
+      <rect x="263.370" y="548.090" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="289.570" y="559.730">Figure 3</tspan></text>
+    </g>
+    <g id="n179" inkscape:label="Figure 4" data-graphml-id="n179">
+      <rect x="723.344" y="19.833" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="749.544" y="31.473">Figure 4</tspan></text>
+    </g>
+    <g id="n180" inkscape:label="Figure 5" data-graphml-id="n180">
+      <rect x="741.890" y="549.146" width="52.400" height="12.080" fill="none" stroke="none" stroke-width="1"/>
+<text font-family="Arial, Helvetica, sans-serif" font-size="16" fill="#FF0000" text-anchor="middle"><tspan x="768.090" y="560.786">Figure 5</tspan></text>
+    </g>
+  </g>
+</svg>

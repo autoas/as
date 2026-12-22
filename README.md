@@ -4,7 +4,7 @@
 
 ## Architecture
 
-![architecture](doc/images/architecture.png)
+![architecture](doc/images/architecture.svg)
 
 ## Supported Platforms
 

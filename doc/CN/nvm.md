@@ -41,6 +41,8 @@ comments: true
 * **批量服务** - 开机 `NvM_ReadAll()`，关机 `NvM_WriteAll()`。
 * **完整性** - 按块 CRC（上下文 CRC）与写次数统计。
 
+NvM 的默认下层是 `Fee`（Flash EEPROM Emulation）；它的配置、API 与内部实现原理见 [Fee](Fee.md)。
+
 ---
 
 ## 2. 配置

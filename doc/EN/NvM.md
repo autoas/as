@@ -41,6 +41,9 @@ comments: true
 * **Bulk services** - `NvM_ReadAll()` at boot, `NvM_WriteAll()` at shutdown.
 * **Integrity** - per-block CRC (context CRC) and write-cycle accounting.
 
+NvM's default lower layer is `Fee` (Flash EEPROM Emulation); see [Fee](Fee.md)
+for its configuration, API, and implementation details.
+
 ---
 
 ## 2. Configuration

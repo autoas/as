@@ -138,15 +138,37 @@ static boolean CanTSyn_IsSyncConfirmation(CanTSync_MasterStateType state) {
 static void CanTSyn_RequestSync(const CanTSyn_GlobalTimeDomainType *domain, boolean globalTimeBase,
                                 boolean immediate) {
   CanTSyn_MasterContextType *context = domain->U.M.Context;
+  const CanTSyn_GlobalTimeMasterType *Master = domain->U.M.Master;
+  CanTSync_MasterStateType requested = CANTSYN_MASTER_SYNC;
+  boolean limitOk = FALSE;
+  boolean pending = FALSE;
 
-  /* TX_OFF is represented by CANTSYN_MASTER_SUSPEND, so only IDLE can accept
-   * a request. @SWS_CanTSyn_00028, @SWS_CanTSyn_00118 */
-  if ((CANTSYN_MASTER_IDLE == context->State) && (TRUE == globalTimeBase)) {
-    if (TRUE == immediate) {
-      context->State = CANTSYN_MASTER_SYNC_IMMEDIATE;
-    } else {
-      context->State = CANTSYN_MASTER_SYNC;
+  /* @SWS_CanTSyn_00028, @SWS_CanTSyn_00118: a request is only accepted with
+   * global time base available and while the per-cycle limit allows it. */
+  if (0u == Master->SyncTransmissionsPerCycle) {
+    limitOk = TRUE;
+  } else if (s_SyncTxCounter < Master->SyncTransmissionsPerCycle) {
+    limitOk = TRUE;
+  } else {
+    /* no SYNC request may be started in this main cycle */
+  }
+
+  /* @SWS_CanTSyn_00232: while a SYNC request is deferred, the newest request
+   * replaces it; a completed SYNC/FUP sequence is never interrupted. */
+  if ((TRUE == globalTimeBase) && (TRUE == limitOk)) {
+    if ((CANTSYN_MASTER_IDLE == context->State) || (CANTSYN_MASTER_SYNC == context->State) ||
+        (CANTSYN_MASTER_SYNC_IMMEDIATE == context->State)) {
+      pending = TRUE;
     }
+  }
+
+  if (TRUE == pending) {
+    if (TRUE == immediate) {
+      requested = CANTSYN_MASTER_SYNC_IMMEDIATE;
+    } else {
+      requested = CANTSYN_MASTER_SYNC;
+    }
+    context->State = requested;
   }
 }
 
@@ -204,6 +226,27 @@ static boolean CanTSyn_IsSequenceCounterValid(const CanTSyn_GlobalTimeDomainType
   return valid;
 }
 
+static boolean CanTSyn_HandleRxDebounce(const CanTSyn_GlobalTimeDomainType *domain) {
+  CanTSyn_SlaveContextType *context = domain->U.S.Context;
+  const CanTSyn_GlobalTimeSlaveType *Slave = domain->U.S.Slave;
+  boolean active = FALSE;
+
+  /* @SWS_CanTSyn_00183: the window is measured from the previous SYNC/FUP. */
+  if (context->RxDebounceCounter > 0u) {
+    active = TRUE;
+  }
+  context->RxDebounceCounter = Slave->GlobalTimeRxDebounceTime;
+
+  return active;
+}
+
+static void CanTSyn_ResetSlaveSequence(CanTSyn_SlaveContextType *context) {
+  context->State = CANTSYN_SLAVE_IDLE; /* @SWS_CanTSyn_00182, @SWS_CanTSyn_00183 */
+  context->Timer = 0u;
+  context->HysteresisCounter = 0u;
+  context->FirstInTimeout = FALSE;
+}
+
 static void CanTSyn_HandleMsgSync(const CanTSyn_GlobalTimeDomainType *domain,
                                   const uint8_t *payload, PduLengthType length,
                                   const StbM_VirtualLocalTimeType *t2r) {
@@ -219,11 +262,29 @@ static void CanTSyn_HandleMsgSync(const CanTSyn_GlobalTimeDomainType *domain,
   Std_ReturnType ret = E_OK;
   boolean scValid;
   boolean firstInTimeout;
+  boolean rxDebounceActive;
+
+  rxDebounceActive = CanTSyn_HandleRxDebounce(domain);
+  if (TRUE == rxDebounceActive) {
+    /* @SWS_CanTSyn_00183: discard and reset before any message validation. */
+    CanTSyn_ResetSlaveSequence(context);
+    ret = E_NOT_OK;
+  }
+
+  if (E_OK == ret) {
+    /* @SWS_CanTSyn_00182: SYNC is discarded only while the FUP timeout is running. */
+    if ((CANTSYN_SLAVE_SYNC == context->State) && (0u < context->Timer)) {
+      CanTSyn_ResetSlaveSequence(context);
+      ret = E_NOT_OK;
+    }
+  }
 
   D = (payload[2] >> 4) & 0x0Fu;
   SC = payload[2] & 0x0Fu;
   dataId = Slave->SyncDataIdList[SC];
-  ret = CanTSyn_CheckSyncType(payload[0], Slave->RxCrcValidated);
+  if (E_OK == ret) {
+    ret = CanTSyn_CheckSyncType(payload[0], Slave->RxCrcValidated);
+  }
 
   /* @SWS_CanTSyn_00144: t2r is sampled before CRC/SC validation in RxIndication */
   if (E_OK == ret) {
@@ -275,10 +336,6 @@ static void CanTSyn_HandleMsgSync(const CanTSyn_GlobalTimeDomainType *domain,
   }
 
   if (E_OK == ret) {
-    /* @SWS_CanTSyn_00182: a new SYNC while the FUP timeout is running resets the sequence */
-    if (CANTSYN_SLAVE_IDLE != context->State) {
-      context->State = CANTSYN_SLAVE_IDLE;
-    }
     context->T2r = *t2r;
     context->St0r = ((uint32_t)payload[4] << 24) + ((uint32_t)payload[5] << 16) +
                     ((uint32_t)payload[6] << 8) + payload[7];
@@ -368,13 +425,23 @@ static void CanTSyn_HandleMsgFup(const CanTSyn_GlobalTimeDomainType *domain, con
   uint8_t sgw;
   uint32_t t4r;
   Std_ReturnType ret = E_OK;
+  boolean rxDebounceActive;
+
+  rxDebounceActive = CanTSyn_HandleRxDebounce(domain);
+  if (TRUE == rxDebounceActive) {
+    /* @SWS_CanTSyn_00183: discard and reset before any message validation. */
+    CanTSyn_ResetSlaveSequence(context);
+    ret = E_NOT_OK;
+  }
 
   D = (payload[2] >> 4) & 0x0Fu;
   SC = payload[2] & 0x0Fu;
   dataId = Slave->FupDataIdList[SC];
   t4r = ((uint32_t)payload[4] << 24) + ((uint32_t)payload[5] << 16) + ((uint32_t)payload[6] << 8) +
         payload[7];
-  ret = CanTSyn_CheckFupType(payload[0], Slave->RxCrcValidated);
+  if (E_OK == ret) {
+    ret = CanTSyn_CheckFupType(payload[0], Slave->RxCrcValidated);
+  }
 
   if (E_OK == ret) {
     if (CANTSYN_FUP_WITH_CRC == payload[0]) {
@@ -629,6 +696,7 @@ static void CanTSyn_MainMaster(const CanTSyn_GlobalTimeDomainType *domain) {
   uint8_t cnt = 0u;
   uint8_t limit;
   boolean globalTimeBase = FALSE;
+  boolean sequenceActive = FALSE;
   CanTSyn_MasterContextType *context = domain->U.M.Context;
   const CanTSyn_GlobalTimeMasterType *Master = domain->U.M.Master;
 
@@ -683,9 +751,18 @@ static void CanTSyn_MainMaster(const CanTSyn_GlobalTimeDomainType *domain) {
       }
     }
 
+    /* @SWS_CanTSyn_00233: do not consume a time base update while the current
+     * SYNC/FUP sequence is still active; the request is re-detected after it ends. */
+    if ((CANTSYN_MASTER_SYNCED == context->State) ||
+        (CANTSYN_MASTER_SYNCED_IMMEDIATE == context->State) ||
+        (CANTSYN_MASTER_FUP == context->State) || (CANTSYN_MASTER_FUPED == context->State) ||
+        (CANTSYN_MASTER_TIMEOUT == context->State)) {
+      sequenceActive = TRUE;
+    }
+
     if (TRUE == Master->ImmediateTimeSync) {
       cnt = StbM_GetTimeBaseUpdateCounter(domain->SynchronizedTimeBaseRef); /* @SWS_CanTSyn_00117 */
-      if (cnt != context->TimeBaseUpdateCounter) {
+      if ((FALSE == sequenceActive) && (cnt != context->TimeBaseUpdateCounter)) {
         context->TimeBaseUpdateCounter = cnt;
         CanTSyn_RequestSync(domain, globalTimeBase, TRUE); /* @SWS_CanTSyn_00118 */
       }
@@ -710,6 +787,10 @@ static void CanTSyn_MainMaster(const CanTSyn_GlobalTimeDomainType *domain) {
 
 static void CanTSyn_MainSlave(const CanTSyn_GlobalTimeDomainType *domain) {
   CanTSyn_SlaveContextType *context = domain->U.S.Context;
+
+  if (context->RxDebounceCounter > 0u) {
+    context->RxDebounceCounter--; /* @SWS_CanTSyn_00183 */
+  }
 
   if (CANTSYN_SLAVE_IDLE != context->State) {
     if (context->Timer > 0u) {
@@ -904,7 +985,7 @@ void CanTSyn_GetVersionInfo(Std_VersionInfoType *versionInfo) {
   versionInfo->ModuleId = MODULE_ID_CANTSYN;
   versionInfo->SwMajorVersion = 4;
   versionInfo->SwMinorVersion = 1;
-  versionInfo->SwPatchVersion = 0;
+  versionInfo->SwPatchVersion = 1;
 }
 
 /** @brief release notes
@@ -912,4 +993,8 @@ void CanTSyn_GetVersionInfo(Std_VersionInfoType *versionInfo) {
  * - 4.1.0: Align the master state machine with R23-11: track immediate SYNC until
  *   confirmation, suspend transmission via state, route TX mode by controller
  *   id, and handle confirmation timeout and debounce per spec.
+ * - 4.1.1: Gate SYNC requests by the per-cycle limit, replace a deferred SYNC
+ *   request with the newest one, defer a request until the active SYNC/FUP
+ *   sequence completes, discard SYNC during FUP timeout and apply the Time
+ *   Slave RX debounce window.
  */

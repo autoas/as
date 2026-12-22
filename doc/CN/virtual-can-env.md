@@ -34,7 +34,7 @@ CAN 网络一个突出的特性是广播：同一总线上某个节点发送的�
 
 Linux 内核本身就提供了 [virtual CAN](https://www.pragmaticlinux.com/2021/10/how-to-create-a-virtual-can-interface-on-linux/)（vcan）接口，有兴趣的读者可以深入研究；而 Windows 上目前没有类似的原生机制，这正是本项目自研基于 socket 的 CAN 总线仿真方案的原因。
 
-![canbus-sim](../images/canbus-sim.png)
+![canbus-sim](../images/canbus-sim.svg)
 
 如上图所示，CAN Sim 是一个 TCP Server，N0、N1、N2 是 TCP Client，各自与 CAN Sim 建立 TCP 连接。当 N0 发送 CAN 报文时，报文先发送给 CAN Sim，再由 CAN Sim 转发给 N1 和 N2，从而实现虚拟广播。这就是 v1 版 TCP 仿真器，其源码为 [can_simulator.c](../../tools/libraries/Can/utils/can_simulator.c)，实现相当简单，代码不足 500 行，有兴趣的读者可以阅读理解。
 

@@ -29,7 +29,7 @@
 
 #define STD_TIMER_SET_MAX (STD_TIME_MAX / 2)
 
-#if defined(_WIN32) || defined(linux)
+#if (defined(_WIN32) || defined(linux)) && !defined(STD_TIMER_UNIT_TEST)
 #define USE_STBM_DFT
 #endif
 /* ================================ [ TYPES     ] ============================================== */
@@ -137,11 +137,24 @@ Std_ReturnType StbM_GetCurrentTime(StbM_SynchronizedTimeBaseType timeBaseId,
                                    StbM_TimeTupleType *timeTuple, StbM_UserDataType *userData) {
   Std_ReturnType ret = E_OK;
   std_time_t tm;
+  std_time_t vlt;
   if (0 == timeBaseId) {
     tm = Std_GetTime();
+    vlt = tm - lTimeBase0 + lGTP;
+    vlt = vlt * 1000;
     timeTuple->globalTime.secondsHi = (tm / 1000000) >> 32;
     timeTuple->globalTime.seconds = (tm / 1000000) & 0xFFFFFFFFul;
     timeTuple->globalTime.nanoseconds = (tm % 1000000) * 1000;
+    timeTuple->globalTime.timeBaseStatus = STBM_STATUS_GLOBAL_TIME_BASE;
+    timeTuple->virtualLocalTime.nanosecondsHi = (uint32_t)(vlt >> 32);
+    timeTuple->virtualLocalTime.nanosecondsLo = (uint32_t)(vlt & 0xFFFFFFFFul);
+    timeTuple->timeBaseStatus = STBM_STATUS_GLOBAL_TIME_BASE;
+    if (NULL != userData) {
+      userData->userDataLength = 3u;
+      userData->userByte0 = 0u;
+      userData->userByte1 = 0u;
+      userData->userByte2 = 0u;
+    }
   } else {
     ret = E_NOT_OK;
   }

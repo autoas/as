@@ -20,7 +20,7 @@ A bootloader has two main jobs:
 
 The program of an automotive MCU usually lives in flash. After reset the MCU fetches its first instruction from a fixed flash address; this initial region is the **boot region** that holds the bootloader, while the remaining flash is the **app region** for the application. The figure below shows a simple example; the red areas mark the boot and app interrupt vector tables.
 
-![boot-flash-map](../images/boot-flash-map-startup-loader-chart.png)
+![boot-flash-map](../images/boot-flash-map-startup-loader-chart.svg)
 
 The first entry of the vector table is the reset vector, holding the address of the startup entry (usually written in assembly), which prepares the C runtime: it initializes the data and bss sections and the stack, then calls main.
 
