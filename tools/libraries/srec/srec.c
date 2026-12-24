@@ -94,7 +94,7 @@ static int Srec_Decode(Srec_FileType *srec, char *sline, int slen, int addrLen) 
   }
 
   if (0 == err) {
-    if (((dataLen + 4) > slen) || (dataLen <= addrLen)) {
+    if (((3 + 2 * dataLen) > (slen - 1)) || (dataLen <= addrLen)) {
       err = -2;
     }
   }

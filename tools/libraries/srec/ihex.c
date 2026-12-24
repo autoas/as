@@ -46,26 +46,27 @@ static int IHex_Decode(const char *sline, int slen, IHex_LineType *iln) {
 
   iln->CharCount = IHex_Char(&sline[1]);
   if ((iln->CharCount * 2 + IHEX_MIN_LENGTH) > slen) {
+    /* do not parse beyond the line, or it reads out of bounds */
     err = -__LINE__;
-  }
+  } else {
+    iln->Address = IHex_Char(&sline[3]);
+    iln->Address = (iln->Address << 8) + IHex_Char(&sline[5]);
+    iln->Type = IHex_Char(&sline[7]);
 
-  iln->Address = IHex_Char(&sline[3]);
-  iln->Address = (iln->Address << 8) + IHex_Char(&sline[5]);
-  iln->Type = IHex_Char(&sline[7]);
+    sum = iln->CharCount + ((iln->Address >> 8) & 0xFF) + (iln->Address & 0xFF) + iln->Type;
 
-  sum = iln->CharCount + ((iln->Address >> 8) & 0xFF) + (iln->Address & 0xFF) + iln->Type;
+    for (i = 0; i < iln->CharCount; i++) {
+      iln->Data[i] = IHex_Char(&sline[9 + i * 2]);
+      sum += iln->Data[i];
+    }
 
-  for (i = 0; i < iln->CharCount; i++) {
-    iln->Data[i] = IHex_Char(&sline[9 + i * 2]);
-    sum += iln->Data[i];
-  }
+    sum = 1 + (~sum);
 
-  sum = 1 + (~sum);
+    checksum = IHex_Char(&sline[9 + iln->CharCount * 2]);
 
-  checksum = IHex_Char(&sline[9 + iln->CharCount * 2]);
-
-  if (sum != checksum) {
-    err = -__LINE__;
+    if (sum != checksum) {
+      err = -__LINE__;
+    }
   }
 
   return err;
