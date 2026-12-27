@@ -299,9 +299,9 @@ static void CanTp_HandleFF(PduIdType rxPduId, uint8_t pci, uint8_t *data, uint8_
     }
 
     if ((config->LinkLayerDataLength > 8u) && (0u == tpSduLength)) {
-      tpSduLength = ((uint32_t)data[2] << 24) + ((uint32_t)data[3] << 16) +
-                    ((uint32_t)data[4] << 8) + ((uint32_t)data[5]);
-      pduInfo.SduDataPtr = &data[6];
+      tpSduLength = ((uint32_t)data[1] << 24) + ((uint32_t)data[2] << 16) +
+                    ((uint32_t)data[3] << 8) + ((uint32_t)data[4]);
+      pduInfo.SduDataPtr = &data[5];
       pduInfo.SduLength -= 4u;
       ffLen -= 4u;
     }
