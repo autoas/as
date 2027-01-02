@@ -7,6 +7,16 @@
 #include "EcuM_Priv.h"
 #include "EcuM_Externals.h"
 #include "EcuM_Cfg.h"
+#ifdef USE_TCPIPV2
+#include "Eth.h"
+#include "Eth_Config.h"
+#include "EthIf.h"
+#include "EthIf_Cfg.h"
+#include "TcpIp.h"
+#include "TcpIpV2_Cfg.h"
+#include "SoAd.h"
+#include "SoAd_Cfg.h"
+#endif
 /* ================================ [ MACROS    ] ============================================== */
 #ifndef ECUM_MIN_WAKEUP_TIME
 #define ECUM_MIN_WAKEUP_TIME 2000
@@ -16,11 +26,25 @@
 typedef struct LinTp_Config_s LinTp_ConfigType;
 extern void LinTp_Init(const LinTp_ConfigType *CfgPtr);
 extern void LinTp_MainFunction(void);
+#if defined(USE_SOADV2) || defined(USE_SOAD)
+#include "NetMemApi.h"
+#endif
 /* ================================ [ DATAS     ] ============================================== */
 static void Dummy_Init(const void *config) {
 }
 static void Dummy_MainFunction(void) {
 }
+#ifdef USE_TCPIPV2
+static void TcpIpV2_PreInit(const void *config) {
+  /* AUTOSAR SchM ordering: Eth -> EthIf -> controller active -> TcpIpV2 */
+  (void)config;
+  Eth_Init(&Eth_Config);
+  EthIf_Init(&EthIf_Config);
+  Eth_SetControllerMode(0u, ETH_MODE_ACTIVE);
+  EthIf_SetControllerMode(0u, ETH_MODE_ACTIVE);
+  TcpIpV2_Init(&TcpIpV2_Config);
+}
+#endif
 static const EcuM_DriverInitItemType EcuM_DriverInitListZero[] = {
 #ifdef USE_MCU
   {(EcuM_DriverInitFncType)Mcu_Init, NULL},
@@ -106,10 +130,17 @@ static const EcuM_DriverInitItemType EcuM_DriverInitListTwo[] = {
 #ifdef USE_DCM
   {(EcuM_DriverInitFncType)Dcm_Init, NULL},
 #endif
-#if defined(USE_TCPIP) || defined(USE_SOAD)
+#ifdef USE_TCPIPV2
+  {(EcuM_DriverInitFncType)TcpIpV2_PreInit, NULL},
+#endif
+#ifdef USE_TCPIP
   {(EcuM_DriverInitFncType)TcpIp_Init, NULL},
 #endif
-#ifdef USE_SOAD
+#if defined(USE_SOADV2)
+  {(EcuM_DriverInitFncType)Net_MemInit, NULL},
+  {(EcuM_DriverInitFncType)SoAd_Init, &SoAd_Config},
+#elif defined(USE_SOAD)
+  {(EcuM_DriverInitFncType)Net_MemInit, NULL},
   {(EcuM_DriverInitFncType)SoAd_Init, NULL},
 #endif
 #ifdef USE_DOIP
@@ -251,6 +282,10 @@ static const EcuM_DriverMainFncType EcuM_DriverMainFastList[] = {
 #endif
 #ifdef USE_LINIF
   Lin_MainFunction,         Lin_MainFunction_Read,       LinIf_MainFunction_Read,
+#endif
+#ifdef USE_TCPIPV2
+  EthIf_MainFunctionRx,     EthIf_MainFunctionTx,        TcpIpV2_MainFunction,
+  EthIf_MainFunctionState,
 #endif
 #ifdef USE_TCPIP
   TcpIp_MainFunction,

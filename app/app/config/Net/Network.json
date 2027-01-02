@@ -6,7 +6,7 @@
       "Name": "DoIp",
       "Class": "DoIp",
       "Discovery": "224.244.224.245:13400",
-      "EnableTLS": false,
+      "EnableTLS": true,
       "MaxConnections": 3,
       "Targets": [
         {

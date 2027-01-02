@@ -21,6 +21,7 @@ comments: true
    - [启动 QEMU 目标](#62-启动-qemu-目标)
    - [通过 DoIP 烧写](#63-通过-doip-烧写)
 7. [排错](#7-排错)
+8. [使用 AUTOSAR TcpIpV2 协议栈](#8-使用-autosar-tcpipv2-协议栈)
 
 ## 1. 简介
 
@@ -41,7 +42,7 @@ comments: true
 - **平台本身不在本仓库里。** `app/platform/qemu` 是 `autoas/qemu` 的独立克隆，被 `app/platform/.gitignore` 忽略，构建前要先克隆到该位置（见 4.1）。
 - `VersatilepbDoIPBL` 是 `BL_RECOVERY_MODE` 的纯烧写目标：既不校验/跳转到应用，也不执行真正的复位，因此同一个 QEMU 实例可以被反复烧写，便于演示。
 - 目标 IP 固定为 QEMU user 模式网络的默认值 `10.0.2.15/24`，网关 `10.0.2.2`；诊断仪通过宿主机 `127.0.0.1` 的端口转发访问它。
-- 目标端软件栈与 [BL-DoIP.md](BL-DoIP.md) 完全一致（BL、Dcm、PduR、SoAd、DoIP 的配置与行为相同），`TcpIp` 模块也是同一份 `infras/communication/TcpIp/TcpIp.c`，**一行都没改**；裸机适配全部收敛在平台的 `TcpIp_Config`（`InitFnc`/`MainFnc`）+ lwIP 端口层里，`TcpIp.c` 仍然走 `lwip/sockets.h` 的 socket API。
+- 目标端软件栈与 [BL-DoIP.md](BL-DoIP.md) 完全一致（BL、Dcm、PduR、SoAd、DoIP 的配置与行为相同）。默认构建 `--net=LWIP` 使用 `infras/communication/TcpIp/TcpIp.c` + 裸机 lwIP 端口层；也支持 `--net=TCPIPV2` 直接运行低 RAM 的 AUTOSAR `Eth/EthIf/TcpIpV2/SoAdV2` 静态协议栈（见第 8 节）。两种后端的 QEMU 启动方式、Loader 命令与刷写结果相同。
 
 ## 2. 架构
 
@@ -285,10 +286,11 @@ git clone git@gitee.com:autoas/qemu.git app/platform/qemu
 
 ### 4.2 构建目标
 
-工具链参考 [构建环境搭建](build-env-setup.md)。与主机版的差别只有一处：**必须用 `--net=LWIP`**，其余参数与主机版相同。
+工具链参考 [构建环境搭建](build-env-setup.md)。与主机版的差别只有一处：**必须显式指定网络后端** `--net=LWIP`（默认/旧方案）或 `--net=TCPIPV2`（低 RAM AUTOSAR 静态栈，见第 8 节），其余参数与主机版相同。
 
 - `--net=LWIP`：让 `infras/communication/TcpIp` 编进 lwIP 版本并链接 `LWIP` 库；`RequireConfig("TcpIp")` 会取平台注册的 `config/TcpIp/TcpIp_Cfg.c`（而不是默认那份 pcap/tap + 线程的主机配置）。
 - `USE_LWIP`：由 `--net=LWIP` 自动带上，`TcpIp.c` 因此使用 `lwip/sockets.h`；平台侧再通过 `lwipopts.h` 把它变成"有 socket API、没有线程"的形态（见 2.2）。
+- `--net=TCPIPV2`：改用 `EthAc.c` -> `Eth` -> `EthIf` -> `TcpIpV2` -> `SoAdV2` -> `DoIP`，不链接 lwIP / `TcpIp`。
 
 这些都在 `ApplicationVersatilepbDoIPBL` 里设置好了，构建命令里不需要额外参数：
 
@@ -308,7 +310,7 @@ scons --cpl=QemuVersatilepbGCC --app=VersatilepbCanApp
 
 Windows 下的产物：
 
-- `build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe`（≈500 KB，包含 lwIP + DoIP + BL）
+- `build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe`（`--net=LWIP` 约 500 KB，包含 lwIP + DoIP + BL；`--net=TCPIPV2` 约 166 KB，包含 EthAc + TcpIpV2 + DoIP + BL）
 - `build/nt/GCC/Loader/Loader.exe` + `build/nt/GCC/one/AsOne.dll`
 - `build/nt/QemuVersatilepbGCC/VersatilepbFlashDriver/VersatilepbFlashDriver.s19.sign`
 - `build/nt/QemuVersatilepbGCC/VersatilepbCanApp/VersatilepbCanApp.s19.sign`
@@ -337,7 +339,7 @@ TCPIPI  :link up
 ```
 
 - `SOAD` / `SMC91` / `ETHIF` 这些模块日志默认被压掉，加 `AS_LOG_DEFAULT=0`（例如 `scons ... --cpl=... --app=... --net=LWIP` 时临时加到 `CPPDEFINES`）可以看到 `SOAD :[0] init with 224.244.224.245:13400`、`SOAD :[1] create TcpIP socket 1, next state 2` 等细节。
-- `TCPIPI :link up` 表示 netif 已 up 且 link 已 up，此时诊断仪即可连接。
+- `TCPIPI :link up` 表示 netif 已 up 且 link 已 up，此时诊断仪即可连接。（`--net=TCPIPV2` 下没有 lwIP 启动日志，见 8.3。）
 - 车辆公告会以 UDP 报文发往 `224.244.224.245:13400`（slirp 不转发组播，宿主机看不到，属正常）；宿主机通过 UDP 端口转发发起的车辆识别会得到单播响应。
 
 ### 5.1 宿主机端口就是 13400
@@ -478,3 +480,76 @@ INFO    :reset request 3 ignored in recovery mode
 4. 诊断仪使用宿主机端口转发地址（`DOIP.127.0.0.1 -p 13400`），而不是多播地址。
 5. `BL_RECOVERY_MODE` 且复位被忽略，因此可以连续烧写、且烧写序列能完整走完。
 6. 单一应用分区（无 A/B），签名区在 `+0x3FE80`。
+
+## 8. 使用 AUTOSAR TcpIpV2 协议栈
+
+除默认的 lwIP 后端外，`VersatilepbDoIPBL` 与 `VersatilepbCanApp` 均支持 `--net=TCPIPV2`，直接运行低 RAM 的静态 AUTOSAR 协议栈，不依赖 lwIP 与 socket API。
+
+### 8.1 分层与新增文件
+
+```
+SMSC LAN91C111 (0x10010000)
+  -> bsp/net/EthAc.c            AUTOSAR Eth 适配器（轮询收发、4 个 Tx buffer、单出口函数）
+  -> infras/mcal/Eth/Eth.c
+  -> infras/communication/EthIf/EthIf.c
+  -> infras/communication/TcpIpV2/    ARP / IPv4 / ICMP / UDP / TCP / socket API
+  -> SoAdV2 (infras/communication/SoAdV2/SoAd.c)
+  -> DoIP -> PduR -> Dcm -> BL
+```
+
+平台新增：
+
+| 文件 | 用途 |
+| --- | --- |
+| `versatilepb/bsp/net/EthAc.c` | 实现 `Eth_Init/SetControllerMode/GetPhysAddr/Transmit/Receive/MainFunction` 等 AUTOSAR Eth API，底层调用 `smc91c111.c`；启动时发送免费 ARP reply 让 slirp 学到 guest MAC；收包侧把宿主机回环源地址 `127.0.0.1` NAT 为网关 `10.0.2.2` |
+| `versatilepb/config/Eth/Eth_Config.c/.h` | `Eth_Config` 与 `EthAc_ChannelContextType`，MAC 由 `smc91c111_get_mac()` 读回（默认 `52:54:00:12:34:56`） |
+| `versatilepb/config/Net/Network.json` 的 `"TcpIp"` 块 | `IP 10.0.2.15`、`Netmask 255.255.255.0`、`DefaultRouter 10.0.2.2`、`PhysAddr 52:54:00:12:34:56`、`Mtu 1500`；由 `tools/generator/NetV2.py` 读取并生成 `TcpIpV2_Cfg.c/.h` |
+
+> **NAT 校验和要点**：`TcpIpV2` 会校验 UDP/TCP 伪首部，因此 `EthAc_NatHostLoopback()` 除重算 IPv4 头校验和外，还必须按 RFC 1624 增量更新 UDP/TCP 传输层校验和（否则车辆识别请求会被静默丢弃）。
+
+TcpIpV2 的 socket 上下文采用类型化静态池：`TcpIp_SocketContextType` 只保留通用字段 + `TcpIp_SocketTypeType Type` + `void *Private`，UDP、TCP Listen、TCP Connection 私有上下文分别从 `tcpIpUdpPool`、`tcpIpTcpListenPool`、`tcpIpTcpConnPool` 分配。池容量由 `NetV2.py` 从 `Network.json` 静态推导并校验，正常运行时不会耗尽；若耗尽会报 `DET TCPIP_E_NOBUFS` 与 `TcpIpV2: ... pool exhausted, out of resource` 并返回 `E_NOT_OK`。
+
+### 8.2 构建（TcpIpV2）
+
+```bash
+# Bootloader（只启动 bootloader，不加载应用；-kernel 就是 DoIPBL 镜像）
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbDoIPBL --net=TCPIPV2
+
+# 要烧写的 Flash 驱动与应用（应用也用 --net=TCPIPV2，自动生成 .s19.sign）
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbFlashDriver
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbCanApp --net=TCPIPV2
+```
+
+生成的 `config/Net/GEN/TCPIPV2/` 下包含 `TcpIpV2_Cfg.c/.h`、`EthIf_Cfg.c` 与 `SoAdV2_Cfg.c/.h`；`Network.json` 的 `"TcpIp"` 块可覆盖默认的 `172.18.0.200` 接口配置。
+
+### 8.3 启动 QEMU（bootloader only）并烧写
+
+QEMU 命令与第 5 节相同，`-kernel` 只指向 **bootloader 镜像**（不含应用，应用由 Loader 通过 DoIP 写入）：
+
+```bash
+qemu-system-arm -m 128 -M versatilepb \
+  -kernel build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe \
+  -nic user,model=smc91c111,mac=52:54:00:12:34:56,hostfwd=tcp:127.0.0.1:13400-:13400,hostfwd=udp:127.0.0.1:13400-:13400 \
+  -serial stdio -display none
+```
+
+预期日志（没有 lwIP 的 `TCPIPI :lwIP 2.1.4d` 与 `TCPIPI :link up`）：
+
+```
+INFO    :bootloader build @ ...
+BLI     :AS Bootloader version 4.1.0
+```
+
+Loader 命令与 6.3 完全一致（宿主机需 `set AS_LOCAL_IP=127.0.0.1`）：
+
+```bash
+set AS_LOCAL_IP=127.0.0.1
+build\nt\GCC\Loader\Loader.exe -d DOIP.127.0.0.1 -p 13400 ^
+  -c FBL -S crc16 ^
+  -f build\nt\QemuVersatilepbGCC\VersatilepbFlashDriver\VersatilepbFlashDriver.s19.sign ^
+  -a build\nt\QemuVersatilepbGCC\VersatilepbCanApp\VersatilepbCanApp.s19.sign
+```
+
+实测（`BL_RECOVERY_MODE` 下复位被忽略，`INFO :reset request 3 ignored in recovery mode`）：车辆识别 `ASBL0000000000001` -> 路由激活 -> 扩展/编程会话与 level 1/2 安全访问 -> 下载 Flash 驱动 -> 擦除 -> 下载应用 -> 完整性/依赖校验 -> `progress 100.00%`。
+
+注意：`check dependencies` 若报 `response not as expected at 4 R 01 != E 00`，按 7 节把日志里的 `RODE :[1] CRC xxxx != yyyy` 实测值填回 `config/RoD/RoD.json` 的 `ProgramDependency.Crc` 并重新构建应用签名即可。另外 TcpIpV2 的 TCP 连接槽位是静态池（`TCPIP_NUM_OF_TCP_CONN_CTX`），调试时避免反复建立未关闭的测试连接占满槽位；需要时重启 QEMU 恢复。

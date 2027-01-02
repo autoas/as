@@ -16,7 +16,7 @@ comments: true
 | 层级 | CanIf 之上（`up: "CanNm"`），[Nm](Nm.md) / [ComM](ComM.md) 之下 |
 | 配置 | `app/app/config/Com/CanNm.json` |
 | 生成器 | `tools/generator/CanNm.py` -> `GEN/CanNm_Cfg.c` / `GEN/CanNm_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 CanNm（含 SSAS 扩展：部分组网、车辆唤醒） |
+| 标准 | AUTOSAR CP 4.4 [SWS_CANNetworkManagement](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANNetworkManagement.pdf)（含 SSAS 扩展：部分组网、车辆唤醒） |
 | 演示 | `scons --app=CanNm`（只有 NM 的最小应用）或 `CanApp` |
 
 **目录**

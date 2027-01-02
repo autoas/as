@@ -162,6 +162,31 @@ The timing and flow-control parameters defined by the standard are a deliberate 
 
 Note the split: **members are `PascalCase`, locals and globals are `camelCase`** (section 3.5). Do not carry `PascalCase` into local variables.
 
+**Member ordering: scalar/pointer members first, sorted from big to small; array members last.** On small-RAM MCUs the layout of a struct is part of the RAM budget. Declare every scalar and pointer member before any array, ordered by `sizeof` descending (`8 → 4 → 2 → 1` on 64-bit hosts, `4 → 2 → 1` on 32-bit targets). Put all fixed-size array members at the very end of the struct, even when an array is larger than any scalar, with multiple arrays ordered by total size descending. This reduces alignment padding between scalars and keeps bulk storage out of the scalar prefix. Generated configuration initializers follow the same member order and annotate each value with `/* MemberName */`.
+
+```c
+/* Good - scalars big to small, array at the end */
+typedef struct {
+  const uint8_t *TxDataPtr;
+  uint32_t RemoteAddr;
+  uint16_t TxPduId;
+  SoAd_SoConModeType Mode;
+  uint8_t OpenRefCnt;
+  boolean TxPending;
+  uint8_t RxStage[64];
+} SoAd_SocketContextType;
+
+/* Bad - array before scalars, small scalar before big one */
+typedef struct {
+  uint8_t RxStage[64];
+  uint8_t OpenRefCnt;
+  uint32_t RemoteAddr;
+  const uint8_t *TxDataPtr;
+} SoAd_SocketContextType;
+```
+
+Structs whose layout is fixed by an external specification or ABI (`PduInfoType`, hardware register maps, third-party types) keep the specified order — never reorder them.
+
 Enum values are `ALL_CAPS` with the module prefix (`CANTP_IDLE`, `CANTP_EXTENDED`).
 
 ### 3.4 Macros and Constants
@@ -255,7 +280,7 @@ Feature macros follow `USE_<LIB>_<FEATURE>` or `<MODULE>_<FEATURE>` (`USE_DOIP`,
 - Function parameters: `camelCase` too, for every function including the ones implementing an SWS API — parameter names are not part of the ABI, so they follow our style rather than the specification's spelling (`pduInfoPtr`, `txPduId`).
 - **The `Ptr` suffix is optional, not mandatory.** A pointer parameter may be named `data`, `canFrame`, `rxNotification` just as well as `dataPtr`, `canFramePtr`. The name has to say *what the parameter is*, not *that it is a pointer* — the `*` plus the surrounding context already tell the reader that. Pick one form and stay consistent within a module / an API; do not mix `dataPtr` with `canFrame` in the same interface.
 - Spell abbreviations out when they are ambiguous. A parameter is not a place for protocol shorthand: `LL_DL` becomes `linkLayerDataLength`, not `llDl` and not `LL_DL`. The generated interface follows the same rule: the JSON key is `LinkLayerDataLength` (see 3.7), never `LL_DL` and never the two-letter `LlDl`, and the `N_` timing keys are spelled `N_TargetAddress`, never `N_TA`.
-- Struct members: `PascalCase` (AUTOSAR convention, see 3.3), no `m_` prefix in plain C — unlike locals, which stay `camelCase`.
+- Struct members: `PascalCase` (AUTOSAR convention, see 3.3), no `m_` prefix in plain C — unlike locals, which stay `camelCase`. Order them by size descending with array members last (see 3.3).
 
 ### 3.6 C++ (tools/libraries, tools/asone)
 
@@ -351,6 +376,7 @@ The test is simple: **will any code other than ours read this string?** If yes, 
 | file-scope static (internal linkage) | `cantpConfig`, `dcmContext` (module prefix, lowercase) | `semaphoreCount` in an anonymous namespace |
 | global, external linkage | `Dcm_Config`, `PduR_Config` | `Dcm_Config` (same) |
 | struct / class member | `SduLength`, `BufLen` | `m_Sem`, `m_LeData` |
+| struct member order | scalars/pointers big → small, arrays last | same |
 | constant macro (no parameters) | `CANTP_N_PCI_SF`, `CANTP_STMIN_ADJUST` | same |
 | function-like macro | `CanTpSetAlarm(v)` | same |
 | enum value | `CANTP_IDLE` | same |
@@ -530,6 +556,6 @@ Logging uses `ASLOG` from `Std_Debug.h`. Each module defines its own channel mac
 
 ---
 
-**Version**: 1.7
-**Date**: November 2026
+**Version**: 1.8
+**Date**: December 2026
 **Based on**: SSAS codebase patterns, repo-root `.clang-format`, `tools/format.py`

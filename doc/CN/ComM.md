@@ -16,7 +16,7 @@ comments: true
 | 层级 | CanSM/[Nm](Nm.md)/[Com](Com.md) 之上；各用户向它请求模式 |
 | 配置 | `app/app/config/Com/ComM.json` |
 | 生成器 | `tools/generator/ComM.py` -> `GEN/ComM_Cfg.c` / `GEN/ComM_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 ComM（子集） |
+| 标准 | AUTOSAR CP 4.4 [SWS_COMManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_COMManager.pdf)（子集） |
 | 演示 | `CanApp` - `EcuM_AL_EnterRUN()` 请求 FULL_COMMUNICATION |
 
 **目录**

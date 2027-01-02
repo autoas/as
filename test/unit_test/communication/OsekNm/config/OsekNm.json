@@ -1,0 +1,18 @@
+{
+  "Class": "OsekNm",
+  "MainFunctionPeriod": 10,
+  "Networks": [
+    {
+      "Name": "OSEKNM0",
+      "TTx": 20,
+      "TTyp": 100,
+      "TMax": 200,
+      "TError": 100,
+      "TWbs": 100,
+      "NodeMask": "0xFF",
+      "NodeId": 1,
+      "RxLimit": 4,
+      "TxLimit": 2
+    }
+  ]
+}

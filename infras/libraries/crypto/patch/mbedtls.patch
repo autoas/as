@@ -56,3 +56,20 @@ index 45feb5eccb..a6fabb1691 100644
  
  /**
   * \def MBEDTLS_PSA_STATIC_KEY_SLOTS
+diff --git a/library/psa_crypto_mac.c b/library/psa_crypto_mac.c
+index 8fe6218118..97e270e355 100644
+--- a/library/psa_crypto_mac.c
++++ b/library/psa_crypto_mac.c
+@@ -464,7 +464,11 @@ psa_status_t mbedtls_psa_mac_compute(
+     size_t *mac_length)
+ {
+     psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
+-    mbedtls_psa_mac_operation_t operation = MBEDTLS_PSA_MAC_OPERATION_INIT;
++    mbedtls_psa_mac_operation_t operation;
++    /* GCC 15 -O2 only zeroes the first union member for
++     * MBEDTLS_PSA_MAC_OPERATION_INIT { 0, { 0 } }, leaving hmac.hash_ctx.id
++     * uninitialized and causing PSA_ERROR_BAD_STATE in psa_hash_setup(). */
++    memset(&operation, 0, sizeof(operation));
+ 
+     status = psa_mac_setup(&operation,
+                            attributes, key_buffer, key_buffer_size,

@@ -1,0 +1,17 @@
+from building import *
+
+CWD = GetCurrentDir()
+objs = Glob("*.c")
+
+if GetOption("net").upper() == "TCPIPV2":
+    # Under --net=TCPIPV2 the AUTOSAR SoAd library is implemented by SoAdV2.
+    @RegisterLibrary(name="SoAd")
+    class LibrarySoAdV2(Library):
+        def config(self):
+            self.CPPPATH = ["$INFRAS", CWD, "$SoAd_Cfg", "$DoIP_Cfg"]
+            # Generated config sources (e.g. SomeIp NetMem) call MemPool APIs.
+            self.LIBS = ["TcpIpV2", "MemPool"]
+            self.source = objs
+            self.CPPDEFINES += ["USE_TCPIPV2"]
+            if GetOption("det") or IsBuildForHost():
+                self.CPPDEFINES += ["USE_DET"]

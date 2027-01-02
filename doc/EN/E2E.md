@@ -18,7 +18,7 @@ comments: true
 | Layer | Library called **from inside [Com](Com.md)** - not a stack layer of its own |
 | Configuration | `app/app/config/E2E/E2E.json` + an `"E2E"` section in `Com.json` |
 | Generator | `tools/generator/E2E.py` -> `GEN/E2E_Cfg.c` / `GEN/E2E_Cfg.h`, plus the callout code emitted by `tools/generator/Com.py` |
-| Standard | AUTOSAR R23-11 PRS E2E Protocol (`@PRS_E2E_*` in the code), profiles P11 / P22 / P44 / P05 |
+| Standard | AUTOSAR R23-11 [PRS_E2EProtocol](https://www.autosar.org/fileadmin/standards/R23-11/FO/AUTOSAR_FO_PRS_E2EProtocol.pdf) / [SWS_E2ELibrary](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_E2ELibrary.pdf) (`@PRS_E2E_*` in the code), profiles P11 / P22 / P44 / P05 |
 | Demos | `scons --app=E2EDemoTx` / `E2EDemoRx` |
 
 **Contents**

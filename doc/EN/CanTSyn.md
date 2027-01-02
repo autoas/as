@@ -18,7 +18,7 @@ comments: true
 | Configuration | `app/app/config/CanTSyn/{master,slave}/CanTSyn.json` |
 | Generator | `tools/generator/CanTSync.py` -> `GEN/CanTSyn_Cfg.c` / `GEN/CanTSyn_Cfg.h` |
 | Class in JSON | `CanTSyn` (the module spelling; the generator file keeps the historical `CanTSync.py` name) |
-| Standard | AUTOSAR CP R23-11 `AUTOSAR_CP_SWS_TimeSyncOverCAN.pdf` |
+| Standard | AUTOSAR CP R23-11 [SWS_TimeSyncOverCAN](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_TimeSyncOverCAN.pdf) |
 | Unit test | `test/unit_test/communication/CanTSyn/gtest_CanTSyn.cpp`, target `gtest_CanTSyn` |
 | Demo | `CanApp` uses the **slave** JSON by default on the virtual CAN bus |
 

@@ -17,7 +17,7 @@ comments: true
 | 所处层次 | 与诊断栈平级：直接挂在 [CanIf](CanIf.md) 上（固定 PDU id），**不经** PduR 路由 |
 | 配置文件 | `app/app/config/Xcp/Xcp.json` |
 | 代码生成器 | `tools/generator/Xcp.py` -> `GEN/Xcp_Cfg.c` / `GEN/Xcp_Cfg.h` |
-| 规范依据 | ASAM XCP 1.5 / AUTOSAR CP R23-11 XCP（从站侧） |
+| 规范依据 | [ASAM MCD-1 XCP 1.5](https://www.asam.net/standards/detail/mcd-1-xcp/) / AUTOSAR CP R23-11 [SWS_XCP](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_XCP.pdf)（从站侧） |
 | 主机对端 | [`UIXcp`](UIXcp.md) PC 工具 |
 | 示例 | `scons --app=CanApp` + `CanSend` / `CanDump`（第 6 节） |
 

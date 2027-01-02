@@ -17,7 +17,7 @@ comments: true
 | 层级 | 总线接口层，下方是 CAN 驱动，上方是 PduR / CanTp / CanNm / CanTSyn / Xcp / SecOC |
 | 配置 | `app/app/config/Com/CanIf.json` |
 | 生成器 | `tools/generator/CanIf.py` -> `GEN/CanIf_Cfg.c` / `GEN/CanIf_Cfg.h`（含中间文件 `GEN/CanIf.json`） |
-| 标准 | AUTOSAR CP 4.4 CanIf（含 SSAS 扩展） |
+| 标准 | AUTOSAR CP 4.4 [SWS_CANInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANInterface.pdf)（含 SSAS 扩展） |
 | 演示 | `CanApp`；打开 `AS_LOG_CANIF` 可跟踪每一帧收发 |
 
 **目录**

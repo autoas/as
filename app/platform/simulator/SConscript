@@ -1,6 +1,8 @@
 from building import *
 
 objs = Glob("src/*.c") + Glob("src/*.cpp")
+# EthAc.c belongs to LibraryEthAc only (TcpIpV2 stack); other simulator apps use lwIP.
+SrcRemove(objs, ["src/EthAc.c"])
 
 libsForSimulator = {
     "Can": Glob("src/config/Can_Cfg.c"),
@@ -59,3 +61,17 @@ class LibraryCritical(Library):
     def config(self):
         self.CPPPATH = ["$INFRAS"]
         self.source = objsCritical
+
+
+objsEthAc = Glob("src/EthAc.c")
+objsEthConfig = Glob("src/config/Eth_Config.c")
+
+
+@register_library
+class LibraryEthAc(Library):
+    def config(self):
+        self.CPPPATH = ["$INFRAS", "$Eth_Cfg"]
+        self.source = objsEthAc
+        self.RegisterConfig("Eth", objsEthConfig)
+        if IsPlatformWindows():
+            self.LIBS = ["User32"]

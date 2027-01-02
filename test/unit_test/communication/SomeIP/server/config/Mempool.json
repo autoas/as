@@ -1,0 +1,9 @@
+{
+  "Class": "MemCluster",
+  "Name" : "Net",
+  "Clusters": [
+    { "Name": "large", "Size": 4096, "Number": 4 },
+    { "Name": "middle", "Size": 1420, "Number": 16 },
+    { "Name": "small", "Size": 128, "Number": 32 }
+  ]
+}

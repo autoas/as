@@ -8,5 +8,5 @@ objs = Glob("*.c")
 class LibraryTLS(Library):
     def config(self):
         self.CPPPATH = ["$INFRAS", CWD, "$SoAd_Cfg"]
-        self.LIBS = ["MbedTls", "MemPool"]
+        self.LIBS = ["MbedTls"]
         self.source = objs

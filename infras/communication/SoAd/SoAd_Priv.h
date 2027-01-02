@@ -40,10 +40,18 @@ typedef void (*SoAd_RxIndicationFncType)(PduIdType id, const PduInfoType *info);
 /* @SWS_SoAd_00181 */
 typedef void (*SoAd_TxConfirmationFncType)(PduIdType id, Std_ReturnType result);
 
+/* @SWS_SoAd_00595, @SWS_SoAd_00568, @SWS_SoAd_00641 */
 typedef struct {
   SoAd_HeaderIndicationFncType HeaderIndication;
   SoAd_RxIndicationFncType RxIndication;
   SoAd_TxConfirmationFncType TxConfirmation;
+  BufReq_ReturnType (*TpStartOfReception)(PduIdType, const PduInfoType *, PduLengthType,
+                                          PduLengthType *);
+  BufReq_ReturnType (*TpCopyRxData)(PduIdType, const PduInfoType *, PduLengthType *);
+  void (*TpRxIndication)(PduIdType, Std_ReturnType);
+  BufReq_ReturnType (*TpCopyTxData)(PduIdType, const PduInfoType *, const RetryInfoType *,
+                                    PduLengthType *);
+  void (*TpTxConfirmation)(PduIdType, Std_ReturnType);
 } SoAd_InterfaceType;
 
 /* @ECUC_SoAd_00140 */
@@ -71,6 +79,7 @@ typedef uint8_t SoAd_SoConTypeType;
 /* @ECUC_SoAd_00009 */
 typedef struct {
   PduIdType RxPduId;
+  PduIdType TxPduId;
   SoAd_SoConIdType SoConId;
   uint16_t GID;
   SoAd_SoConTypeType SoConType;

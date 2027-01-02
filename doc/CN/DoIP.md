@@ -14,7 +14,7 @@ comments: true
 | 模块 | `infras/communication/DoIP`（v4.0.5） |
 | 层次 | 通信服务，位于 SoAd 之上，与 PduR 对等 |
 | 配置 | `Network.json` 中的 `DoIp` 模块（class `Net`）→ `tools/generator/DoIp.py` |
-| 标准 | ISO 13400-2，AUTOSAR CP 4.4.0 SWS_DoIP |
+| 标准 | [ISO 13400-2](https://www.iso.org/standard/87961.html)、AUTOSAR CP R23-11 [SWS_DiagnosticOverIP](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticOverIP.pdf) |
 | 诊断仪库 | `tools/libraries/doipc`（`DoIPClient`），命令行工具 `DoIPSend` |
 | 演示 | 主机：`NetApp` + `DoIPSend` / `CanApp`；真实 ECU：`tc3x7 AsDemo` |
 
@@ -176,7 +176,10 @@ DoIP 由 `Network.json`（class 为 `Net`）中的 `DoIp` 模块配置。以下�
 
 ### 3.3 TLS
 
-当 `EnableTLS` 为 true 时，TCP 服务器套接字改由 TLS 层持有，证书文件由 [TLS.json](../../app/app/config/Net/TLS.json) 指定（[config/Net/Cert](../../app/app/config/Net/Cert) 下的 `TLS0_ServerCerts.pem`、`TLS0_ServerKey.pem`、`TLS0_CasCerts.pem`）。诊断仪侧通过 `-T` 参数传入 CA 证书 PEM 来校验服务端证书（客户端基于 mbedTLS，见 [doip_client.cpp](../../tools/libraries/doipc/src/doip_client.cpp)）。
+当 `EnableTLS` 为 true 时，TCP 服务器套接字改由 TLS 层接收密文（SoAd V1/V2 IF Rx → 每连接密文环），
+证书文件由 [TLS.json](../../app/app/config/Net/TLS.json) 指定（[config/Net/Cert](../../app/app/config/Net/Cert) 下的 `TLS0_ServerCerts.pem`、`TLS0_ServerKey.pem`、`TLS0_CasCerts.pem`）。
+TLS 解密后与 DoIP 统一走标准 TP：`StartOfReception` / `CopyRxData` 递交明文，Tx 由 TLS 状态机按 TCP ACK 主动 `CopyTxData` 拉取（单在途），全程无 `NetMem` 整帧缓冲。
+诊断仪侧通过 `-T` 参数传入 CA 证书 PEM 来校验服务端证书（客户端基于 mbedTLS，见 [doip_client.cpp](../../tools/libraries/doipc/src/doip_client.cpp)）。
 
 ## 4. 运行时行为
 
@@ -242,7 +245,11 @@ flowchart TD
 
 ### 4.4 UDS 应答（ECU -> 诊断仪）
 
-下游 UDS 响应经 PduR 进入 `DoIP_TpTransmit`。DoIP 通过 `doipTxPduId` 反查目标节点，找到此前发起该路由的诊断仪连接及其报文上下文，用节点 TA 与诊断仪 SA 重新组装诊断报文，并沿同一条 TCP（或 TLS）连接发回。若响应超过一个 `Net_Mem` 内存块，余下部分应由主函数中的 `doipHandleDiagMsgResponse()` 续发——见限制 9.1。
+下游 UDS 响应经 PduR 进入 `DoIP_TpTransmit`。DoIP 通过 `doipTxPduId` 反查目标节点，找到此前发起该路由的诊断仪连接及其报文上下文，
+记录响应长度，统一走标准 TP 拉取模式：非 TLS 时由 SoAd/上层按块 `DoIP_SoAdTpCopyTxData()` 拉取，
+启用 TLS 时由 TLS 状态机按 TCP ACK 驱动 `CopyTxData` 拉取明文 → `mbedtls_ssl_write()` → 单在途密文发送，无 `NetMem` 整帧缓冲。
+
+**RX/TX 全双工与串行化**：RX 状态（`connection->Context->Msg.State`）与 TX 状态（`targetNode->Context->State`）相互独立，`DoIP_TpTransmit()` 只检查目标节点的 TX 状态是否为 `DOIP_MSG_IDLE`，因此接收中的 UDS 请求不会阻塞同步响应或 `0x78` ResponsePending。同一条诊断仪连接只有一个 `connection->SoAdTxPdu`，由 SoAd 的「单在途 / 忙返回 `E_NOT_OK`」承担并发门控：多个 TargetNode 同时触发响应时，首个 `SoAd_TpTransmit()` 成功进入 `DOIP_MSG_TX_ACTIVE`，其余调用被 SoAd busy 拒绝后标记为 `DOIP_MSG_TX`（挂起）并对 PduR 返回 `E_OK`，随后由 `DoIP_SoAdTpTxConfirmation()` / `DoIP_MainFunction()` 中的 `DoIP_FlushPendingTx()` 在通道释放后逐个补发。注意 `0x8002` ACK 复用同一个 `SoAdTxPdu`，若与在途 UDS 响应冲突会被 SoAd busy 拒绝，当前不做排队重试。
 
 ```mermaid
 flowchart TD
@@ -252,7 +259,7 @@ flowchart TD
   Lookup["按 doipTxPduId 查找 TargetNode"]
   Find["找到归属的诊断仪连接及其报文上下文"]
   Build["组装 DoIP 诊断报文（节点 TA、诊断仪 SA、UDS 数据）"]
-  Send["SoAd_TpTransmit()（启用 TLS 时走 TLS_IfTransmit）"]
+  Send["SoAd_TpTransmit(NULL, len) → CopyTxData 拉取<br/>（启用 TLS 时经 TLS_IfTransmit + ACK 驱动拉取）"]
   Sock["回到诊断仪的 TCP/TLS socket"]
   Dcm --> PduR
   CAN --> PduR
@@ -348,8 +355,7 @@ classDiagram
 | `DoIP_TriggerVehicleAnnouncement(InterfaceId)` | 重新发起 3 次车辆通告 |
 | `DoIP_MainFunction()` | 非活动/保活定时器、车辆通告、响应续发、未完成的激活处理 |
 | `DoIP_TpTransmit(TxPduId, PduInfoPtr)` | 由 PduR 调用，递交某目标节点的 UDS 响应 |
-| `DoIP_RxIndication` / `DoIP_SoAdIfRxIndication` / `DoIP_SoAdTpStartOfReception` / `DoIP_SoAdTpCopyRxData` | SoAd 回调（UDP IF + TCP TP） |
-| `DoIP_HeaderIndication(RxPduId, info, *payloadLength)` | 可选的 SoAd 报文头指示支持 |
+| `DoIP_RxIndication` / `DoIP_SoAdIfRxIndication` / `DoIP_SoAdTpStartOfReception` / `DoIP_SoAdTpCopyRxData` / `DoIP_SoAdTpRxIndication` / `DoIP_SoAdTpCopyTxData` / `DoIP_SoAdTpTxConfirmation` | SoAd/TLS 回调（UDP IF + TCP TP Rx/Tx） |
 | `DoIP_SoConModeChg(SoConId, Mode)` | SoAd 套接字状态变化回调 |
 | `DoIP_GetVersionInfo()` | 4.0.5 |
 
@@ -468,7 +474,7 @@ DoIPSend.exe -v 1001 -s 0x0F00 -t 0x757
 | 激活后约 5 秒连接被断开 | 非活动超时——诊断仪不发数据时属正常；保持流量或响应 alive check 即可 |
 | 网关测试（`-t caaa`）无响应 | CanApp 未运行（`-d simulator_v2`）、CAN ID 与 PduR.json 不匹配，或 P2A 缓冲被上一次未完成的请求占用 |
 | TLS 握手失败 | `-T` 传入的 CA PEM 不对、证书过期，或 NetApp 重编译时未开 `EnableTLS` |
-| 小的 UDS 响应正常、大的 UDS 响应收不到 | 超过一个 `Net_Mem` 内存的响应需要续发路径——见限制 9.1 |
+| 小的 UDS 响应正常、大的 UDS 响应收不到 | 检查 `SoAd_IsTxReady()` / TCP ACK 确认与 `CopyTxData` 拉取链是否被阻塞（单在途约束） |
 | 链接错误 `DoIP_<name>_RoutingActivationAuthenticationCallback` 未定义 | `Routines[]` 里每个路由激活都需要应用实现两个回调 |
 
 ## 9. 已知限制

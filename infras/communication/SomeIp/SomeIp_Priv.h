@@ -140,6 +140,9 @@ typedef struct SomeIp_TxTpEvtMsg_s {
   uint16_t EventId; /* this is the key */
   uint16_t SessionId;
   uint16_t Timer;
+#ifndef DISABLE_SOMEIP_TX_NOK_RETRY
+  uint8_t RetryCounter;
+#endif
 } SomeIp_TxTpEvtMsgType;
 
 typedef struct SomeIp_WaitResMsg_s {
@@ -163,11 +166,21 @@ typedef STAILQ_HEAD(txTpMsgHead, SomeIp_TxTpMsg_s) SomeIp_TxTpMsgList;
 typedef STAILQ_HEAD(txTpEvtMsgHead, SomeIp_TxTpEvtMsg_s) SomeIp_TxTpEvtMsgList;
 typedef STAILQ_HEAD(txWaitResMsgHead, SomeIp_WaitResMsg_s) SomeIp_WaitResMsgList;
 
+/* Chunked TCP framed Rx (legacy SoAd HeaderLen path): SomeIp owns the buffer
+ * for the reassembled message so SoAd does not need a full-frame NetMem copy. */
+typedef struct {
+  uint8_t *Data;
+  uint32_t Length;
+  uint32_t Index;
+  TcpIp_SockAddrType RemoteAddr;
+} SomeIp_RxFrameContextType;
+
 typedef struct {
   STAILQ_HEAD(ReqMsgHead, SomeIp_AsyncReqMsg_s) PendingAsyncReqMsgs;
   SomeIp_RxTpMsgList PendingRxTpMsgs;
   SomeIp_TxTpMsgList PendingTxTpMsgs;
   SomeIp_TxTpEvtMsgList PendingTxTpEvtMsgs;
+  SomeIp_RxFrameContextType RxFrame;
   bool Online;
   bool TakenControled;
 } SomeIp_ServerConnectionContextType;
@@ -177,6 +190,7 @@ typedef struct {
   SomeIp_RxTpMsgList PendingRxTpMsgs;
   SomeIp_TxTpMsgList PendingTxTpMsgs;
   SomeIp_WaitResMsgList PendingWaitResMsgs;
+  SomeIp_RxFrameContextType RxFrame;
   uint16_t SessionId;
   boolean Online;
 } SomeIp_ClientServiceContextType;

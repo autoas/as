@@ -17,7 +17,7 @@ comments: true
 | Layer | Between the application/RTE (above) and PduR (below) |
 | Configuration | `app/app/config/Com/Com.json` |
 | Generator | `tools/generator/Com.py` -> `GEN/Com_Cfg.c` / `GEN/Com_Cfg.h` + intermediate `GEN/Com.json` + `GEN/bswcom.py` (RTE helper) |
-| Standard | AUTOSAR CP 4.4 Com (with SSAS extensions) |
+| Standard | AUTOSAR CP 4.4 [SWS_COM](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_COM.pdf) (with SSAS extensions) |
 | Demo | `CanApp` - the `MsgTime`/`MsgAbsInfo` messages on the virtual CAN bus |
 
 **Contents**

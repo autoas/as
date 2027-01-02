@@ -1,0 +1,13 @@
+from building import *
+
+CWD = GetCurrentDir()
+objs = Glob("*.c")
+
+
+@register_library
+class LibraryEth(Library):
+    def config(self):
+        self.CPPPATH = ["$INFRAS", "$Eth_Cfg"]
+        self.source = objs
+        if GetOption("det") or IsBuildForHost():
+            self.Append(CPPDEFINES=["USE_DET"])

@@ -1,0 +1,72 @@
+{
+  "Class": "J1939Tp",
+  "MainFunctionPeriod": 10,
+  "TxChannels": [
+    {
+      "Name": "TXCMDT",
+      "Protocol": "CMDT",
+      "PgPGN": 74565,
+      "STMin": 10,
+      "PacketsPerBlock": 8,
+      "TxPgs": [
+        { "Name": "TXCMDT", "PgPGN": 74565, "NSdu": "TXCMDT" },
+        { "Name": "TXCMDT_ALT", "PgPGN": 703710, "NSdu": "TXCMDT_ALT" }
+      ]
+    },
+    {
+      "Name": "TXBAM",
+      "Protocol": "BAM",
+      "PgPGN": 144470,
+      "STMin": 0,
+      "PacketsPerBlock": 8
+    },
+    {
+      "Name": "TXFD",
+      "Protocol": "CMDT",
+      "PgPGN": 214375,
+      "STMin": 0,
+      "PacketsPerBlock": 8,
+      "LinkLayerDataLength": 64,
+      "S": 1
+    },
+    {
+      "Name": "TXBAMFD",
+      "Protocol": "BAM",
+      "PgPGN": 284280,
+      "STMin": 0,
+      "PacketsPerBlock": 8,
+      "LinkLayerDataLength": 64,
+      "S": 1
+    }
+  ],
+  "RxChannels": [
+    {
+      "Name": "RXCMDT",
+      "Protocol": "CMDT",
+      "PacketsPerBlock": 2,
+      "RxPgs": [
+        { "Name": "RXCMDT", "PgPGN": 344865, "NSdu": "RXCMDT" },
+        { "Name": "RXCMDT_ALT", "PgPGN": 424080, "NSdu": "RXCMDT_ALT" }
+      ]
+    },
+    {
+      "Name": "RXBAM",
+      "Protocol": "BAM",
+      "PacketsPerBlock": 255,
+      "RxPgs": [
+        { "Name": "RXBAM", "PgPGN": 344865, "NSdu": "RXBAM" },
+        { "Name": "RXBAM_ALT", "PgPGN": 424081, "NSdu": "RXBAM_ALT" }
+      ]
+    },
+    {
+      "Name": "RXFD",
+      "Protocol": "CMDT",
+      "PacketsPerBlock": 8,
+      "LinkLayerDataLength": 64,
+      "S": 1,
+      "RxPgs": [
+        { "Name": "RXFD", "PgPGN": 344865, "NSdu": "RXFD" }
+      ]
+    }
+  ]
+}

@@ -37,7 +37,8 @@ IsoTp_Type *IsoTp_DoIpCreate(IsoTp_ParameterType *params) {
   }
 
   if (0 == r) {
-    doip->Client = DoIp_CreateClient(params->Device, params->Port, NULL);
+    doip->Client = DoIp_CreateClient(
+      params->Device, params->Port, (0 == params->U.DoIP.CAsPem[0]) ? NULL : params->U.DoIP.CAsPem);
     if (NULL == doip->Client) {
       ASLOG(DOIPE, ("Failed to clreate doip client <%s:%d>\n", params->Device, params->Port));
       r = -__LINE__;

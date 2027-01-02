@@ -13,6 +13,8 @@ class LibrarySd(Library):
         self.CPPPATH = ["$INFRAS", CWD]
         self.LIBS = ["SoAd", "MemPool"]
         self.source = objs
+        if GetOption("net").upper() == "TCPIPV2":
+            self.CPPDEFINES += ["USE_TCPIPV2"]
         if IsBuildForHost():
             USE_PCAP = os.getenv("USE_PCAP")
             if USE_PCAP == "YES":

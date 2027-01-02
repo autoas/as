@@ -8,9 +8,29 @@
 #define DOIP_PRIV_H
 /* ================================ [ INCLUDES  ] ============================================== */
 #include "DoIP.h"
+#include "DoIP_Cfg.h"
 #include "SoAd.h"
 /* ================================ [ MACROS    ] ============================================== */
 #define DET_THIS_MODULE_ID MODULE_ID_DOIP
+
+#define DOIP_HEADER_LENGTH 8u
+#define DOIP_SHORT_MSG_PAYLOAD_SIZE 40u
+/* Per-tester scratch cache size DOIP_CACHE_SIZE is generated in DoIP_Cfg.h
+ * from NumByteDiagAckNack: 8B header + 1B spare + max(short non-UDS payload,
+ * SA/TA + NumByteDiagAckNack echo bytes). The received DoIP payload is always
+ * staged from offset DOIP_CACHE_DATA_OFFSET (=9), so the diagnostic ack can be
+ * built in place at [8..12] with its echoed UDS bytes already at [13..].
+ * The echo length is controlled solely by the tester's NumByteDiagAckNack. */
+
+/* Upper bound of one TCP segment handed over by SoAd in a single CopyRxData
+ * call, so SoAd needs no per-connection Rx staging buffer. */
+#ifndef DOIP_SOAD_TP_RX_BURST
+#define DOIP_SOAD_TP_RX_BURST 1500u
+#endif
+#ifndef DOIP_ENTITY_STATUS_MAX_DATA_SIZE
+/* @SWS_DoIP_00181: max DoIP message length reported in Entity Status (no NetMem). */
+#define DOIP_ENTITY_STATUS_MAX_DATA_SIZE DOIP_SOAD_TP_RX_BURST
+#endif
 
 /* @SWS_DoIP_00008, @SWS_DoIP_00009 */
 #define DOIP_GENERAL_HEADER_NEGATIVE_ACK 0x0000u                /* UDP/TCP*/
@@ -35,6 +55,7 @@
 #define DOIP_TOO_MUCH_PAYLOAD_NACK 0x02u       /* @SWS_DoIP_00017 */
 #define DOIP_NO_BUF_AVAIL_NACK 0x03u           /* @SWS_DoIP_00018 */
 #define DOIP_INVALID_PAYLOAD_LENGTH_NACK 0x04u /* @SWS_DoIP_00019 */
+#define DOIP_NO_NACK 0xFFu                     /* no general header nack pending */
 
 /* @ISO13400-2-2019 Table 49 - Routing activation response code values */
 #define DOIP_RA_UNKNOWN_SA 0x00u
@@ -46,6 +67,7 @@
 #define DOIP_RA_UNSUPPORTED_TYPE 0x06u
 #define DOIP_RA_OK 0x10u
 #define DOIP_RA_PENDING_CONFIRMATION 0x11u
+#define DOIP_RA_NO_RES_CODE 0xFFu /* reserved, no RA response code set yet */
 
 /* Diagnostic message negative acknowledge codes */
 #define DOIP_DIAG_INVALID_SA 0x02u
@@ -79,8 +101,12 @@
 #define DOIP_CON_OPEN ((DoIP_ConnectionStateType)1)
 
 #define DOIP_MSG_IDLE ((DoIP_MessageStateType)0)
-#define DOIP_MSG_RX ((DoIP_MessageStateType)1)
-#define DOIP_MSG_TX ((DoIP_MessageStateType)2)
+#define DOIP_MSG_RX_UDS ((DoIP_MessageStateType)1)
+#define DOIP_MSG_RX_SHORT ((DoIP_MessageStateType)2)
+#define DOIP_MSG_RX_DROP ((DoIP_MessageStateType)3)
+#define DOIP_MSG_TX ((DoIP_MessageStateType)4)
+#define DOIP_MSG_TX_ACTIVE ((DoIP_MessageStateType)5)
+#define DOIP_MSG_RX_UDS_ACTIVE ((DoIP_MessageStateType)6) /* PduR reception started */
 
 /* @SWS_DoIP_00148 */
 #define DOIP_E_UNINIT 0x01u
@@ -139,11 +165,20 @@ typedef struct {
   PduIdType RxPduId; /* PduR ID */
 } DoIP_TargetAddressType;
 
+/* Single receive/copy context for one DoIP message (UDS and non-UDS):
+ * PayloadLength is the DoIP payload length from the header and Index counts
+ * received payload bytes (including the 4-byte SA/TA prefix for UDS). The
+ * message is complete when Index >= PayloadLength; the cache holds the 8B
+ * header and the first payload bytes from offset 9 until a DROP is committed.
+ * Index advances for every payload slice; once State is DROP, cache staging
+ * stops and the remaining bytes are only drained until Index reaches
+ * PayloadLength. TargetAddressRef tracks the active PduR reception for UDS and
+ * stays valid for the asynchronous Dcm response until context reset on reopen. */
 typedef struct {
-  uint8_t *Req; /* len = NumByteDiagAckNack */
   const DoIP_TargetAddressType *TargetAddressRef;
-  PduLengthType TpSduLength;
+  PduLengthType PayloadLength;
   PduLengthType Index;
+  uint16_t PayloadType;
   DoIP_MessageStateType State;
 } DoIP_MessageContextType;
 
@@ -190,6 +225,8 @@ typedef struct {
   DoIP_TesterConnectionContextType *Context;
   SoAd_SoConIdType SoConId;
   PduIdType SoAdTxPdu;
+  uint8_t *CacheBuf; /* Rx staging + zero-copy Tx for short/UDS-ack responses */
+  uint16_t CacheSize;
 #ifdef USE_TLS
   boolean EnableTLS;
 #endif

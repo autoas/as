@@ -1,0 +1,202 @@
+{
+  "Class": "Dem",
+  "Memories": [
+    {
+      "Name": "Primary",
+      "Origin": "0x0001"
+    },
+    {
+      "Name": "Mirror",
+      "Origin": "0x0002"
+    }
+  ],
+  "General": {
+    "AgingCycleCounterThreshold": 5,
+    "ConfirmationThreshold": 2,
+    "OccurrenceCounterProcessing": "TF",
+    "FreezeFrameRecordTrigger": "TEST_FAILED",
+    "ExtendedDataRecordTrigger": "TEST_FAILED",
+    "DebounceCounterDecrementStepSize": 2,
+    "DebounceCounterFailedThreshold": 10,
+    "DebounceCounterIncrementStepSize": 1,
+    "DebounceCounterJumpDown": false,
+    "DebounceCounterJumpDownValue": 0,
+    "DebounceCounterJumpUp": true,
+    "DebounceCounterJumpUpValue": 0,
+    "DebounceCounterPassedThreshold": -10
+  },
+  "DTCs": [
+    {
+      "Name": "ExampleDTC",
+      "Number": "0x000001",
+      "Destination": [
+        "Primary"
+      ],
+      "Priority": 6,
+      "FreezeFrameRecNums": [
+        "0x10"
+      ]
+    },
+    {
+      "Name": "ExampleError2",
+      "Number": "0x000002",
+      "Destination": [
+        "Primary"
+      ],
+      "Priority": 6,
+      "FreezeFrameRecNums": [
+        "0x10"
+      ]
+    },
+    {
+      "Name": "ExampleError3",
+      "Number": "0x000003",
+      "Destination": [
+        "Primary"
+      ],
+      "Priority": 6,
+      "FreezeFrameRecNums": [
+        "0x10"
+      ]
+    },
+    {
+      "Name": "DTC0",
+      "Number": "0x112200",
+      "Conditions": [
+        "BatteryNormal"
+      ],
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 0,
+      "OperationCycleRef": "IGNITION"
+    },
+    {
+      "Name": "DTC1",
+      "Number": "0x112201",
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 1
+    },
+    {
+      "Name": "DTC2",
+      "Number": "0x112202",
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 2
+    },
+    {
+      "Name": "DTC3",
+      "Number": "0x112203",
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 3
+    },
+    {
+      "Name": "DTC4",
+      "Number": "0x112204",
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 4
+    },
+    {
+      "Name": "DTC_COMB0",
+      "Number": "0x112205",
+      "Destination": [
+        "Primary",
+        "Mirror"
+      ],
+      "Priority": 5,
+      "Comments": "this is an example that multiply event share one DTC",
+      "IsGroup": true,
+      "Events": [
+        {
+          "Name": "DTC_COMB0_EVENT0"
+        },
+        {
+          "Name": "DTC_COMB0_EVENT1"
+        },
+        {
+          "Name": "DTC_COMB0_EVENT2"
+        }
+      ]
+    }
+  ],
+  "Environments": [
+    {
+      "Name": "Battery",
+      "Id": "0x1001",
+      "Type": "uint16",
+      "Unit": "v"
+    },
+    {
+      "Name": "VehileSpeed",
+      "Id": "0x1002",
+      "Type": "uint16",
+      "Unit": "km/h"
+    },
+    {
+      "Name": "EngineSpeed",
+      "Id": "0x1003",
+      "Type": "uint16",
+      "Unit": "r/min"
+    },
+    {
+      "Name": "Time",
+      "Id": "0x1004",
+      "Type": "struct",
+      "Data": [
+        {
+          "Name": "year",
+          "Type": "uint8"
+        },
+        {
+          "Name": "month",
+          "Type": "uint8"
+        },
+        {
+          "Name": "day",
+          "Type": "uint8"
+        },
+        {
+          "Name": "hour",
+          "Type": "uint8"
+        },
+        {
+          "Name": "minute",
+          "Type": "uint8"
+        },
+        {
+          "Name": "second",
+          "Type": "uint8"
+        }
+      ],
+      "Unit": "YY-MM-DD-HH"
+    }
+  ],
+  "ExtendedDatas": [
+    {
+      "Name": "FaultOccurrenceCounter",
+      "Type": "uint8"
+    },
+    {
+      "Name": "AgingCounter",
+      "Type": "uint8"
+    },
+    {
+      "Name": "AgedCounter",
+      "Type": "uint8"
+    }
+  ],
+  "UseFailedDtcOrderQueue": true,
+  "UseConfirmedDtcOrderQueue": true
+}

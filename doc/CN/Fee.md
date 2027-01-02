@@ -15,7 +15,7 @@ comments: true
 | 模块 | `infras/memory/Fee`（API：`infras/include/Fee.h`） |
 | 层级 | Fls 之上，[NvM](NvM.md)（经 MemIf）之下 |
 | 配置 | 由 `tools/generator/NvM.py` 生成到 `GEN/Fee_Cfg.c`（`Fee_Banks[]`），另加 `config/NvM/Fls_Cfg.c`（bank 地址） |
-| 标准 | AUTOSAR CP 4.4 Fee（子集） |
+| 标准 | AUTOSAR CP 4.4 [SWS_FlashEEPROMEmulation](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_FlashEEPROMEmulation.pdf)（子集） |
 | 演示 | `CanApp`，`target: Fee`，模拟器上启用 `FLS_DIRECT_ACCESS` |
 
 **目录**

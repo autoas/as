@@ -19,7 +19,7 @@ comments: true
 | Configuration | `app/app/config/SecOC/SecOC.json` |
 | Generator | `tools/generator/SecOC.py` -> `GEN/SecOC_Cfg.c` / `GEN/SecOC_Cfg.h` |
 | Crypto backend | Csm `MAC_GENERATE` job (no crypto code inside SecOC) |
-| Standard | AUTOSAR CP R23-11 SecOC (`@SWS_SecOC_*` referenced in the code) |
+| Standard | AUTOSAR CP R23-11 [SWS_SecureOnboardCommunication](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_SecureOnboardCommunication.pdf) / [PRS_SecOcProtocol](https://www.autosar.org/fileadmin/standards/R23-11/FO/AUTOSAR_FO_PRS_SecOcProtocol.pdf) (`@SWS_SecOC_*` referenced in the code) |
 | Demos | `scons --app=SecOCDemoIfTx` / `SecOCDemoIfRx` / `SecOCDemoTpTx` / `SecOCDemoTpRx` |
 
 **Contents**

@@ -19,7 +19,7 @@ comments: true
 | Layer | Diagnostic area; hooks into [CanIf](CanIf.md) / [LinIf](LinIf.md), sends via [SoAd](SoAd-link) or [PduR](PduR.md) |
 | Configuration | `app/app/config/Mirror/Mirror.json` + `config/Mirror/Network/Network.json` (SoAd socket) |
 | Generator | `tools/generator/Mirror.py` -> `GEN/Mirror_Cfg.c` / `GEN/Mirror_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 Mirror (bus mirroring protocol per `@SWS_Mirror_*`) |
+| Standard | AUTOSAR CP R23-11 [SWS_BusMirroring](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_BusMirroring.pdf) (bus mirroring protocol per `@SWS_Mirror_*`) |
 | Host tool | `tools/libraries/python/mirror/busmirror.py` |
 | Demo | part of `CanApp` / `LinApp`; controlled remotely via the Dcm routine `MirrorTest` |
 

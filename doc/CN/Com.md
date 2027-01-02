@@ -16,7 +16,7 @@ comments: true
 | 层级 | 上方是应用/RTE，下方是 PduR |
 | 配置 | `app/app/config/Com/Com.json` |
 | 生成器 | `tools/generator/Com.py` -> `GEN/Com_Cfg.c` / `GEN/Com_Cfg.h` + 中间文件 `GEN/Com.json` + `GEN/bswcom.py`（RTE 辅助） |
-| 标准 | AUTOSAR CP 4.4 Com（含 SSAS 扩展） |
+| 标准 | AUTOSAR CP 4.4 [SWS_COM](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_COM.pdf)（含 SSAS 扩展） |
 | 演示 | `CanApp` - 虚拟 CAN 总线上的 `MsgTime` / `MsgAbsInfo` 报文 |
 
 **目录**

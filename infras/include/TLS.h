@@ -19,8 +19,6 @@ typedef struct TLS_Config_s TLS_ConfigType;
 /* ================================ [ FUNCTIONS ] ============================================== */
 void TLS_Init(const TLS_ConfigType *config);
 
-Std_ReturnType TLS_ServerOpen(uint16_t server);
-
 void TLS_MainFunction(void);
 
 void TLS_SoAdIfRxIndication(PduIdType RxPduId, const PduInfoType *PduInfoPtr);
@@ -31,11 +29,6 @@ void TLS_SoConModeChg(SoAd_SoConIdType SoConId, SoAd_SoConModeType Mode);
 
 Std_ReturnType TLS_IfTransmit(PduIdType TxPduId, const PduInfoType *PduInfoPtr);
 
-BufReq_ReturnType TLS_SoAdStartOfReception(PduIdType RxPduId, const PduInfoType *info,
-                                           PduLengthType TpSduLength, PduLengthType *bufferSizePtr);
-BufReq_ReturnType TLS_SoAdCopyRxData(PduIdType RxPduId, const PduInfoType *info,
-                                     PduLengthType *bufferSizePtr);
-void TLS_SoAdRxIndication(PduIdType RxPduId, Std_ReturnType result);
 #ifdef __cplusplus
 }
 #endif

@@ -193,7 +193,7 @@ void TcpIp_Init(const TcpIp_ConfigType *configPtr) {
 void TcpIp_MainFunction(void) {
   boolean bLinkedUp;
   TcpIp_Config.MainFnc();
-  bLinkedUp = TcpIp_IsLinkedUp();
+  bLinkedUp = TCPIP_API(IsLinkedUp)();
   if (bLinkedUp != lLinkedUp) {
     lLinkedUp = bLinkedUp;
     ASLOG(TCPIPI, ("link %s\n", lLinkedUp ? "up" : "down"));
@@ -762,4 +762,33 @@ void TcpIp_GetVersionInfo(Std_VersionInfoType *versionInfo) {
   versionInfo->SwMajorVersion = 4;
   versionInfo->SwMinorVersion = 0;
   versionInfo->SwPatchVersion = 0;
+}
+
+/* Compatibility entry points for the shared EthIf: EthIf always calls
+ * TcpIpV2_RxIndication/TcpIpV2_TxConfirmation. The legacy lwIP/socket TcpIp
+ * does not consume raw Ethernet frames from EthIf, so these callbacks are
+ * intentional no-ops. Declared weak so that the real TcpIpV2 definitions win
+ * whenever both stacks are linked into the same image. */
+#if defined(__GNUC__) || defined(__clang__)
+#define TCPIP_LEGACY_WEAK __attribute__((weak))
+#else
+#define TCPIP_LEGACY_WEAK
+#endif
+
+TCPIP_LEGACY_WEAK void TcpIpV2_RxIndication(uint8_t CtrlIdx, Eth_FrameType FrameType,
+                                            boolean IsBroadcast, const uint8_t *PhysAddrPtr,
+                                            const uint8_t *DataPtr, uint16_t LenByte) {
+  (void)CtrlIdx;
+  (void)FrameType;
+  (void)IsBroadcast;
+  (void)PhysAddrPtr;
+  (void)DataPtr;
+  (void)LenByte;
+}
+
+TCPIP_LEGACY_WEAK void TcpIpV2_TxConfirmation(uint8_t CtrlIdx, Eth_BufIdxType BufIdx,
+                                              Std_ReturnType Result) {
+  (void)CtrlIdx;
+  (void)BufIdx;
+  (void)Result;
 }

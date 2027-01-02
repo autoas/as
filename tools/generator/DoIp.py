@@ -8,12 +8,17 @@ __all__ = ["Gen_DoIp"]
 
 
 def Gen_DoIp(cfg, dir):
+    ackSize = cfg.get("NumByteDiagAckNack", 8)
+    # 8B response header + 1B spare at [8] so the 5B ack prefix [8..12] never
+    # overlaps the echoed UDS bytes at [13..]; payload starts at [9].
+    cacheSize = max(8 + 5 + ackSize, 8 + 1 + 40)
     H = open("%s/DoIP_Cfg.h" % (dir), "w")
     GenHeader(H)
     H.write("#ifndef DOIP_CFG_H\n")
     H.write("#define DOIP_CFG_H\n")
     H.write("/* ================================ [ INCLUDES  ] ============================================== */\n")
     H.write("/* ================================ [ MACROS    ] ============================================== */\n")
+    H.write("#define DOIP_CACHE_SIZE %s /* 8B header + 1B spare + max(40B short payload, 4B SA/TA + NumByteDiagAckNack) */\n\n" % (cacheSize))
     ID = 0
     H.write("#define DOIP_RX_PID_UDP %s\n" % (ID))
     ID += 1
@@ -143,14 +148,15 @@ def Gen_DoIp(cfg, dir):
     C.write("static const DoIP_TesterType DoIP_Testers[] = {\n")
     for tester in cfg["Testers"]:
         C.write("  {\n")
-        C.write("    8, /* NumByteDiagAckNack */\n")
+        C.write("    %s, /* NumByteDiagAckNack */\n" % (ackSize))
         C.write("    %s, /* TesterSA */\n" % (tester["Address"]))
         C.write("    DoIP_%s_RoutingActivationRefs,\n" % (tester["Name"]))
         C.write("    ARRAY_SIZE(DoIP_%s_RoutingActivationRefs),\n" % (tester["Name"]))
         C.write("  },\n")
     C.write("};\n\n")
 
-    C.write("static DoIP_TesterConnectionContextType DoIP_TesterConnectionContext[DOIP_MAX_TESTER_CONNECTIONS];\n\n")
+    C.write("static DoIP_TesterConnectionContextType DoIP_TesterConnectionContext[DOIP_MAX_TESTER_CONNECTIONS];\n")
+    C.write("static uint8_t DoIP_TesterCache[DOIP_MAX_TESTER_CONNECTIONS][DOIP_CACHE_SIZE];\n\n")
     C.write("static const DoIP_TesterConnectionType DoIP_TesterConnections[DOIP_MAX_TESTER_CONNECTIONS] = {\n")
     bEnableTLS = cfg.get("EnableTLS", False)
     for i in range(cfg["MaxConnections"]):
@@ -161,6 +167,8 @@ def Gen_DoIp(cfg, dir):
             C.write("    TLS_TX_PID_DOIP_TCP%s,\n" % (i))
         else:
             C.write("    SOAD_TX_PID_DOIP_TCP_APT%s,\n" % (i))
+        C.write("    DoIP_TesterCache[%s], /* CacheBuf */\n" % (i))
+        C.write("    DOIP_CACHE_SIZE,     /* CacheSize */\n")
         C.write("    #ifdef USE_TLS\n")
         C.write("    %s, /* EnableTLS */\n" % (str(bEnableTLS).upper()))
         C.write("    #endif\n")

@@ -1,0 +1,568 @@
+{
+  "Class": "Net",
+  "Modules": [
+    {
+      "Name": "SomeIp",
+      "Class": "SomeIp",
+      "SD": {
+        "Hostname": "ssas",
+        "Multicast": "224.244.224.245"
+      },
+      "Structs": [
+        {
+          "Name": "Blob",
+          "Data": [
+            {
+              "Name": "data",
+              "Type": "uint8_n",
+              "VariableArray": true,
+              "Size": 1400
+            }
+          ]
+        },
+        {
+          "Name": "BigNotify",
+          "Data": [
+            {
+              "Name": "data",
+              "Type": "uint8_n",
+              "VariableArray": true,
+              "Size": 2000
+            }
+          ]
+        },
+        {
+          "Name": "Point",
+          "Data": [
+            {"Name": "x", "Type": "uint16"},
+            {"Name": "y", "Type": "uint16"}
+          ]
+        },
+        {
+          "Name": "Metric",
+          "Data": [
+            {"Name": "id", "Type": "uint8"},
+            {"Name": "value", "Type": "uint64"},
+            {"Name": "flags", "Type": "uint16_n", "Size": 4}
+          ]
+        },
+        {
+          "Name": "Header",
+          "Data": [
+            {"Name": "seq", "Type": "uint32"},
+            {"Name": "ts", "Type": "uint64"},
+            {"Name": "src", "Type": "uint8"}
+          ]
+        },
+        {
+          "Name": "Packet",
+          "Data": [
+            {"Name": "hdr", "Type": "Header"},
+            {"Name": "payload", "Type": "uint8_n", "VariableArray": true, "Size": 256}
+          ]
+        },
+        {
+          "Name": "MultiType",
+          "Data": [
+            {"Name": "b", "Type": "uint8"},
+            {"Name": "s", "Type": "uint16"},
+            {"Name": "l", "Type": "uint32"},
+            {"Name": "ll", "Type": "uint64"},
+            {"Name": "sarr", "Type": "uint16_n", "Size": 3},
+            {"Name": "larr", "Type": "uint32_n", "Size": 2},
+            {"Name": "llarr", "Type": "uint64_n", "Size": 2}
+          ]
+        },
+        {
+          "Name": "OptionalStruct",
+          "Data": [
+            {"Name": "mandatory", "Type": "uint32"},
+            {"Name": "extra", "Type": "uint64", "Optional": true}
+          ]
+        },
+        {
+          "Name": "PointList",
+          "Data": [
+            {"Name": "count", "Type": "uint8"},
+            {"Name": "points", "Type": "Point", "Size": 8}
+          ]
+        },
+        {
+          "Name": "PointListVar",
+          "Data": [
+            {"Name": "points", "Type": "Point", "Size": 8, "VariableArray": true}
+          ]
+        },
+        {
+          "Name": "OptionalAll",
+          "Data": [
+            {"Name": "base", "Type": "uint32"},
+            {"Name": "optByte", "Type": "uint8", "Optional": true},
+            {"Name": "optShort", "Type": "uint16", "Optional": true},
+            {"Name": "optLong", "Type": "uint32", "Optional": true},
+            {"Name": "optLongLong", "Type": "uint64", "Optional": true}
+          ]
+        },
+        {
+          "Name": "VariableArrays",
+          "Data": [
+            {"Name": "byteArr", "Type": "uint8_n", "VariableArray": true, "Size": 128},
+            {"Name": "shortArr", "Type": "uint16_n", "VariableArray": true, "Size": 64},
+            {"Name": "longArr", "Type": "uint32_n", "VariableArray": true, "Size": 32},
+            {"Name": "llArr", "Type": "uint64_n", "VariableArray": true, "Size": 16}
+          ]
+        },
+        {
+          "Name": "ComplexStruct",
+          "Data": [
+            {"Name": "id", "Type": "uint16"},
+            {"Name": "name", "Type": "uint8_n", "VariableArray": true, "Size": 32},
+            {"Name": "optValue", "Type": "uint32", "Optional": true},
+            {"Name": "optCount", "Type": "uint16", "Optional": true},
+            {"Name": "optFlag", "Type": "uint8", "Optional": true}
+          ]
+        },
+        {
+          "Name": "BigData",
+          "Data": [
+            {"Name": "smallArr", "Type": "uint8_n", "VariableArray": true, "Size": 200},
+            {"Name": "midArr", "Type": "uint8_n", "VariableArray": true, "Size": 2000},
+            {"Name": "bigArr", "Type": "uint8_n", "VariableArray": true, "Size": 1048576}
+          ]
+        },
+        {
+          "Name": "TaggedBigData",
+          "Data": [
+            {"Name": "base", "Type": "uint32"},
+            {"Name": "optMidArr", "Type": "uint8_n", "VariableArray": true, "Size": 2000, "Optional": true},
+            {"Name": "optBigArr", "Type": "uint8_n", "VariableArray": true, "Size": 65536, "Optional": true}
+          ]
+        },
+        {
+          "Name": "WrongVersionBlob",
+          "Data": [
+            {"Name": "arr", "Type": "uint8_n", "VariableArray": true, "Size": 4, "Optional": true}
+          ]
+        }
+      ],
+      "Args": [
+        {
+          "Name": "add-args",
+          "Args": [
+            {"Name": "a", "Type": "uint32"},
+            {"Name": "b", "Type": "uint32"}
+          ]
+        },
+        {
+          "Name": "echo-args",
+          "Args": [
+            {"Name": "input", "Type": "Blob"}
+          ]
+        },
+        {
+          "Name": "metric-args",
+          "Args": [
+            {"Name": "m", "Type": "Metric"}
+          ]
+        },
+        {
+          "Name": "multitype-args",
+          "Args": [
+            {"Name": "mt", "Type": "MultiType"}
+          ]
+        },
+        {
+          "Name": "packet-args",
+          "Args": [
+            {"Name": "pkt", "Type": "Packet"}
+          ]
+        },
+        {
+          "Name": "optional-args",
+          "Args": [
+            {"Name": "opt", "Type": "OptionalStruct"}
+          ]
+        },
+        {
+          "Name": "pointlist-args",
+          "Args": [
+            {"Name": "pl", "Type": "PointList"}
+          ]
+        },
+        {
+          "Name": "pointlistvar-args",
+          "Args": [
+            {"Name": "plv", "Type": "PointListVar"}
+          ]
+        },
+        {
+          "Name": "optionalall-args",
+          "Args": [
+            {"Name": "oa", "Type": "OptionalAll"}
+          ]
+        },
+        {
+          "Name": "variablearrays-args",
+          "Args": [
+            {"Name": "va", "Type": "VariableArrays"}
+          ]
+        },
+        {
+          "Name": "complex-args",
+          "Args": [
+            {"Name": "cs", "Type": "ComplexStruct"}
+          ]
+        },
+        {
+          "Name": "bigdata-args",
+          "Args": [
+            {"Name": "bd", "Type": "BigData"}
+          ]
+        },
+        {
+          "Name": "tagged-bigdata-args",
+          "Args": [
+            {"Name": "tbd", "Type": "TaggedBigData"}
+          ]
+        },
+        {
+          "Name": "wrongversion-args",
+          "Args": [
+            {"Name": "mode", "Type": "uint32"}
+          ]
+        }
+      ],
+      "Clients": [],
+      "Servers": [
+        {
+          "Name": "TestService",
+          "Service": "0x1234",
+          "Instance": "0x0001",
+          "ClientId": "0x0001",
+          "Protocol": "UDP",
+          "Unreliable": "13456",
+          "Methods": [
+            {
+              "Name": "Add",
+              "Args": "add-args",
+              "Return": "uint32",
+              "MethodId": 1,
+              "Version": 0
+            },
+            {
+              "Name": "GetVersion",
+              "Return": "uint32",
+              "MethodId": 2,
+              "Version": 0
+            },
+            {
+              "Name": "Echo",
+              "Args": "echo-args",
+              "Return": "Blob",
+              "MethodId": 3,
+              "Tp": true,
+              "Version": 0,
+              "UseE2E": true,
+              "E2E-TX": {
+                "Profile": "P11",
+                "DataID": 8193,
+                "DataIDMode": "NIBBLE",
+                "CRCOffset": 0,
+                "CounterOffset": 8,
+                "DataIDNibbleOffset": 12
+              },
+              "E2E-RX": {
+                "Profile": "P11",
+                "DataID": 8194,
+                "DataIDMode": "NIBBLE",
+                "CRCOffset": 0,
+                "CounterOffset": 8,
+                "DataIDNibbleOffset": 12,
+                "MaxDeltaCounter": 1
+              }
+            },
+            {
+              "Name": "ProcessMetric",
+              "Args": "metric-args",
+              "Return": "uint8",
+              "MethodId": 8,
+              "Version": 0
+            },
+            {
+              "Name": "SwapMultiType",
+              "Args": "multitype-args",
+              "Return": "MultiType",
+              "MethodId": 9,
+              "Version": 0
+            },
+            {
+              "Name": "ForwardPacket",
+              "Args": "packet-args",
+              "Return": "Packet",
+              "MethodId": 10,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessOptional",
+              "Args": "optional-args",
+              "Return": "OptionalStruct",
+              "MethodId": 11,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessPointList",
+              "Args": "pointlist-args",
+              "Return": "PointList",
+              "MethodId": 12,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessPointListVar",
+              "Args": "pointlistvar-args",
+              "Return": "PointListVar",
+              "MethodId": 22,
+              "Version": 0
+            },
+            {
+              "Name": "GetShort",
+              "Return": "uint16",
+              "MethodId": 13,
+              "Version": 0
+            },
+            {
+              "Name": "GetLongLong",
+              "Return": "uint64",
+              "MethodId": 14,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessOptionalAll",
+              "Args": "optionalall-args",
+              "Return": "OptionalAll",
+              "MethodId": 17,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessVariableArrays",
+              "Args": "variablearrays-args",
+              "Return": "VariableArrays",
+              "MethodId": 18,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessComplex",
+              "Args": "complex-args",
+              "Return": "ComplexStruct",
+              "MethodId": 19,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessBigData",
+              "Args": "bigdata-args",
+              "Return": "BigData",
+              "MethodId": 20,
+              "Tp": true,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessTaggedBigData",
+              "Args": "tagged-bigdata-args",
+              "Return": "TaggedBigData",
+              "MethodId": 21,
+              "Version": 0
+            },
+            {
+              "Name": "ProcessWrongVersion",
+              "Args": "wrongversion-args",
+              "Return": "WrongVersionBlob",
+              "MethodId": 24,
+              "Version": 0
+            },
+            {
+              "Name": "NotifyBusy",
+              "Return": "uint32",
+              "MethodId": 25,
+              "Version": 0
+            }
+          ],
+          "EventGroups": [
+            {
+              "Name": "TickGroup",
+              "GroupId": "0x8001",
+              "EnableMulticast": false,
+              "Events": [
+                {
+                  "Name": "Tick",
+                  "Type": "uint32",
+                  "EventId": "0x8001",
+                  "Version": 0
+                }
+              ]
+            },
+            {
+              "Name": "DataGroup",
+              "GroupId": "0x8002",
+              "EnableMulticast": false,
+              "Events": [
+                {
+                  "Name": "DataNotify",
+                  "Type": "Blob",
+                  "EventId": "0x8002",
+                  "Tp": true,
+                  "Version": 0,
+                  "UseE2E": true,
+                  "E2E-TX": {
+                    "Profile": "P11",
+                    "DataID": 8195,
+                    "DataIDMode": "NIBBLE",
+                    "CRCOffset": 0,
+                    "CounterOffset": 8,
+                    "DataIDNibbleOffset": 12
+                  }
+                }
+              ]
+            },
+            {
+              "Name": "MetricGroup",
+              "GroupId": "0x8003",
+              "EnableMulticast": false,
+              "Events": [
+                {
+                  "Name": "MetricNotify",
+                  "Type": "Metric",
+                  "EventId": "0x8003",
+                  "Version": 0
+                }
+              ]
+            },
+            {
+              "Name": "BigGroup",
+              "GroupId": "0x8004",
+              "EnableMulticast": false,
+              "Events": [
+                {
+                  "Name": "BigNotify",
+                  "Type": "BigNotify",
+                  "EventId": "0x8004",
+                  "Tp": true,
+                  "Version": 0
+                }
+              ]
+            }
+          ],
+          "Fields": [
+            {
+              "Name": "Counter",
+              "Type": "uint32",
+              "Version": 0,
+              "Get": {
+                "MethodId": 4
+              }
+            },
+            {
+              "Name": "Mode",
+              "Type": "uint32",
+              "Tp": true,
+              "Version": 0,
+              "Set": {
+                "MethodId": 5
+              }
+            },
+            {
+              "Name": "Config",
+              "Type": "uint32",
+              "Version": 0,
+              "Get": {
+                "MethodId": 6,
+                "UseE2E": true,
+                "E2E-TX": {
+                  "Profile": "P11",
+                  "DataID": 8196,
+                  "DataIDMode": "NIBBLE",
+                  "CRCOffset": 0,
+                  "CounterOffset": 8,
+                  "DataIDNibbleOffset": 12
+                },
+                "E2E-RX": {
+                  "Profile": "P11",
+                  "DataID": 8197,
+                  "DataIDMode": "NIBBLE",
+                  "CRCOffset": 0,
+                  "CounterOffset": 8,
+                  "DataIDNibbleOffset": 12,
+                  "MaxDeltaCounter": 1
+                }
+              },
+              "Set": {
+                "MethodId": 7,
+                "UseE2E": true,
+                "E2E-TX": {
+                  "Profile": "P11",
+                  "DataID": 8198,
+                  "DataIDMode": "NIBBLE",
+                  "CRCOffset": 0,
+                  "CounterOffset": 8,
+                  "DataIDNibbleOffset": 12
+                },
+                "E2E-RX": {
+                  "Profile": "P11",
+                  "DataID": 8199,
+                  "DataIDMode": "NIBBLE",
+                  "CRCOffset": 0,
+                  "CounterOffset": 8,
+                  "DataIDNibbleOffset": 12,
+                  "MaxDeltaCounter": 1
+                }
+              }
+            },
+            {
+              "Name": "Status",
+              "Type": "MultiType",
+              "Version": 0,
+              "Get": {
+                "MethodId": 15
+              },
+              "Set": {
+                "MethodId": 16
+              }
+            }
+          ]
+        },
+        {
+          "Name": "TcpService",
+          "Service": "0x1235",
+          "Instance": "0x0002",
+          "ClientId": "0x0002",
+          "Protocol": "TCP",
+          "Reliable": 13457,
+          "Listen": 1,
+          "Methods": [
+            {
+              "Name": "Add",
+              "Args": "add-args",
+              "Return": "uint32",
+              "MethodId": 1,
+              "Version": 0
+            },
+            {
+              "Name": "Echo",
+              "Args": "echo-args",
+              "Return": "Blob",
+              "MethodId": 3,
+              "Version": 0
+            },
+            {
+              "Name": "SendLargeTp",
+              "Args": "bigdata-args",
+              "Return": "BigData",
+              "MethodId": 5,
+              "Tp": true,
+              "Version": 0
+            }
+          ],
+          "EventGroups": []
+        }
+      ]
+    }
+  ]
+}

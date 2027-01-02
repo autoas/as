@@ -79,6 +79,7 @@ typedef struct {
   uint16_t SourceAddress;
   uint16_t TargetAddress;
   uint8_t ActivationType;
+  char CAsPem[128]; /* optional CA PEM for DoIP over TLS */
 } IsoTp_DoIpParamType;
 
 typedef struct {

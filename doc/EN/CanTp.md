@@ -17,7 +17,7 @@ comments: true
 | Layer | Transport layer, between CanIf (below) and PduR (above) |
 | Configuration | `app/app/config/CanTp/CanTp.json` |
 | Generator | `tools/generator/CanTp.py` -> `GEN/CanTp_Cfg.c` / `GEN/CanTp_Cfg.h` |
-| Standard | ISO 15765-2 (AUTOSAR CP 4.4 CanTp) |
+| Standard | [ISO 15765-2](https://www.iso.org/standard/84211.html) / AUTOSAR CP 4.4 [SWS_CANTransportLayer](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANTransportLayer.pdf) |
 | Demo | `CanApp` (ECU side) + `IsoTpSend` (tester side) over the virtual CAN bus |
 
 **Contents**

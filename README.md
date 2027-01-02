@@ -87,6 +87,7 @@ MCU/ECU platforms currently supported by AS:
 | DoIP | [CN](doc/CN/DoIP.md) | [EN](doc/EN/DoIP.md) |
 | DoIP-to-CAN Gateway demo | [CN](doc/CN/DoIP-CAN-Gateway.md) | [EN](doc/EN/DoIP-CAN-Gateway.md) |
 | TLS (mbedTLS) | [CN](doc/CN/TLS.md) | [EN](doc/EN/TLS.md) |
+| TcpIpV2 TCP/IP Stack (SoAdV2 → TcpIpV2 → EthIf) | [CN](doc/CN/TcpIp_Stack.md) | [EN](doc/EN/TcpIp_Stack.md) |
 | VDDS | [CN](doc/CN/VirtioDDS.md) | [EN](doc/EN/VirtioDDS.md) |
 | XCP (measurement & calibration) | [CN](doc/CN/Xcp.md) | [EN](doc/EN/Xcp.md) |
 

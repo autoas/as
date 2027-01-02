@@ -18,7 +18,7 @@ comments: true
 | 所处层次 | 诊断域；挂钩 [CanIf](CanIf.md) / [LinIf](LinIf.md)，经 [SoAd](virtual-can-env.md) 或 [PduR](PduR.md) 发送 |
 | 配置文件 | `app/app/config/Mirror/Mirror.json` + `config/Mirror/Network/Network.json`（SoAd 套接字） |
 | 代码生成器 | `tools/generator/Mirror.py` -> `GEN/Mirror_Cfg.c` / `GEN/Mirror_Cfg.h` |
-| 规范依据 | AUTOSAR CP 4.4 Mirror（镜像协议见 `@SWS_Mirror_*`） |
+| 规范依据 | AUTOSAR CP R23-11 [SWS_BusMirroring](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_BusMirroring.pdf)（镜像协议见 `@SWS_Mirror_*`） |
 | 主机工具 | `tools/libraries/python/mirror/busmirror.py` |
 | 示例 | `CanApp` / `LinApp` 内置；通过 Dcm 例程 `MirrorTest` 远程控制 |
 

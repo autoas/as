@@ -17,7 +17,7 @@ comments: true
 | Layer | Between all modules; below Com/Dcm/SecOC, above CanTp/CanIf/LinTp/... |
 | Configuration | `app/app/config/Com/PduR.json` |
 | Generator | `tools/generator/PduR.py` -> `GEN/PduR_Cfg.c` / `GEN/PduR_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 PduR (with SSAS extensions) |
+| Standard | AUTOSAR CP 4.4 [SWS_PDURouter](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_PDURouter.pdf) (with SSAS extensions) |
 | Demo | `CanApp`: CanTp <-> Dcm P2P routing, Com -> SecOC -> CanIf secured Tx |
 
 **Contents**

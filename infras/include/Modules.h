@@ -42,6 +42,8 @@
 #define MODULE_ID_E2E ((uint16_t)207)
 #define MODULE_ID_MIRROR ((uint16_t)48)
 #define MODULE_ID_CANTSYN ((uint16_t)161)
+#define MODULE_ID_ETH ((uint16_t)88)
+#define MODULE_ID_ETHIF ((uint16_t)65)
 #define MODULE_ID_SD ((uint16_t)171)
 #define MODULE_ID_SOAD ((uint16_t)56)
 #define MODULE_ID_SOMEIPTP ((uint16_t)177)

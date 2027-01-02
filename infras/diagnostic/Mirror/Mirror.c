@@ -930,7 +930,7 @@ static void Mirror_MainFunctionDestIp(NetworkHandleType network) {
   boolean bLinkedUp = FALSE;
 
 #ifdef USE_SOAD
-  bLinkedUp = TcpIp_IsLinkedUp();
+  bLinkedUp = TCPIP_API(IsLinkedUp)();
 #endif
   PduInfo.SduLength = 0;
 

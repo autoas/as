@@ -17,7 +17,7 @@ comments: true
 | Layer | Below Dcm (0x14/0x19), above the application monitors |
 | Configuration | `app/app/config/Dcm/Dem.json` |
 | Generator | `tools/generator/Dem.py` -> `GEN/Dem_Cfg.c` / `GEN/Dem_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 Dem (subset) |
+| Standard | AUTOSAR CP 4.4 [SWS_DiagnosticEventManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticEventManager.pdf) (subset) |
 | Demo | `CanApp` - routine `31 01 DEED` (`Dem_TestStart`) triggers a synthetic event |
 
 **Contents**

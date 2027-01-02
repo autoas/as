@@ -17,7 +17,7 @@ comments: true
 | 配置文件 | `app/app/config/CanTSyn/{master,slave}/CanTSyn.json` |
 | 生成器 | `tools/generator/CanTSync.py` -> `GEN/CanTSyn_Cfg.c` / `GEN/CanTSyn_Cfg.h` |
 | JSON 中的 Class | `CanTSyn`（模块名；生成器文件沿用历史拼写 `CanTSync.py`） |
-| 标准 | AUTOSAR CP R23-11 `AUTOSAR_CP_SWS_TimeSyncOverCAN.pdf` |
+| 标准 | AUTOSAR CP R23-11 [SWS_TimeSyncOverCAN](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_TimeSyncOverCAN.pdf) |
 | 单元测试 | `test/unit_test/communication/CanTSyn/gtest_CanTSyn.cpp`，目标 `gtest_CanTSyn` |
 | 演示 | `CanApp` 默认使用 **slave** JSON，运行在虚拟 CAN 总线上 |
 

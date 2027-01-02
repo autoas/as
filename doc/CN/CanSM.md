@@ -16,7 +16,7 @@ comments: true
 | 层级 | 上方是 [ComM](ComM.md)，下方是 [CanIf](CanIf.md) |
 | 配置 | `app/app/config/Com/CanSM.json` |
 | 生成器 | `tools/generator/CanSM.py` -> `GEN/CanSM_Cfg.c` / `GEN/CanSM_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 CanSM（子集） |
+| 标准 | AUTOSAR CP 4.4 [SWS_CANStateManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANStateManager.pdf)（子集） |
 | 演示 | `CanApp`（`EcuM_AL_EnterRUN()` 里经 ComM 启动） |
 
 **目录**

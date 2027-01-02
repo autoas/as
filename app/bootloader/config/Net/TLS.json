@@ -1,0 +1,16 @@
+{
+  "Class": "TLS",
+  "Servers": [
+    {
+      "Name": "DOIP_TCP",
+      "ServerCerts": "../../../../app/app/config/Net/Cert/TLS0_ServerCerts.pem",
+      "CasCerts": "../../../../app/app/config/Net/Cert/TLS0_CasCerts.pem",
+      "ServerKey": "../../../../app/app/config/Net/Cert/TLS0_ServerKey.pem",
+      "MaxSize": 512,
+      "Up": "DoIP",
+      "SoConId": "DOIP_TCP_APT",
+      "RxPduId": "DOIP_RX_PID_TCP",
+      "Repeat": 3
+    }
+  ]
+}

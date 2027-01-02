@@ -171,6 +171,10 @@ typedef struct {
 typedef struct {
   uint16_t MulticastSessionId;
   uint8_t Flags;
+  uint8_t *TpRxData; /* lower-layer HeaderLen TP Rx frame (NetMem) */
+  PduLengthType TpRxLength;
+  PduLengthType TpRxIndex;
+  TcpIp_SockAddrType TpRxRemoteAddr;
 } Sd_InstanceContextType;
 
 /* @ECUC_SD_00084 */

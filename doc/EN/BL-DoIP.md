@@ -131,6 +131,7 @@ Expected behavior:
 - TcpIp/SoAd report link up, and DoIP listens on UDP/TCP port `13400`.
 - `-v <level>` sets the global log verbosity, higher level means more logs; the `AS_LOG_<module>` environment variables control the level per module (e.g. `AS_LOG_DCMI=1` enables the Dcm logs).
 - Verify the listening sockets with `netstat -ano | findstr 13400`, it shall show a `TCP 0.0.0.0:13400 LISTENING` entry and an UDP discovery socket on port `13400`.
+- When built with `--net=TCPIPV2`, `TcpIpV2` runs over the default `EthAc.c` raw Ethernet adapter (`vbox0`, ECU IP `172.18.0.200`) instead of host OS sockets, so `netstat` will **not** show port `13400`; verify end-to-end with the Loader procedure in section 6 instead.
 - To exit, press `Ctrl+C`.
 
 ## 6. Test Flashing over DoIP

@@ -15,7 +15,7 @@ comments: true
 | 模块 | `infras/memory/Ea`（API：`infras/include/Ea.h`） |
 | 层级 | Eep 之上，[NvM](NvM.md)（经 MemIf）之下 |
 | 配置 | 由 `tools/generator/NvM.py` 生成到 `GEN/Ea_Cfg.c`（`Ea_BlockConfigs[]`） |
-| 标准 | AUTOSAR CP 4.4 Ea（子集） |
+| 标准 | AUTOSAR CP 4.4 [SWS_EEPROMAbstraction](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_EEPROMAbstraction.pdf)（子集） |
 | 演示 | 以 `NVM_TARGET=Ea` 构建（或 `NvM.json` 里 `target: "Ea"`） |
 
 **目录**

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 680" width="100%" role="img">
+  <title>TcpIpV2 stack layered architecture with optional TLS and integrated zero-copy blocks</title>
+  <desc>Single layered architecture from upper-layer protocols through optional TLS, SoAdV2 and TcpIpV2 to EthIf and Eth driver; zero-copy pull and in-place delivery are explained inside the SoAdV2 and TcpIpV2 sub-blocks, with controlled TCP copies marked in place.</desc>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M2 1L8 5L2 9" fill="none" stroke="#475569" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+  <style>
+    .layer { fill:#f8fafc; stroke:#94a3b8; stroke-width:1.2; }
+    .blk { fill:#ffffff; stroke:#cbd5e1; stroke-width:1; }
+    .zblk { fill:#f0fdf4; stroke:#10b981; stroke-width:1.4; }
+    .cblk { fill:#fffbeb; stroke:#f59e0b; stroke-width:1.2; }
+    .ttl { font:700 14px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#0f172a; }
+    .lbl { font:600 12px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#1e293b; }
+    .sub { font:11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#475569; }
+    .zttl { font:700 12px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#065f46; }
+    .zsub { font:11px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#047857; }
+    .cttl { font:600 12px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#92400e; }
+    .tx { stroke:#2563eb; stroke-width:1.8; fill:none; marker-end:url(#arr); }
+    .rx { stroke:#059669; stroke-width:1.8; fill:none; marker-end:url(#arr); }
+    .lgbox { fill:#f8fafc; stroke:#cbd5e1; stroke-width:0.8; }
+    .lg { font:600 10.5px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#334155; }
+    .lgnote { font:10px "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill:#64748b; }
+  </style>
+
+  <!-- Layer 1: Upper layer -->
+  <rect class="layer" x="36" y="20" width="888" height="80" rx="10"/>
+  <text class="ttl" x="52" y="42">Upper-layer applications</text>
+  <rect class="blk" x="52" y="52" width="276" height="36" rx="6"/>
+  <text class="lbl" x="190" y="75" text-anchor="middle">DoIP (discovery / diagnostics / flashing)</text>
+  <rect class="blk" x="340" y="52" width="276" height="36" rx="6"/>
+  <text class="lbl" x="478" y="75" text-anchor="middle">SOME/IP · SOME/IP-SD</text>
+  <rect class="blk" x="628" y="52" width="280" height="36" rx="6"/>
+  <text class="lbl" x="768" y="75" text-anchor="middle">UdpNm · Mirror</text>
+
+  <line class="tx" x1="240" y1="100" x2="240" y2="124"/>
+  <line class="rx" x1="700" y1="128" x2="700" y2="104"/>
+
+  <!-- Optional TLS layer: between upper-layer protocols and SoAd(V2) -->
+  <rect class="layer" x="36" y="128" width="888" height="76" rx="10"/>
+  <text class="ttl" x="52" y="148">TLS (optional) · mbedTLS server adapter</text>
+  <text class="sub" x="908" y="148" text-anchor="end">Without TLS, upper layers connect directly to SoAd / SoAdV2</text>
+  <rect class="cblk" x="52" y="156" width="410" height="40" rx="5"/>
+  <text class="cttl" x="257" y="173" text-anchor="middle">Upper ↔ TLS: Rx HeaderLen + TpCopyRxData (plaintext)</text>
+  <text class="sub" x="257" y="189" text-anchor="middle">TX pulled chunk by chunk via TLS TpCopyTxData</text>
+  <rect class="cblk" x="478" y="156" width="430" height="40" rx="5"/>
+  <text class="cttl" x="693" y="173" text-anchor="middle">mbedTLS encrypt/decrypt · TLS ↔ SoAd IF ciphertext ring</text>
+  <text class="sub" x="693" y="189" text-anchor="middle">Single in-flight TCP TX; next chunk after TxConfirmation</text>
+
+  <line class="tx" x1="240" y1="204" x2="240" y2="228"/>
+  <line class="rx" x1="700" y1="232" x2="700" y2="208"/>
+
+  <!-- Layer 2: SoAdV2 -->
+  <rect class="layer" x="36" y="204" width="888" height="116" rx="10"/>
+  <text class="ttl" x="52" y="226">SoAdV2 · PDU ↔ Socket adaptation</text>
+  <rect class="blk" x="52" y="236" width="205" height="70" rx="6"/>
+  <text class="lbl" x="154" y="258" text-anchor="middle">PDU / Socket routing map</text>
+  <text class="sub" x="154" y="278" text-anchor="middle">IF · TP dispatch</text>
+  <rect class="blk" x="269" y="236" width="205" height="70" rx="6"/>
+  <text class="lbl" x="371" y="258" text-anchor="middle">Connection &amp; state management</text>
+  <text class="sub" x="371" y="277" text-anchor="middle">TCP single in-flight TX + confirm</text>
+  <text class="sub" x="371" y="294" text-anchor="middle">UDP multiple in-flight · no confirm</text>
+  <rect class="cblk" x="486" y="236" width="205" height="70" rx="6"/>
+  <text class="cttl" x="588" y="258" text-anchor="middle">Standard TP · HeaderLen framing</text>
+  <text class="sub" x="588" y="277" text-anchor="middle">DoIP/TLS: header buf · PduR ZC</text>
+  <text class="sub" x="588" y="294" text-anchor="middle">SOME/IP-SD: header + NetMem</text>
+  <rect class="zblk" x="703" y="236" width="205" height="70" rx="6"/>
+  <text class="zttl" x="716" y="258">Zero-copy path (UDP)</text>
+  <text class="zsub" x="716" y="277">TX pulled on demand, no buffer</text>
+  <text class="zsub" x="716" y="294">RX pointer delivered in place</text>
+
+  <line class="tx" x1="240" y1="320" x2="240" y2="344"/>
+  <line class="rx" x1="700" y1="348" x2="700" y2="324"/>
+
+  <!-- Layer 3: TcpIpV2 -->
+  <rect class="layer" x="36" y="348" width="888" height="104" rx="10"/>
+  <text class="ttl" x="52" y="370">TcpIpV2 · IPv4 stack</text>
+  <rect class="blk" x="52" y="380" width="276" height="58" rx="6"/>
+  <text class="lbl" x="190" y="402" text-anchor="middle">IPv4 · ARP · ICMP</text>
+  <text class="sub" x="190" y="422" text-anchor="middle">Address resolution · packet Tx/Rx</text>
+  <rect class="zblk" x="340" y="380" width="276" height="58" rx="6"/>
+  <text class="zttl" x="354" y="402">UDP · zero-copy</text>
+  <text class="zsub" x="354" y="422">No local payload buffer</text>
+  <rect class="cblk" x="628" y="380" width="280" height="58" rx="6"/>
+  <text class="cttl" x="642" y="402">TCP · controlled copy</text>
+  <text class="sub" x="642" y="422">Per-socket private retransmission buffer</text>
+
+  <line class="tx" x1="240" y1="452" x2="240" y2="476"/>
+  <line class="rx" x1="700" y1="480" x2="700" y2="456"/>
+
+  <!-- Layer 4: EthIf -->
+  <rect class="layer" x="36" y="480" width="888" height="80" rx="10"/>
+  <text class="ttl" x="52" y="502">EthIf · unified Ethernet interface</text>
+  <rect class="blk" x="52" y="512" width="430" height="36" rx="6"/>
+  <text class="lbl" x="267" y="535" text-anchor="middle">Eth Tx Buffer provide / release (slots cap in-flight count)</text>
+  <rect class="blk" x="494" y="512" width="414" height="36" rx="6"/>
+  <text class="lbl" x="701" y="535" text-anchor="middle">Eth Rx Buffer pointer hand-up</text>
+
+  <line class="tx" x1="240" y1="560" x2="240" y2="584"/>
+  <line class="rx" x1="700" y1="588" x2="700" y2="564"/>
+
+  <!-- Layer 5: Eth driver -->
+  <rect class="layer" x="36" y="588" width="888" height="44" rx="10"/>
+  <text class="ttl" x="52" y="615">Eth Driver · Ethernet driver</text>
+  <text class="sub" x="220" y="615">Frame Tx/Rx and hardware descriptor rings</text>
+
+  <!-- Compact direction legend -->
+  <rect class="lgbox" x="36" y="642" width="560" height="26" rx="6"/>
+  <line class="tx" x1="54" y1="647" x2="54" y2="663"/>
+  <text class="lg" x="66" y="659">TX · pull on demand</text>
+  <line class="rx" x1="210" y1="663" x2="210" y2="647"/>
+  <text class="lg" x="222" y="659">RX · pointer hand-up</text>
+  <line x1="380" y1="647" x2="380" y2="663" stroke="#cbd5e1" stroke-width="0.8"/>
+  <text class="lgnote" x="392" y="659">Arrows show data flow, not calls</text>
+</svg>

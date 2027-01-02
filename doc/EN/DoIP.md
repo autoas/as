@@ -14,7 +14,7 @@ comments: true
 | Module | `infras/communication/DoIP` (v4.0.5) |
 | Layer | Communication / Service on top of SoAd, peer of PduR |
 | Configuration | `DoIp` module in `Network.json` (class `Net`) → `tools/generator/DoIp.py` |
-| Standard | ISO 13400-2, AUTOSAR CP 4.4.0 SWS_DoIP |
+| Standard | [ISO 13400-2](https://www.iso.org/standard/87961.html), AUTOSAR CP R23-11 [SWS_DiagnosticOverIP](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticOverIP.pdf) |
 | Tester library | `tools/libraries/doipc` (`DoIPClient`), CLI tool `DoIPSend` |
 | Demos | host: `NetApp` + `DoIPSend` / `CanApp`; real ECU: `tc3x7 AsDemo` |
 
@@ -176,7 +176,9 @@ The demo app simply returns `*Authentified = TRUE` / `*Confirmed = TRUE`, and `D
 
 ### 3.3 TLS
 
-When `EnableTLS` is true the TCP server socket is owned by the TLS layer instead of DoIP, and [TLS.json](../../app/app/config/Net/TLS.json) provides the certificate files (`TLS0_ServerCerts.pem`, `TLS0_ServerKey.pem`, `TLS0_CasCerts.pem` under [config/Net/Cert](../../app/app/config/Net/Cert)). The tester side verifies the server certificate against the CA PEM passed with `-T` (mbedTLS client in [doip_client.cpp](../../tools/libraries/doipc/src/doip_client.cpp)).
+When `EnableTLS` is true the TLS layer receives ciphertext from SoAd V1/V2 IF Rx into a per-connection ring instead of DoIP owning the TCP socket, and [TLS.json](../../app/app/config/Net/TLS.json) provides the certificate files (`TLS0_ServerCerts.pem`, `TLS0_ServerKey.pem`, `TLS0_CasCerts.pem` under [config/Net/Cert](../../app/app/config/Net/Cert)).
+TLS decryption and DoIP use the same standard TP callbacks: `StartOfReception` / `CopyRxData` for plaintext Rx, while Tx is driven by the TLS state machine via ACK-paced `CopyTxData` (single in-flight TCP TX). No `NetMem` full-frame buffer is used.
+The tester side verifies the server certificate against the CA PEM passed with `-T` (mbedTLS client in [doip_client.cpp](../../tools/libraries/doipc/src/doip_client.cpp)).
 
 ## 4. Runtime behaviour
 
@@ -242,7 +244,7 @@ flowchart TD
 
 ### 4.4 UDS reply (ECU -> tester)
 
-The downstream UDS response arrives through PduR (`DoIP_TpTransmit`). DoIP looks up the target node by `doipTxPduId`, finds the tester connection that previously routed to it, rebuilds a diagnostic message with the node TA and the tester SA, and sends it over the same TCP (or TLS) connection. If the response does not fit into one `Net_Mem` block, the remainder is meant to be streamed by `doipHandleDiagMsgResponse()` in the main function — see limitation 9.1.
+The downstream UDS response arrives through PduR (`DoIP_TpTransmit`). DoIP looks up the target node by `doipTxPduId`, finds the tester connection that previously routed to it, records the response length and static ack-echo buffer, and starts `DoIP_TpTransmitPull()` in standard TP pull mode: without TLS, SoAd/upper layer pulls chunks via `DoIP_SoAdTpCopyTxData()`; with TLS, the TLS state machine pulls plaintext on each TCP ACK (`CopyTxData` → `mbedtls_ssl_write()` → one in-flight ciphertext chunk). No `NetMem` full-frame buffer is used.
 
 ```mermaid
 flowchart TD
@@ -252,7 +254,7 @@ flowchart TD
   Lookup["lookup TargetNode by doipTxPduId"]
   Find["find the owning tester connection and its message context"]
   Build["build DoIP diagnostic message (node TA, tester SA, UDS data)"]
-  Send["SoAd_TpTransmit() (or TLS_IfTransmit when TLS is on)"]
+  Send["SoAd_TpTransmit(NULL, len) → CopyTxData pull<br/>(TLS_IfTransmit + ACK-paced pull when TLS is on)"]
   Sock["TCP/TLS socket back to the tester"]
   Dcm --> PduR
   CAN --> PduR
@@ -348,8 +350,7 @@ classDiagram
 | `DoIP_TriggerVehicleAnnouncement(InterfaceId)` | restart the 3x announcement cycle |
 | `DoIP_MainFunction()` | inactivity/alive-check timers, vehicle announcement, response streaming, pending RA handling |
 | `DoIP_TpTransmit(TxPduId, PduInfoPtr)` | called by PduR with the UDS response of a target node |
-| `DoIP_RxIndication` / `DoIP_SoAdIfRxIndication` / `DoIP_SoAdTpStartOfReception` / `DoIP_SoAdTpCopyRxData` | SoAd callbacks (UDP IF + TCP TP) |
-| `DoIP_HeaderIndication(RxPduId, info, *payloadLength)` | optional SoAd header-indication support |
+| `DoIP_RxIndication` / `DoIP_SoAdIfRxIndication` / `DoIP_SoAdTpStartOfReception` / `DoIP_SoAdTpCopyRxData` / `DoIP_SoAdTpRxIndication` / `DoIP_SoAdTpCopyTxData` / `DoIP_SoAdTpTxConfirmation` | SoAd/TLS callbacks (UDP IF + TCP TP Rx/Tx) |
 | `DoIP_SoConModeChg(SoConId, Mode)` | SoAd socket state change callback |
 | `DoIP_GetVersionInfo()` | 4.0.5 |
 
@@ -468,7 +469,7 @@ For a bootloader variant of the same stack see [BL-DoIP.md](BL-DoIP.md) (host) a
 | Connection drops ~5 s after activation | inactivity timeout — normal if the tester sends nothing; keep traffic or answer alive checks |
 | Gateway test (`-t caaa`) no response | CanApp not running (`-d simulator_v2`), CAN IDs/rxid mismatch with PduR.json, or the P2A buffer occupied by a previous unfinished request |
 | TLS handshake fails | wrong CA PEM passed to `-T`, expired certificates, or NetApp rebuilt without `EnableTLS` |
-| Large UDS response never arrives (small ones fine) | response larger than one `Net_Mem` block needs the continuation path — see limitation 9.1 |
+| Large UDS response never arrives (small ones fine) | check `SoAd_IsTxReady()` / TCP ACK confirmation and the `CopyTxData` pull chain (single in-flight TX constraint) |
 | Link error `DoIP_<name>_RoutingActivationAuthenticationCallback` undefined | every routine in `Routines[]` needs both callbacks implemented in the app |
 
 ## 9. Known limitations

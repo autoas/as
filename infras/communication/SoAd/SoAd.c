@@ -21,11 +21,15 @@
 #define SoAdIsConTypeOf(con, mask) (0 != ((con)->SoConType & (mask)))
 
 #define SOAD_TX_ON_GOING 0x01
+#define SOAD_TP_TX_ON_GOING 0x02
+#define SOAD_TP_RX_ON_GOING 0x04
 
 #define SOAD_CONFIG (soAdConfigPtr)
 
-#ifndef SOAD_LOCAL_DATA_MAX_SIZE
-#define SOAD_LOCAL_DATA_MAX_SIZE 128
+#ifndef SOAD_TCP_CHUNK_SIZE
+/* One TCP chunk per NetMem allocation. 1400u fits in MEMPOOL_NET_MIDDLE_SIZE
+ * (1400u/1420u across configs) so it never falls back to the scarce LARGE pool. */
+#define SOAD_TCP_CHUNK_SIZE 1400u
 #endif
 /* ================================ [ TYPES     ] ============================================== */
 /* ================================ [ DECLARES  ] ============================================== */
@@ -33,6 +37,30 @@ extern const SoAd_ConfigType SoAd_Config;
 /* ================================ [ DATAS     ] ============================================== */
 static const SoAd_ConfigType *soAdConfigPtr = NULL;
 /* ================================ [ LOCALS    ] ============================================== */
+/* @SWS_SoAd_00595, @SWS_DoIP_00207: TP Rx starts once per connection.
+ * Message boundaries are carried by TpCopyRxData()/bufferSizePtr, so no
+ * per-connection Rx active field is needed in SoAd_SocketContextType. */
+static Std_ReturnType SoAd_TpStartOnConnect(SoAd_SoConIdType soConId) {
+  const SoAd_SocketConnectionType *connection = &SOAD_CONFIG->Connections[soConId];
+  const SoAd_SocketConnectionGroupType *conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
+  SoAd_SocketContextType *context = &SOAD_CONFIG->Contexts[soConId];
+  PduLengthType available = 0u;
+  BufReq_ReturnType bufRet = BUFREQ_E_NOT_OK;
+  Std_ReturnType ret = E_OK;
+
+  if ((conG->HeaderLen > 0) && (NULL != conG->IF->TpStartOfReception) &&
+      (0 == (context->Flag & SOAD_TP_RX_ON_GOING))) {
+    bufRet = conG->IF->TpStartOfReception(connection->RxPduId, NULL, 0u, &available);
+    if (BUFREQ_OK == bufRet) {
+      context->Flag |= SOAD_TP_RX_ON_GOING;
+    } else {
+      ret = E_NOT_OK;
+    }
+  }
+
+  return ret;
+}
+
 static void SoAd_CreateSocket(SoAd_SoConIdType soConId) {
   const SoAd_SocketConnectionType *connection = &SOAD_CONFIG->Connections[soConId];
   const SoAd_SocketConnectionGroupType *conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
@@ -106,6 +134,13 @@ static void SoAd_CreateSocket(SoAd_SoConIdType soConId) {
       context->Data = NULL;
     }
     context->Sock = sockId;
+    if ((SOAD_SOCKET_READY == context->State) && (E_OK != SoAd_TpStartOnConnect(soConId))) {
+      TcpIp_Close(sockId, TRUE);
+      context->State = SOAD_SOCKET_CLOSED;
+      ret = E_NOT_OK;
+    }
+  }
+  if (E_OK == ret) {
     if (conG->SoConModeChgNotification) {
       conG->SoConModeChgNotification(soConId, SOAD_SOCON_ONLINE);
     }
@@ -166,27 +201,25 @@ static Std_ReturnType SoAd_SocketRecvStart(SoAd_SoConIdType soConId) {
         PduInfo.SduLength = rxLen;
         PduInfo.MetaDataPtr = (uint8_t *)&context->RemoteAddr;
         if (conG->HeaderLen > 0) {
-          ret = conG->IF->HeaderIndication(connection->RxPduId, &PduInfo, &length);
-          if (E_OK == ret) {
-            if (length > 0) { /* the length of left bytes need to be recived */
+          BufReq_ReturnType bufRet = BUFREQ_E_NOT_OK;
+          PduLengthType available = conG->HeaderLen;
+
+          /* @SWS_SoAd_00568: aligned with SoAdV2 SoAd_RxTcpFramed() --
+           * TpCopyRxData(SduLength=0, *avail=HeaderLen) parses the header and
+           * returns the payload length in *avail. No large
+           * Net_MemAlloc(HeaderLen + payload) here; SoAd_SocketRecvLeft()
+           * streams the payload via NetMem-allocated TCP chunks. */
+          if (NULL != conG->IF->TpCopyRxData) {
+            PduInfo.SduLength = 0u;
+            bufRet = conG->IF->TpCopyRxData(connection->RxPduId, &PduInfo, &available);
+          }
+          if (BUFREQ_OK == bufRet) {
+            length = available;
+            if (length > 0) { /* the length of left bytes need to be received */
               context->Length = length;
-              context->Offset = conG->HeaderLen;
-              if (NULL != context->Data) {
-                ASLOG(SOADE, ("[%u] context cache data not NULL when recv start\n", soConId));
-                Net_MemFree(context->Data);
-              }
-              context->Data = Net_MemAlloc((uint32_t)conG->HeaderLen + length);
-              /* allow allocation failed thus the further rx logic to drop data */
-              if (NULL == context->Data) {
-                ASLOG(SOADE, ("[%u] allocate %u rx buffer failed\n", soConId,
-                              (uint32_t)conG->HeaderLen + length));
-              } else {
-                (void)memcpy(context->Data, data, rxLen);
-                ASLOG(SOAD,
-                      ("[%u] length = %u, offset=%u\n", soConId, context->Length, context->Offset));
-              }
-            } else {
-              conG->IF->RxIndication(connection->RxPduId, &PduInfo);
+              context->Offset = 0u;
+              ASLOG(SOAD,
+                    ("[%u] length = %u, offset=%u\n", soConId, context->Length, context->Offset));
             }
           } else {
             /* for TCP the stream is out of sync and can never recover */
@@ -200,7 +233,7 @@ static Std_ReturnType SoAd_SocketRecvStart(SoAd_SoConIdType soConId) {
           }
         }
       } else {
-        ASLOG(SOADE, ("[%u] recv with 0 bytes, actual: %u\n", soConId, length));
+        ret = E_NOT_OK; /* recv() == 0 or EAGAIN: stop this cycle */
       }
     } else {
       ASLOG(SOADE, ("[%u] socket read failed\n", soConId));
@@ -229,8 +262,8 @@ static Std_ReturnType SoAd_SocketRecvLeft(SoAd_SoConIdType soConId) {
   Std_ReturnType ret = E_NOT_OK;
   uint32_t rxLen;
   uint8_t *data = NULL;
+  boolean ownBuffer = FALSE;
   PduInfoType PduInfo;
-  uint8_t cache[SOAD_LOCAL_DATA_MAX_SIZE];
 
   rxLen = TcpIp_Tell(context->Sock);
   if (rxLen > 0) {
@@ -239,14 +272,23 @@ static Std_ReturnType SoAd_SocketRecvLeft(SoAd_SoConIdType soConId) {
     }
     if (NULL != context->Data) {
       data = &context->Data[context->Offset];
+      ret = E_OK;
     } else {
-      data = cache;
-      if (rxLen > SOAD_LOCAL_DATA_MAX_SIZE) {
-        rxLen = SOAD_LOCAL_DATA_MAX_SIZE;
+      if (rxLen > SOAD_TCP_CHUNK_SIZE) {
+        rxLen = SOAD_TCP_CHUNK_SIZE;
       }
-      ASLOG(SOADE, ("[%u] drop %u bytes\n", soConId, rxLen));
+      data = Net_MemAlloc(rxLen);
+      if (NULL != data) {
+        ownBuffer = TRUE;
+        ret = E_OK;
+      } else {
+        /* Leave the socket data untouched and retry next cycle. */
+        ASLOG(SOADE, ("[%u] Failed to malloc for %u\n", soConId, rxLen));
+      }
+      if (NULL == conG->IF->TpCopyRxData) {
+        ASLOG(SOADE, ("[%u] drop %u bytes\n", soConId, rxLen));
+      }
     }
-    ret = E_OK;
   }
 
   if (E_OK == ret) {
@@ -257,22 +299,41 @@ static Std_ReturnType SoAd_SocketRecvLeft(SoAd_SoConIdType soConId) {
     }
     if (E_OK == ret) {
       if (rxLen > 0) {
-        context->Offset += rxLen;
-        if (context->Length > rxLen) {
-          context->Length -= rxLen;
+        if ((conG->HeaderLen > 0) && (NULL != conG->IF->TpCopyRxData)) {
+          /* @SWS_SoAd_00568: stream payload chunks up to the remaining
+           * *bufferSizePtr returned by the upper layer, aligned with
+           * SoAdV2 SoAd_RxTcpFramed(). */
+          PduLengthType available = context->Length;
+
+          PduInfo.SduDataPtr = data;
+          PduInfo.SduLength = rxLen;
+          PduInfo.MetaDataPtr = (uint8_t *)&context->RemoteAddr;
+          if (BUFREQ_OK == conG->IF->TpCopyRxData(connection->RxPduId, &PduInfo, &available)) {
+            context->Length = available;
+            ASLOG(SOAD, ("[%u] read %d bytes, left %u\n", soConId, rxLen, context->Length));
+          } else {
+            ASLOG(SOADE, ("[%u] TP recv failed, close\n", soConId));
+            (void)SoAd_CloseSoCon(soConId, TRUE);
+            ret = E_NOT_OK;
+          }
         } else {
-          context->Length = 0;
-        }
-      }
-      if ((0 == context->Length) && (NULL != context->Data)) {
-        ASLOG(SOAD, ("[%u] read %d bytes\n", soConId, rxLen));
-        PduInfo.SduDataPtr = context->Data;
-        PduInfo.SduLength = context->Offset;
-        PduInfo.MetaDataPtr = (uint8_t *)&context->RemoteAddr;
-        conG->IF->RxIndication(connection->RxPduId, &PduInfo);
-        if (NULL != context->Data) {
-          Net_MemFree(context->Data);
-          context->Data = NULL;
+          context->Offset += rxLen;
+          if (context->Length > rxLen) {
+            context->Length -= rxLen;
+          } else {
+            context->Length = 0;
+          }
+          if ((0 == context->Length) && (NULL != context->Data)) {
+            ASLOG(SOAD, ("[%u] read %d bytes\n", soConId, rxLen));
+            PduInfo.SduDataPtr = context->Data;
+            PduInfo.SduLength = context->Offset;
+            PduInfo.MetaDataPtr = (uint8_t *)&context->RemoteAddr;
+            conG->IF->RxIndication(connection->RxPduId, &PduInfo);
+            if (NULL != context->Data) {
+              Net_MemFree(context->Data);
+              context->Data = NULL;
+            }
+          }
         }
       }
     } else {
@@ -283,6 +344,9 @@ static Std_ReturnType SoAd_SocketRecvLeft(SoAd_SoConIdType soConId) {
         SoAd_CloseSoCon(soConId, TRUE);
       }
 #endif
+    }
+    if (TRUE == ownBuffer) {
+      Net_MemFree(data);
     }
   }
 
@@ -309,7 +373,10 @@ static void SoAd_SocketAcceptMain(SoAd_SoConIdType soConId) {
           actCtx->Sock = SocketId;
           actCtx->RemoteAddr = RemoteAddr;
           actCtx->State = SOAD_SOCKET_READY;
-          ret = E_OK;
+          ret = SoAd_TpStartOnConnect(i + conG->SoConId);
+          if (E_OK != ret) {
+            actCtx->State = SOAD_SOCKET_CLOSED;
+          }
           break;
         }
       }
@@ -330,6 +397,72 @@ static void SoAd_SocketAcceptMain(SoAd_SoConIdType soConId) {
   }
 }
 
+/* Single outlet for V1 TP confirmation; clear busy state before the callback
+ * so the upper layer may start a new transmit from within it. */
+static void SoAd_TpConfirm(SoAd_SoConIdType soConId, Std_ReturnType result) {
+  const SoAd_SocketConnectionType *connection = &SOAD_CONFIG->Connections[soConId];
+  const SoAd_SocketConnectionGroupType *conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
+  SoAd_SocketContextType *context = &SOAD_CONFIG->Contexts[soConId];
+
+  context->Flag &= ~(SOAD_TX_ON_GOING | SOAD_TP_TX_ON_GOING);
+  if (NULL != conG->IF->TpTxConfirmation) {
+    conG->IF->TpTxConfirmation(connection->TxPduId, result);
+  }
+}
+
+/* Pull one bounded chunk of a TP PDU into a NetMem-allocated TCP chunk and
+ * send it over TCP. The next chunk is driven from SoAd_SocketReadyMain() once
+ * TcpIp_Send() of the current chunk succeeded (no whole-frame allocation).
+ * On allocation failure keep the TP TX state so next cycle re-tries. */
+static Std_ReturnType SoAd_TpPullTx(SoAd_SoConIdType soConId) {
+  const SoAd_SocketConnectionType *connection = &SOAD_CONFIG->Connections[soConId];
+  const SoAd_SocketConnectionGroupType *conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
+  SoAd_SocketContextType *context = &SOAD_CONFIG->Contexts[soConId];
+  PduInfoType info;
+  PduLengthType available = 0u;
+  BufReq_ReturnType bufRet;
+  Std_ReturnType ret = E_NOT_OK;
+  uint8_t *data;
+  uint16_t chunkSize;
+
+  info.MetaDataPtr = NULL;
+  info.SduDataPtr = NULL;
+  info.SduLength = 0u;
+  bufRet = conG->IF->TpCopyTxData(connection->TxPduId, &info, NULL, &available);
+  if (BUFREQ_E_BUSY == bufRet) {
+    context->Flag &= ~(SOAD_TX_ON_GOING | SOAD_TP_TX_ON_GOING);
+  } else if (BUFREQ_OK != bufRet) {
+    SoAd_TpConfirm(soConId, E_NOT_OK);
+  } else if (0u == available) {
+    SoAd_TpConfirm(soConId, E_OK);
+    ret = E_OK;
+  } else {
+    chunkSize = (available > SOAD_TCP_CHUNK_SIZE) ? SOAD_TCP_CHUNK_SIZE : (uint16_t)available;
+    data = Net_MemAlloc(chunkSize);
+    if (NULL == data) {
+      /* No memory this cycle: keep SOAD_TP_TX_ON_GOING and retry next cycle. */
+      ASLOG(SOADE, ("[%u] Failed to malloc for %u\n", soConId, chunkSize));
+    } else {
+      info.SduDataPtr = data;
+      info.SduLength = chunkSize;
+      bufRet = conG->IF->TpCopyTxData(connection->TxPduId, &info, NULL, &available);
+      if ((BUFREQ_OK != bufRet) || (0u == info.SduLength)) {
+        SoAd_TpConfirm(soConId, E_NOT_OK);
+      } else {
+        ret = TcpIp_Send(context->Sock, info.SduDataPtr, info.SduLength);
+        if (E_OK == ret) {
+          context->Flag |= SOAD_TX_ON_GOING | SOAD_TP_TX_ON_GOING;
+        } else {
+          SoAd_TpConfirm(soConId, E_NOT_OK);
+        }
+      }
+      Net_MemFree(data);
+    }
+  }
+
+  return ret;
+}
+
 static void SoAd_SocketReadyMain(SoAd_SoConIdType soConId) {
   const SoAd_SocketConnectionType *connection = &SOAD_CONFIG->Connections[soConId];
   const SoAd_SocketConnectionGroupType *conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
@@ -337,10 +470,14 @@ static void SoAd_SocketReadyMain(SoAd_SoConIdType soConId) {
   Std_ReturnType ret = E_OK;
 
   if (context->Flag & SOAD_TX_ON_GOING) {
-    if (NULL != conG->IF->TxConfirmation) {
-      conG->IF->TxConfirmation(connection->RxPduId, E_OK);
+    if (context->Flag & SOAD_TP_TX_ON_GOING) {
+      (void)SoAd_TpPullTx(soConId);
+    } else {
+      if (NULL != conG->IF->TxConfirmation) {
+        conG->IF->TxConfirmation(connection->TxPduId, E_OK);
+      }
+      context->Flag &= ~SOAD_TX_ON_GOING;
     }
-    context->Flag &= ~SOAD_TX_ON_GOING;
   }
 
   if (TCPIP_IPPROTO_TCP == conG->ProtocolType) {
@@ -363,7 +500,7 @@ static void SoAd_SocketReadyMain(SoAd_SoConIdType soConId) {
 static void SoAd_SocketTakeControlMain(SoAd_SoConIdType soConId) {
   SoAd_SocketContextType *context = &SOAD_CONFIG->Contexts[soConId];
   if (context->Flag & SOAD_TX_ON_GOING) {
-    context->Flag &= ~SOAD_TX_ON_GOING;
+    context->Flag &= ~(SOAD_TX_ON_GOING | SOAD_TP_TX_ON_GOING);
   }
 }
 /* ================================ [ FUNCTIONS ] ============================================== */
@@ -407,7 +544,7 @@ void SoAd_Init(const SoAd_ConfigType *configPtr) {
 void SoAd_MainFunction(void) {
   uint16_t i;
   SoAd_SocketContextType *context;
-  boolean bLinkedUp = TcpIp_IsLinkedUp();
+  boolean bLinkedUp = TCPIP_API(IsLinkedUp)();
 
   for (i = 0; (TRUE == bLinkedUp) && (i < SOAD_CONFIG->NumOfConnections); i++) {
     context = &SOAD_CONFIG->Contexts[i];
@@ -490,22 +627,32 @@ Std_ReturnType SoAd_TpTransmit(PduIdType txPduId, const PduInfoType *pduInfoPtr)
   const SoAd_SocketConnectionGroupType *conG;
   SoAd_SocketContextType *context;
 
-  if (txPduId < SOAD_CONFIG->NumOfTxPduIds) {
+  if ((txPduId < SOAD_CONFIG->NumOfTxPduIds) && (NULL != pduInfoPtr)) {
     SoConId = SOAD_CONFIG->TxPduIdToSoCondIdMap[txPduId];
     connection = &SOAD_CONFIG->Connections[SoConId];
     conG = &SOAD_CONFIG->ConnectionGroups[connection->GID];
     context = &SOAD_CONFIG->Contexts[SoConId];
     if (SOAD_SOCKET_READY <= context->State) {
       if (TCPIP_IPPROTO_TCP == conG->ProtocolType) {
-        ret = TcpIp_Send(context->Sock, pduInfoPtr->SduDataPtr, pduInfoPtr->SduLength);
+        if (0u == (context->Flag & SOAD_TP_TX_ON_GOING)) {
+          if ((NULL == pduInfoPtr->SduDataPtr) && (NULL != conG->IF->TpCopyTxData)) {
+            /* TP pull mode (@SWS_SoAd_00552): upper layer supplies the PDU via
+             * TpCopyTxData() in bounded chunks, no whole-frame buffer needed. */
+            context->Flag |= SOAD_TX_ON_GOING | SOAD_TP_TX_ON_GOING;
+            ret = SoAd_TpPullTx(SoConId);
+          } else if (NULL != pduInfoPtr->SduDataPtr) {
+            /* Push mode: the whole PDU is already provided, no TP pull state. */
+            ret = TcpIp_Send(context->Sock, pduInfoPtr->SduDataPtr, pduInfoPtr->SduLength);
 #if SOAD_ERROR_COUNTER_LIMIT > 0
-        if (E_OK != ret) {
-          context->ErrorCounter++;
-          if (context->ErrorCounter >= SOAD_ERROR_COUNTER_LIMIT) {
-            SoAd_CloseSoCon(SoConId, TRUE);
+            if (E_OK != ret) {
+              context->ErrorCounter++;
+              if (context->ErrorCounter >= SOAD_ERROR_COUNTER_LIMIT) {
+                SoAd_CloseSoCon(SoConId, TRUE);
+              }
+            }
+#endif
           }
         }
-#endif
       }
     }
   }
@@ -639,6 +786,16 @@ Std_ReturnType SoAd_CloseSoCon(SoAd_SoConIdType soConId, boolean abort) {
         context->Data = NULL;
       }
       context->Length = 0;
+      /* @SWS_SoAd_00641, @SWS_DoIP_00200: notify TP upper layer once on disconnect. */
+      if (0 != (context->Flag & SOAD_TP_TX_ON_GOING)) {
+        SoAd_TpConfirm(soConId, E_NOT_OK);
+      }
+      if (0 != (context->Flag & SOAD_TP_RX_ON_GOING)) {
+        context->Flag &= ~SOAD_TP_RX_ON_GOING;
+        if (NULL != conG->IF->TpRxIndication) {
+          conG->IF->TpRxIndication(connection->RxPduId, E_NOT_OK);
+        }
+      }
       context->Flag = 0;
       if (conG->SoConModeChgNotification) {
         conG->SoConModeChgNotification(soConId, SOAD_SOCON_OFFLINE);

@@ -17,7 +17,7 @@ comments: true
 | Layer | Between [CanNm](CanNm.md)/UdpNm/OsekNm (below) and [ComM](ComM.md) (above) |
 | Configuration | `app/app/config/Com/Nm.json` |
 | Generator | `tools/generator/Nm.py` -> `GEN/Nm_Cfg.c` / `GEN/Nm_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 Nm |
+| Standard | AUTOSAR CP R23-11 [SWS_NetworkManagementInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_NetworkManagementInterface.pdf) |
 | Demo | `CanApp` |
 
 **Contents**

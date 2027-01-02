@@ -16,6 +16,9 @@ from .MemCluster import Gen as MCGen
 from .PduR import Gen as PduRGen
 from .CanTp import Gen as CanTpGen
 from .CanTSync import Gen as CanTSynGen
+from .EthIf import Gen as EthIfGen
+from .TcpIpV2 import Gen as TcpIpV2Gen
+from .SoAdV2 import Gen as SoAdV2Gen
 from .LinTp import Gen as LinTpGen
 from .CanIf import Gen as CanIfGen
 from .CanNm import Gen as CanNmGen
@@ -53,6 +56,9 @@ __GEN__ = {
     "PduR": PduRGen,
     "CanTp": CanTpGen,
     "CanTSyn": CanTSynGen,
+    "EthIf": EthIfGen,
+    "TcpIpV2": TcpIpV2Gen,
+    "SoAdV2": SoAdV2Gen,
     "LinTp": LinTpGen,
     "CanIf": CanIfGen,
     "Rte": RteGen,

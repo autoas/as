@@ -1,0 +1,90 @@
+{
+  "Class": "Dcm",
+  "ServiceVerification": "App_DcmServiceVerification",
+  "MaxNumRespPend": 4,
+  "Timings": {
+    "S3Server": 5000,
+    "P2ServerMax": 50,
+    "P2StarServerMax": 5000,
+    "P2ServerAdjust": 20,
+    "P2StarServerAdjust": 100
+  },
+  "Security": {
+    "NumAtt": 3,
+    "DelayTime": 3000
+  },
+  "Buffer": {
+    "Rx": 576,
+    "Tx": 576
+  },
+  "Channels": [
+    {"Name":"P2P"},
+    {"Name":"P2A"}
+  ],
+  "Sessions": [
+    {"Name":"Default","Id":"0x01"},
+    {"Name":"Program","Id":"0x02"},
+    {"Name":"Extended","Id":"0x03"},
+    {"Name":"Factory","Id":"0x50"}
+  ],
+  "Securities": [
+    {"Name":"Extended","Level":1,"Size":4,"Sessions":["Extended"],"API":{"Seed":"App_GetExtendedLevelSeed","Key":"App_CompareExtendedLevelKey"}},
+    {"Name":"Program","Level":2,"Size":4,"Sessions":["Program"],"API":{"Seed":"App_GetProgramLevelSeed","Key":"App_CompareProgramLevelKey"}},
+    {"Name":"Factory","Level":3,"Size":4,"Sessions":["Factory"],"API":{"Seed":"App_GetFactoryLevelSeed","Key":"App_CompareFactoryLevelKey"}}
+  ],
+  "Services": [
+    {"Name":"Session Control","Id":"0x10","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"API":"App_GetSessionChangePermission"},
+    {"Name":"Ecu Reset","Id":"0x11","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"Delay":100,"API":"App_GetEcuResetPermission"},
+    {"Name":"Clear DTC","Id":"0x14","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]},
+    {"Name":"Read DTC","Id":"0x19","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]},
+    {"Name":"Read DID","Id":"0x22","DIDs":[
+      {"Name":"FingerPrint","Id":"0xF15B","Size":10,"API":"App_ReadFingerPrint"},
+      {"Name":"TestDID1","Id":"0xAB01","Size":10,"API":"App_ReadAB01","DynamicLength":true},
+      {"Name":"TestDID2","Id":"0xAB02","Size":10,"API":"App_ReadAB02"},
+      {"Name":"RestrictedDID","Id":"0xC0DE","Size":4,"Sessions":["Program"],"Access":["physical"],"API":"App_ReadRestrictedDID"}
+    ]},
+    {"Name":"Read Memory by Address","Id":"0x23","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]},
+    {"Name":"Security Access","Id":"0x27","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]},
+    {"Name":"Communication Control","Id":"0x28","Functions":[
+      {"Id":0,"API":"App_ComCtrlEnableRxAndTx"},
+      {"Id":1,"API":"App_ComCtrlEnableRxAndDisableTx"},
+      {"Id":2,"API":"App_ComCtrlDisableRxAndEnableTx"},
+      {"Id":3,"API":"App_ComCtrlDisableRxAndTx"}
+    ],"Access":["physical","functional"]},
+    {"Name":"Authentication","Id":"0x29","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"Functions":[
+      {"Name":"deAuthenticate","Id":"0x00"},
+      {"Name":"verifyCertificateUnidirectional","Id":"0x01"},
+      {"Name":"verifyCertificateBidirectional","Id":"0x02"},
+      {"Name":"proofOfOwnership","Id":"0x03"},
+      {"Name":"transmitCertificate","Id":"0x04"},
+      {"Name":"requestChallengeForAuthentication","Id":"0x05"},
+      {"Name":"verifyProofOfOwnershipUnidirectional","Id":"0x06"},
+      {"Name":"verifyProofOfOwnershipBidirectional","Id":"0x07"},
+      {"Name":"authenticationConfiguration","Id":"0x08"}
+    ]},
+    {"Name":"Read Periodic DID","Id":"0x2A","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"DIDs":[
+      {"Name":"P01","Id":"0x01","Size":10,"Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"API":"App_Read_PeriodicDID_P01_0001"}
+    ]},
+    {"Name":"Dynamic Define DID","Id":"0x2C","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"Number":4},
+    {"Name":"IO Control","Id":"0x2F","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":["Extended"],"IOCTLs":[
+      {"Name":"IOCTL1","Id":"0xFC01","Actions":[
+        {"Id":0,"API":"App_IOCtl_IOCTL1_FC01_ReturnControlToEcu"},
+        {"Id":3,"API":"App_IOCtl_IOCTL1_FC01_ShortTermAdjustment"}
+      ],"Access":["physical"],"Sessions":["Extended"],"Securities":["Extended"]}
+    ]},
+    {"Name":"Routine Control","Id":"0x31","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"Routines":[
+      {"Name":"NvmTest","Id":"0xFEEF","Access":["physical"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"API":{"Start":"NvM_TestStart","Stop":"NvM_TestStop","Result":"NvM_TestGetResult"}},
+      {"Name":"DtcTest","Id":"0xDEED","Access":["physical"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"API":{"Start":"Dem_TestStart"}},
+      {"Name":"MirrorTest","Id":"0xABBA","Access":["physical"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[],"API":{"Start":"Mirror_TestStart"}}
+    ]},
+    {"Name":"Tester Present","Id":"0x3E","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]},
+    {"Name":"Control DTC Setting","Id":"0x85","Access":["physical","functional"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]}
+  ],
+  "Memories": [
+    {"Name":"Memory1","Low":"0x0","High":"0x100000","Attr":"rw","Access":[],"Sessions":[],"Securities":[]},
+    {"Name":"Memory2","Low":"0x300000","High":"0x400000","Attr":"r","Access":["physical"],"Sessions":["Default","Program","Extended","Factory"],"Securities":[]}
+  ],
+  "MemoryFormat": [
+    68
+  ]
+}

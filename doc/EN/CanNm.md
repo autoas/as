@@ -17,7 +17,7 @@ comments: true
 | Layer | Above CanIf (`up: "CanNm"`), below [Nm](Nm.md) / [ComM](ComM.md) |
 | Configuration | `app/app/config/Com/CanNm.json` |
 | Generator | `tools/generator/CanNm.py` -> `GEN/CanNm_Cfg.c` / `GEN/CanNm_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 CanNm (with SSAS extensions: partial networking, car wakeup) |
+| Standard | AUTOSAR CP 4.4 [SWS_CANNetworkManagement](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANNetworkManagement.pdf) (with SSAS extensions: partial networking, car wakeup) |
 | Demo | `scons --app=CanNm` (minimal NM-only app) or `CanApp` |
 
 **Contents**

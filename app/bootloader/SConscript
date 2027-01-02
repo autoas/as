@@ -1,4 +1,5 @@
 from building import *
+import json
 
 for sc in Glob("*/SConscript"):
     SConscript(sc)
@@ -99,6 +100,13 @@ libsForDoIPBL["PduR"] = Glob("config/Net/PduR.json")
 libsForDoIPBL["CanTp"] = Glob("config/Net/CanTp.json")
 
 
+# DoIP BL TLS is off by default; set DOIP_ENABLE_TLS=YES (also 1/TRUE/ON) to
+# enable it. This single switch controls both the generated config and whether
+# the TLS/MbedTls libraries are linked into the application.
+def doipEnableTls():
+    return os.getenv("DOIP_ENABLE_TLS", "").strip().upper() in ("1", "YES", "TRUE", "ON")
+
+
 """
 scons --app=DoIPBL
 """
@@ -107,17 +115,64 @@ scons --app=DoIPBL
 @register_application
 class ApplicationDoIPBL(ApplicationBL):
     def gencfg(self):
-        source = self.Generate(["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)])
+        isV2 = GetOption("net").upper() == "TCPIPV2"
+        enableTls = doipEnableTls()
+        netCfg = "%s/config/Net/Network.json" % (CWD)
+        origNetCfg = open(netCfg, "rb").read()
+        try:
+            cfg = json.loads(origNetCfg)
+            changed = False
+            for mod in cfg["Modules"]:
+                if mod["Class"] == "DoIp":
+                    if mod.get("EnableTLS", False) != enableTls:
+                        mod["EnableTLS"] = enableTls
+                        changed = True
+            if changed:
+                with open(netCfg, "w") as f:
+                    json.dump(cfg, f, indent=2)
+            source = self.Generate(
+                [
+                    "%s/config/Net/TLS.json" % (CWD),
+                    netCfg,
+                    "%s/config/Net/Mempool.json" % (CWD),
+                ]
+            )
+        finally:
+            if origNetCfg != open(netCfg, "rb").read():
+                with open(netCfg, "wb") as f:
+                    f.write(origNetCfg)
+        if isV2:
+            self.netV2Source = source
         libs = {
-            "SoAd": source["SoAd"] + source["MemCluster"],
+            "SoAd": (source["SoAdV2"] if isV2 else source["SoAd"]) + source["MemCluster"],
             "DoIP": source["DoIP"],
         }
+        if enableTls:
+            libs["TLS"] = source["TLS"]
         self.libsForBL.update(libs)
 
     def platform_config(self):
         self.Append(CPPDEFINES=["USE_STD_DEBUG", "USE_STD_PRINTF", "USE_TCPIP", "USE_CAN"])
         self.Append(CPPDEFINES=["CAN_DIAG_P2P_TX=0x731", "CAN_DIAG_P2P_RX=0x732"])
-        self.LIBS += ["Simulator", "TcpIp", "LibC", "RoD"]
+        if doipEnableTls():
+            self.Append(CPPDEFINES=["TLS_MAIN_FUNCTION_PERIOD=10"])
+        if GetOption("net").upper() == "TCPIPV2":
+            self.Append(CPPDEFINES=["USE_SOADV2"])
+            # USE_TCPIPV2 is scoped to TcpIpV2/SoAdV2/EthIf libraries and main.c;
+            # TcpIp stays the legacy lwIP library for the CAN/Eth simulator;
+            # TcpIpV2 is a separate stack used by SoAdV2 (= SoAd) only.
+            self.LIBS += ["Simulator", "Eth", "EthIf", "EthAc", "TcpIp", "TcpIpV2", "LibC", "RoD"]
+            self.CPPPATH += ["$Eth_Cfg"]
+            self.RegisterConfig("EthIf", self.netV2Source["EthIf"])
+            self.RegisterConfig("TcpIpV2", self.netV2Source["TcpIpV2"])
+            # Net/GEN/TCPIPV2 holds SoAdV2_Cfg.h / TcpIpV2_Cfg.h / EthIf_Cfg.h;
+            # make sure it wins over the legacy lwIP Net/GEN/SoAd_Cfg.h.
+            genPath = "%s/config/Net/GEN/TCPIPV2" % (CWD)
+            if genPath in self.CPPPATH:
+                self.CPPPATH.remove(genPath)
+            self.CPPPATH.insert(0, genPath)
+        else:
+            self.LIBS += ["Simulator", "TcpIp", "LibC", "RoD"]
         self.RegisterConfig("RoD", BLRodApp)
 
     def config(self):

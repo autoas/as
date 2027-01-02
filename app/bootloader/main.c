@@ -44,14 +44,35 @@
 #include "NvM.h"
 #endif
 
+/* USE_TCPIPV2 is scoped to this translation unit and the TcpIpV2/SoAdV2/EthIf
+ * libraries so that the legacy TcpIp and CAN simulator keep TcpIp_* API prefix. */
+#ifdef USE_SOADV2
+#define USE_TCPIPV2
+#endif
+
+#ifdef USE_TCPIPV2
+#include "Eth.h"
+#include "Eth_Config.h"
+#include "EthIf.h"
+#include "EthIf_Cfg.h"
+#include "TcpIp.h"
+#include "TcpIpV2_Cfg.h"
+#endif
 #ifdef USE_TCPIP
 #include "TcpIp.h"
 #endif
-#ifdef USE_SOAD
+#if defined(USE_SOAD) || defined(USE_SOADV2)
 #include "SoAd.h"
+#endif
+#ifdef USE_SOADV2
+#include "SoAdV2_Cfg.h"
+#include "NetMem.h"
 #endif
 #ifdef USE_DOIP
 #include "DoIP.h"
+#endif
+#ifdef USE_TLS
+#include "TLS.h"
 #endif
 
 #include "Dcm.h"
@@ -104,6 +125,7 @@ extern void stdio_main_function(void);
 void Can_ReConfig(uint8_t Controller, const char *device, int port, uint32_t baudrate);
 #endif
 /* ================================ [ DATAS     ] ============================================== */
+static Std_TimerType timer1ms;
 static Std_TimerType timer10ms;
 static Std_TimerType timer500ms;
 
@@ -134,6 +156,9 @@ static void MainTask_10ms(void) {
 #ifdef USE_LINTP
   LinTp_MainFunction();
 #endif
+#ifdef USE_TLS
+  TLS_MainFunction();
+#endif
 #ifdef USE_DOIP
   DoIP_MainFunction();
 #endif
@@ -142,6 +167,15 @@ static void MainTask_10ms(void) {
 }
 
 static void Init(void) {
+#ifdef USE_TCPIPV2
+  /* Initialize the ECU TCP/IP stack before Can_Init(), because the CAN
+   * simulator device uses the same TcpIp socket API. */
+  Eth_Init(&Eth_Config);
+  EthIf_Init(&EthIf_Config);
+  Eth_SetControllerMode(0u, ETH_MODE_ACTIVE);
+  EthIf_SetControllerMode(0u, ETH_MODE_ACTIVE);
+  TcpIpV2_Init(&TcpIpV2_Config);
+#endif
 #ifdef USE_CAN
   Can_Init(NULL);
   Can_SetControllerMode(lController, CAN_CS_STARTED);
@@ -164,11 +198,20 @@ static void Init(void) {
   LinTp_Init(NULL);
 #endif
 
-#ifdef USE_TCPIP
+#if defined(USE_TCPIP) && !defined(USE_TCPIPV2)
   TcpIp_Init(NULL);
 #endif
+#ifdef USE_SOADV2
+  Net_MemInit();
+  SoAd_Init(&SoAd_Config);
+#endif
 #ifdef USE_SOAD
+#ifndef USE_SOADV2
   SoAd_Init(NULL);
+#endif
+#endif
+#ifdef USE_TLS
+  TLS_Init(NULL);
 #endif
 #ifdef USE_DOIP
   DoIP_Init(NULL);
@@ -287,10 +330,14 @@ void BL_MainTask_500ms(void) {
 }
 
 void Task_MainLoop(void) {
+#if defined(_WIN32) || defined(linux)
+  setbuf(stdout, NULL);
+#endif
 #ifdef USE_LATE_MCU_INIT
   Mcu_Init(NULL);
 #endif
   Init();
+  Std_TimerSet(&timer1ms, 1000);
   Std_TimerSet(&timer10ms, 10000);
   Std_TimerSet(&timer500ms, 500000);
   for (;
@@ -298,9 +345,25 @@ void Task_MainLoop(void) {
        FALSE == Mcu_IsResetRequested()
 #endif
          ;) {
+#ifdef USE_TCPIPV2
+    /* AUTOSAR SchM scheduling: EthIf Rx/Tx/State, TcpIp and SoAd are
+     * independent MainFunction entries (SWS_EthIf_00097/00100/00407). */
+    if (TRUE == Std_IsTimerTimeout(&timer1ms)) {
+      Std_TimerSet(&timer1ms, 1000);
+      EthIf_MainFunctionRx();
+      EthIf_MainFunctionTx();
+      TcpIpV2_MainFunction();
+#ifdef USE_SOADV2
+      SoAd_MainFunction();
+#endif
+    }
+#endif
     if (TRUE == Std_IsTimerTimeout(&timer10ms)) {
       Std_TimerSet(&timer10ms, 10000);
       MainTask_10ms();
+#ifdef USE_TCPIPV2
+      EthIf_MainFunctionState();
+#endif
     }
     if (TRUE == Std_IsTimerTimeout(&timer500ms)) {
       Std_TimerSet(&timer500ms, 500000);
@@ -315,10 +378,10 @@ void Task_MainLoop(void) {
     Can_MainFunction_Write();
     Can_MainFunction_Read();
 #endif
-#ifdef USE_TCPIP
+#if defined(USE_TCPIP) && !defined(USE_TCPIPV2)
     TcpIp_MainFunction();
 #endif
-#ifdef USE_SOAD
+#if defined(USE_SOAD) && !defined(USE_SOADV2)
     SoAd_MainFunction();
 #endif
 #ifdef USE_DLL

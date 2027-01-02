@@ -17,7 +17,7 @@ comments: true
 | Layer | Above CanSM/[Nm](Nm.md)/[Com](Com.md); users request modes |
 | Configuration | `app/app/config/Com/ComM.json` |
 | Generator | `tools/generator/ComM.py` -> `GEN/ComM_Cfg.c` / `GEN/ComM_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 ComM (subset) |
+| Standard | AUTOSAR CP 4.4 [SWS_COMManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_COMManager.pdf) (subset) |
 | Demo | `CanApp` - `EcuM_AL_EnterRUN()` requests FULL_COMMUNICATION |
 
 **Contents**

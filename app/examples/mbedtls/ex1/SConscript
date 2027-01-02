@@ -1,0 +1,13 @@
+from building import *
+
+CWD = GetCurrentDir()
+objs = Glob("*.cpp")
+
+
+@register_application
+class ApplicationMbedTlsEx1(Application):
+    def config(self):
+        self.CPPPATH = ["$INFRAS"]
+        self.LIBS = ["CryptoIf", "Utils", "Ws2_32"]
+
+        self.source = objs

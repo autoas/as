@@ -1,0 +1,95 @@
+from building import *
+
+CWD = GetCurrentDir()
+ROOT = os.path.abspath(os.path.join(CWD, "..", "..", "..", ".."))
+V2_ETH_CONFIG_DIR = os.path.join(ROOT, "app", "platform", "simulator", "src", "config")
+V2_LOOPBACK = Glob("v2_eth_loopback.c")
+IS_V2 = GetOption("net").upper() == "TCPIPV2"
+# Independent stack selection for the two processes of the SomeIP test:
+#   SSAS_SOMEIP_SERVER_NET=TCPIPV2|TCPIP
+#   SSAS_SOMEIP_CLIENT_NET=TCPIPV2|TCPIP
+# Mixed stacks must share the host Ethernet adapter, so EthAc.c (vbox0) is
+# used instead of the V2-only UDP loopback shim.
+SERVER_V2 = os.environ.get("SSAS_SOMEIP_SERVER_NET",
+                           "TCPIPV2" if IS_V2 else "TCPIP").strip().upper() == "TCPIPV2"
+CLIENT_V2 = os.environ.get("SSAS_SOMEIP_CLIENT_NET",
+                           "TCPIPV2" if IS_V2 else "TCPIP").strip().upper() == "TCPIPV2"
+SHARED_ETHAC = (SERVER_V2 != CLIENT_V2) or \
+    (os.environ.get("SSAS_SOMEIP_SHARED_ETHAC", "0").strip() == "1")
+
+
+def GenConfigs(self, cfgDir, isV2):
+    return self.Generate(["%s/%s/config/Network.json" % (CWD, cfgDir),
+                          "%s/%s/config/Mempool.json" % (CWD, cfgDir)])
+
+
+def ConfigV2(self, source, cfgDir, libs):
+    genDir = "%s/%s/config/GEN" % (CWD, cfgDir)
+    self.CPPPATH = ["$INFRAS", "%s/TCPIPV2" % (genDir), V2_ETH_CONFIG_DIR] + getattr(self, "CPPPATH", [])
+    self.Append(CPPPATH=["%s/TCPIPV2" % (genDir), genDir, V2_ETH_CONFIG_DIR])
+    self.LIBS += ["Eth", "EthIf", "TcpIpV2"]
+    if SHARED_ETHAC:
+        self.LIBS += ["EthAc"]
+    if IsBuildForWindows():
+        self.LIBS += ["ws2_32"]
+    self.Append(CPPDEFINES=["USE_TCPIPV2", "USE_SOADV2"])
+    self.RegisterConfig("TcpIpV2", source["TcpIpV2"])
+    self.RegisterConfig("EthIf", source["EthIf"])
+    libs["SoAd"] = source["SoAdV2"] + source["MemCluster"]
+
+
+# ---- SomeIpTestServer: standalone C server ----
+objsTestServer = Glob("server/server_main.c")
+
+
+@register_application
+class ApplicationSomeIpTestServer(Application):
+    def config(self):
+        source = GenConfigs(self, "server", SERVER_V2)
+        libs = {
+            "SoAd": source["SoAd"] + source["MemCluster"],
+            "Sd": source["Sd"],
+            "SomeIp": source["SomeIp"] + source["TestServiceSkeletonC"] + source["TcpServiceSkeletonC"],
+            "SomeIpXf": source["SomeIpXf"],
+            "E2E": source["E2E"],
+        }
+        self.CPPPATH = ["$INFRAS", "%s/server/config/GEN" % (CWD)]
+        self.source = objsTestServer
+        self.LIBS += ["TcpIp", "StdTimer", "Critical", "gcov"]
+        self.Append(CPPDEFINES=["USE_TCPIP"])
+        if SERVER_V2:
+            ConfigV2(self, source, "server", libs)
+            if not SHARED_ETHAC:
+                self.source += [V2_LOOPBACK]
+        self.Append(CPPFLAGS=["-fprofile-arcs", "-ftest-coverage", "-fPIC", "-O0"])
+        for libName, src in libs.items():
+            self.LIBS.append(libName)
+            self.RegisterConfig(libName, src)
+            self.Append(CPPDEFINES=["USE_%s" % (libName.split(":")[0].upper())])
+
+
+# ---- SomeIpTestClient: library with client config (used by gtest_SomeIp) ----
+@register_library
+class LibrarySomeIpTestClient(Library):
+    def config(self):
+        source = GenConfigs(self, "client", CLIENT_V2)
+        libs = {
+            "SoAd": source["SoAd"] + source["MemCluster"],
+            "Sd": source["Sd"],
+            "SomeIp": source["SomeIp"] + source["TestServiceProxyC"] + source["TcpServiceProxyC"],
+            "SomeIpXf": source["SomeIpXf"],
+            "E2E": source["E2E"],
+        }
+        self.include = ["%s/client/config/GEN" % (CWD)]
+        self.source = []
+        self.LIBS += ["TcpIp", "StdTimer", "Critical"]
+        self.Append(CPPDEFINES=["USE_TCPIP"])
+        if CLIENT_V2:
+            ConfigV2(self, source, "client", libs)
+            if not SHARED_ETHAC:
+                self.source += [V2_LOOPBACK]
+        self.Append(CPPFLAGS=["-fprofile-arcs", "-ftest-coverage", "-fPIC", "-O0"])
+        for libName, src in libs.items():
+            self.LIBS.append(libName)
+            self.RegisterConfig(libName, src)
+            self.Append(CPPDEFINES=["USE_%s" % (libName.split(":")[0].upper())])

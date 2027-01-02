@@ -17,9 +17,10 @@ def GenEphemeralPort():
     return port
 
 
-def Gen_Sock(C, RxPduId, SoConId, GID, SoConType):
+def Gen_Sock(C, RxPduId, TxPduId, SoConId, GID, SoConType):
     C.write("  {\n")
     C.write("    %s, /* RxPduId */\n" % (RxPduId))
+    C.write("    %s, /* TxPduId */\n" % (TxPduId))
     C.write("    %s, /* SoConId */\n" % (SoConId))
     C.write("    %s, /* GID */\n" % (GID))
     C.write("    SOAD_SOCON_%s, /* SoConType */\n" % (SoConType))
@@ -117,15 +118,25 @@ def Gen_SoAd(cfg, dir):
     C.write("/* ================================ [ DATAS     ] ============================================== */\n")
     if any(sock["Up"] == "DoIP" for sock in cfg["Sockets"]):
         C.write("static const SoAd_InterfaceType SoAd_DoIP_IF = {\n")
-        C.write("  DoIP_HeaderIndication,\n")
+        C.write("  NULL,\n")
         C.write("  DoIP_RxIndication,\n")
         C.write("  NULL,\n")
+        C.write("  DoIP_SoAdTpStartOfReception,\n")
+        C.write("  DoIP_SoAdTpCopyRxData,\n")
+        C.write("  DoIP_SoAdTpRxIndication,\n")
+        C.write("  DoIP_SoAdTpCopyTxData,\n")
+        C.write("  DoIP_SoAdTpTxConfirmation,\n")
         C.write("};\n\n")
 
     if any(sock["Up"] == "SD" for sock in cfg["Sockets"]):
         C.write("static const SoAd_InterfaceType SoAd_SD_IF = {\n")
-        C.write("  Sd_HeaderIndication,\n")
+        C.write("  NULL,\n")
         C.write("  Sd_RxIndication,\n")
+        C.write("  NULL,\n")
+        C.write("  Sd_SoAdTpStartOfReception,\n")
+        C.write("  Sd_SoAdTpCopyRxData,\n")
+        C.write("  Sd_SoAdTpRxIndication,\n")
+        C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("};\n\n")
 
@@ -134,17 +145,32 @@ def Gen_SoAd(cfg, dir):
         C.write("  NULL,\n")
         C.write("  UdpNm_SoAdIfRxIndication,\n")
         C.write("  UdpNm_SoAdIfTxConfirmation,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
         C.write("};\n\n")
 
     if any(sock["Up"] == "SOMEIP" for sock in cfg["Sockets"]):
         C.write("static const SoAd_InterfaceType SoAd_SOMEIP_IF = {\n")
-        C.write("  SomeIp_HeaderIndication,\n")
+        C.write("  NULL,\n")
         C.write("  SomeIp_RxIndication,\n")
+        C.write("  NULL,\n")
+        C.write("  SomeIp_SoAdTpStartOfReception,\n")
+        C.write("  SomeIp_SoAdTpCopyRxData,\n")
+        C.write("  SomeIp_SoAdTpRxIndication,\n")
+        C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("};\n\n")
 
     if any(sock["Up"] == "TLS" for sock in cfg["Sockets"]):
         C.write("static const SoAd_InterfaceType SoAd_TLS_IF = {\n")
+        C.write("  NULL,\n")
+        C.write("  TLS_SoAdIfRxIndication,\n")
+        C.write("  TLS_SoAdIfTxConfirmation,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("  NULL,\n")
@@ -152,6 +178,11 @@ def Gen_SoAd(cfg, dir):
 
     if any(sock["Up"] == "Mirror" for sock in cfg["Sockets"]):
         C.write("static const SoAd_InterfaceType SoAd_Mirror_IF = {\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
+        C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("  NULL,\n")
         C.write("  NULL,\n")
@@ -164,17 +195,21 @@ def Gen_SoAd(cfg, dir):
         SoConType = "%s_%s" % (sock["Protocol"], "SERVER" if "Server" in sock else "CLIENT")
         if sock["Protocol"] == "UDP":
             SoConId = "SOAD_SOCKID_%s" % (mn)
+            TxPduId = "SOAD_TX_PID_%s" % (mn)
         elif "Server" in sock:
             SoConId = "SOAD_SOCKID_%s_SERVER" % (mn)
             RxPduId = -1
+            TxPduId = -1
         elif "Client" in sock:
             SoConId = "SOAD_SOCKID_%s" % (mn)
-        Gen_Sock(C, RxPduId, SoConId, GID, SoConType)
+            TxPduId = "SOAD_TX_PID_%s" % (mn)
+        Gen_Sock(C, RxPduId, TxPduId, SoConId, GID, SoConType)
         if ("Server" in sock) and (sock["Protocol"] == "TCP"):
             for i in range(sock["Listen"]):
                 RxPduId = "%s%s" % (sock["RxPduId"], i)
+                TxPduId = "SOAD_TX_PID_%s_APT%s" % (mn, i)
                 SoConId = "SOAD_SOCKID_%s_APT%s" % (mn, i)
-                Gen_Sock(C, RxPduId, SoConId, GID, "TCP_ACCEPT")
+                Gen_Sock(C, RxPduId, TxPduId, SoConId, GID, "TCP_ACCEPT")
     C.write("};\n\n")
 
     C.write("static SoAd_SocketContextType SoAd_SocketContexts[ARRAY_SIZE(SoAd_SocketConnections)];\n\n")

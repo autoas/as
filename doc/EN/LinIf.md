@@ -19,7 +19,7 @@ comments: true
 | Layer | Above the Lin driver, below [LinTp](LinTp.md) and [Com](Com.md) |
 | Configuration | `LinIf.json` (e.g. `app/bootloader/config/LinIf/LinIf.json`, platform configs under `app/platform/*/config/Com/LinIf.json`) |
 | Generator | `tools/generator/LinIf.py` -> `GEN/LinIf_Cfg.c` / `GEN/LinIf_Cfg.h` (+ optional LDF import) |
-| Standard | AUTOSAR CP 4.4 LinIf (simplified: 2 bus states, no full schedule runtime checks) |
+| Standard | AUTOSAR CP R23-11 [SWS_LINInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_LINInterface.pdf) (simplified: 2 bus states, no full schedule runtime checks) |
 | Demo | `scons --app=LinApp` (LIN slave with diagnostic frames + Mirror) |
 
 **Contents**

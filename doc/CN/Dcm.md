@@ -16,7 +16,7 @@ comments: true
 | 层级 | 下方经 PduR（走 CanTp），上方是应用回调 |
 | 配置 | `app/app/config/Dcm/Dcm.json` |
 | 生成器 | `tools/generator/Dcm.py` -> `GEN/Dcm_Cfg.c` / `GEN/Dcm_Cfg.h` |
-| 标准 | ISO 14229 / AUTOSAR CP 4.4 Dcm |
+| 标准 | [ISO 14229-1](https://www.iso.org/standard/87962.html) / AUTOSAR CP 4.4 [SWS_DiagnosticCommunicationManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf) |
 | 演示 | `CanApp` + `IsoTpSend -v 22F15B`（读 DID FingerPrint） |
 
 **目录**

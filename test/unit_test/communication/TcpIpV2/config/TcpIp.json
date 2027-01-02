@@ -1,0 +1,13 @@
+{
+  "Class": "TcpIpV2",
+  "Interfaces": [
+    {"Name": "ETH_IF_0", "CtrlIdx": 0, "LocalAddrId": 0, "IpAddr": "172.18.0.200",
+     "Netmask": "255.255.255.0", "DefaultRouter": "172.18.0.1",
+     "PhysAddr": "DE:AD:BE:EF:FE:ED", "Mtu": 100}
+  ],
+  "SocketCount": 6,
+  "ArpCacheSize": 4,
+  "Tcp": {"RxBufferSize": 512, "TxBufferSize": 560, "Mss": 536,
+          "ReassemblySlots": 4, "ReassemblySlotSize": 536, "RtoMs": 200},
+  "Udp": {"RxBufferSize": 1500}
+}

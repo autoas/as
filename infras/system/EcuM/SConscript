@@ -10,6 +10,12 @@ objsCfg = Glob("config/*.c")
 class LibraryEcuM(Library):
     def config(self):
         self.CPPPATH = ["$INFRAS", CWD, "%s/config" % (CWD), "$StdTrace_Cfg"]
+        if GetOption("net").upper() == "TCPIPV2":
+            # EcuM_Cfg.c initializes Eth/EthIf/TcpIpV2/SoAd under USE_TCPIPV2.
+            # Scoped library-local so USE_TCPIPV2 never leaks into the legacy
+            # TcpIp / CAN simulator libraries linked by the same application.
+            self.CPPPATH += ["$Eth_Cfg", "$EthIf_Cfg", "$TcpIpV2_Cfg", "$SoAd_Cfg"]
+            self.CPPDEFINES += ["USE_TCPIPV2", "USE_SOADV2"]
         self.LIBS += ["RingBuffer"]
         self.source = objs
         self.RegisterConfig("EcuM", objsCfg)

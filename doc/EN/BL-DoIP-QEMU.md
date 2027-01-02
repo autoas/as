@@ -21,6 +21,7 @@ comments: true
    - [Starting the QEMU Target](#62-starting-the-qemu-target)
    - [Flashing over DoIP](#63-flashing-over-doip)
 7. [Troubleshooting](#7-troubleshooting)
+8. [Using the AUTOSAR TcpIpV2 stack](#8-using-the-autosar-tcpipv2-stack)
 
 ## 1. Introduction
 
@@ -41,7 +42,7 @@ Key points:
 - **The platform is not in this repository.** `app/platform/qemu` is a separate clone of `autoas/qemu` and is ignored by `app/platform/.gitignore`; clone it there before building (see 4.1).
 - `VersatilepbDoIPBL` is a pure flashing target built with `BL_RECOVERY_MODE`: it neither verifies nor jumps to the application, and it does not perform a real reset, so the same QEMU instance can be flashed repeatedly — handy for demos.
 - The target IP is fixed to the QEMU user-mode default, `10.0.2.15/24`, with gateway `10.0.2.2`. The tester reaches it through a port forward on the host's `127.0.0.1`.
-- The target-side software stack is identical to [BL-DoIP.md](BL-DoIP.md) (same BL, Dcm, PduR, SoAd and DoIP configuration and behaviour), and `TcpIp` is the same `infras/communication/TcpIp/TcpIp.c` — **not a single line changed**; the bare-metal adaptation lives entirely in the platform's `TcpIp_Config` (`InitFnc`/`MainFnc`) plus the lwIP port layer, and `TcpIp.c` still uses the `lwip/sockets.h` socket API.
+- The target-side software stack is identical to [BL-DoIP.md](BL-DoIP.md) (same BL, Dcm, PduR, SoAd and DoIP configuration and behaviour). The default `--net=LWIP` build uses `infras/communication/TcpIp/TcpIp.c` plus the bare-metal lwIP port layer; `--net=TCPIPV2` is also supported and runs the low-RAM static AUTOSAR `Eth/EthIf/TcpIpV2/SoAdV2` stack (see section 8). Both backends share the same QEMU launch command, Loader command and flashing result.
 
 ## 2. Architecture
 
@@ -285,10 +286,11 @@ Once the directory exists, `scons` picks it up automatically. That is where both
 
 ### 4.2 Building the targets
 
-For the toolchain see [build environment setup](build-env-setup.md). The only difference from the host version is that **`--net=LWIP` is required**; everything else stays the same.
+For the toolchain see [build environment setup](build-env-setup.md). The only difference from the host version is that the network backend must be selected explicitly: **`--net=LWIP`** (default/legacy) or **`--net=TCPIPV2`** (low-RAM AUTOSAR static stack, see section 8); everything else stays the same.
 
 - `--net=LWIP`: makes `infras/communication/TcpIp` build the lwIP variant and link the `LWIP` library; `RequireConfig("TcpIp")` then picks up the platform-registered `config/TcpIp/TcpIp_Cfg.c` instead of the default pcap/tap + threads host configuration.
 - `USE_LWIP`: added automatically by `--net=LWIP`, so `TcpIp.c` uses `lwip/sockets.h`; on the platform side `lwipopts.h` then turns it into "socket API, no threads" (see 2.2).
+- `--net=TCPIPV2`: uses `EthAc.c` -> `Eth` -> `EthIf` -> `TcpIpV2` -> `SoAdV2` -> `DoIP` instead, without lwIP or `TcpIp`.
 
 Both are already set inside `ApplicationVersatilepbDoIPBL`, so no extra command-line arguments are needed:
 
@@ -308,7 +310,7 @@ scons --cpl=QemuVersatilepbGCC --app=VersatilepbCanApp
 
 Artifacts on Windows:
 
-- `build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe` (~500 KB, contains lwIP + DoIP + BL)
+- `build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe` (~500 KB with `--net=LWIP`: lwIP + DoIP + BL; ~166 KB with `--net=TCPIPV2`: EthAc + TcpIpV2 + DoIP + BL)
 - `build/nt/GCC/Loader/Loader.exe` + `build/nt/GCC/one/AsOne.dll`
 - `build/nt/QemuVersatilepbGCC/VersatilepbFlashDriver/VersatilepbFlashDriver.s19.sign`
 - `build/nt/QemuVersatilepbGCC/VersatilepbCanApp/VersatilepbCanApp.s19.sign`
@@ -337,7 +339,7 @@ TCPIPI  :link up
 ```
 
 - Logs from `SOAD` / `SMC91` / `ETHIF` are suppressed by default. Setting `AS_LOG_DEFAULT=0` (for example temporarily adding it to `CPPDEFINES` when running `scons ... --net=LWIP`) reveals details such as `SOAD :[0] init with 224.244.224.245:13400` and `SOAD :[1] create TcpIP socket 1, next state 2`.
-- `TCPIPI :link up` means the netif is up and the link is up — the tester can connect from this point.
+- `TCPIPI :link up` means the netif is up and the link is up — the tester can connect from this point. (With `--net=TCPIPV2` there is no lwIP startup log; see 8.3.)
 - Vehicle announcements are sent as UDP datagrams to `224.244.224.245:13400`. slirp does not forward multicast, so the host will not see them; that is expected. A vehicle-identification request initiated from the host through the UDP port forward does get a unicast response.
 
 ### 5.1 The host-side port is 13400
@@ -478,3 +480,76 @@ If you switch back and forth between the two, note that these items only exist i
 4. The tester uses the host port-forwarding address (`DOIP.127.0.0.1 -p 13400`) instead of the multicast address.
 5. `BL_RECOVERY_MODE` with the reset ignored, so repeated flashing works and the flashing sequence can run to completion.
 6. A single application partition (no A/B), with the signature area at `+0x3FE80`.
+
+## 8. Using the AUTOSAR TcpIpV2 stack
+
+Besides the default lwIP backend, both `VersatilepbDoIPBL` and `VersatilepbCanApp` support `--net=TCPIPV2`, running the low-RAM static AUTOSAR stack directly without lwIP or socket APIs on the target.
+
+### 8.1 Layering and new files
+
+```
+SMSC LAN91C111 (0x10010000)
+  -> bsp/net/EthAc.c            AUTOSAR Eth adapter (polling Rx/Tx, 4 Tx buffers, single-exit functions)
+  -> infras/mcal/Eth/Eth.c
+  -> infras/communication/EthIf/EthIf.c
+  -> infras/communication/TcpIpV2/    ARP / IPv4 / ICMP / UDP / TCP / socket APIs
+  -> SoAdV2 (infras/communication/SoAdV2/SoAd.c)
+  -> DoIP -> PduR -> Dcm -> BL
+```
+
+New platform files:
+
+| File | Purpose |
+| --- | --- |
+| `versatilepb/bsp/net/EthAc.c` | Implements the AUTOSAR Eth API (`Eth_Init`, `Eth_SetControllerMode`, `Eth_GetPhysAddr`, `Eth_Transmit`, `Eth_Receive`, `Eth_MainFunction`, ...) over `smc91c111.c`; sends a gratuitous ARP reply at startup so slirp learns the guest MAC; NATs loopback source `127.0.0.1` to gateway `10.0.2.2` on receive |
+| `versatilepb/config/Eth/Eth_Config.c/.h` | `Eth_Config` and `EthAc_ChannelContextType`; MAC read back from `smc91c111_get_mac()` (default `52:54:00:12:34:56`) |
+| `"TcpIp"` block in `versatilepb/config/Net/Network.json` | `IP 10.0.2.15`, `Netmask 255.255.255.0`, `DefaultRouter 10.0.2.2`, `PhysAddr 52:54:00:12:34:56`, `Mtu 1500`; consumed by `tools/generator/NetV2.py` to generate `TcpIpV2_Cfg.c/.h` |
+
+> **NAT checksum note**: `TcpIpV2` verifies the UDP/TCP pseudo-header checksum. `EthAc_NatHostLoopback()` therefore has to update the UDP/TCP transport checksum incrementally per RFC 1624 in addition to recomputing the IPv4 header checksum, otherwise vehicle-identification requests are silently dropped.
+
+TcpIpV2 socket contexts use typed static pools: `TcpIp_SocketContextType` holds only common fields plus `TcpIp_SocketTypeType Type` and `void *Private`; UDP, TCP Listen and TCP Connection private contexts are allocated from `tcpIpUdpPool`, `tcpIpTcpListenPool` and `tcpIpTcpConnPool`. The capacities are derived statically from `Network.json` in `NetV2.py` and validated, so they should not be exhausted at runtime; if they are, `DET TCPIP_E_NOBUFS` and `TcpIpV2: ... pool exhausted, out of resource` are reported and `E_NOT_OK` is returned.
+
+### 8.2 Build (TcpIpV2)
+
+```bash
+# Bootloader only (no app loaded; -kernel is the DoIPBL image)
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbDoIPBL --net=TCPIPV2
+
+# Images to flash (build the application with --net=TCPIPV2 as well; .s19.sign is automatic)
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbFlashDriver
+scons --cpl=QemuVersatilepbGCC --app=VersatilepbCanApp --net=TCPIPV2
+```
+
+`config/Net/GEN/TCPIPV2/` contains the generated `TcpIpV2_Cfg.c/.h`, `EthIf_Cfg.c` and `SoAdV2_Cfg.c/.h`. The `"TcpIp"` block in `Network.json` overrides the generator's default `172.18.0.200` interface settings.
+
+### 8.3 Launch QEMU (bootloader only) and flash
+
+The QEMU command is the same as in section 5, with `-kernel` pointing **only at the bootloader image** (the application is written by the Loader over DoIP):
+
+```bash
+qemu-system-arm -m 128 -M versatilepb \
+  -kernel build/nt/QemuVersatilepbGCC/VersatilepbDoIPBL/VersatilepbDoIPBL.exe \
+  -nic user,model=smc91c111,mac=52:54:00:12:34:56,hostfwd=tcp:127.0.0.1:13400-:13400,hostfwd=udp:127.0.0.1:13400-:13400 \
+  -serial stdio -display none
+```
+
+Expected log (no lwIP `TCPIPI :lwIP 2.1.4d` / `TCPIPI :link up`):
+
+```
+INFO    :bootloader build @ ...
+BLI     :AS Bootloader version 4.1.0
+```
+
+The Loader command is unchanged from 6.3 (set `AS_LOCAL_IP=127.0.0.1` on the host):
+
+```bash
+set AS_LOCAL_IP=127.0.0.1
+build\nt\GCC\Loader\Loader.exe -d DOIP.127.0.0.1 -p 13400 ^
+  -c FBL -S crc16 ^
+  -f build\nt\QemuVersatilepbGCC\VersatilepbFlashDriver\VersatilepbFlashDriver.s19.sign ^
+  -a build\nt\QemuVersatilepbGCC\VersatilepbCanApp\VersatilepbCanApp.s19.sign
+```
+
+Verified end to end under `BL_RECOVERY_MODE` (`INFO :reset request 3 ignored in recovery mode`): vehicle identification `ASBL0000000000001`, routing activation, extended/programming sessions and level 1/2 security access, Flash driver download, erase, application download, integrity and dependency checks, finishing at `progress 100.00%`.
+
+If `check dependencies` reports `response not as expected at 4 R 01 != E 00`, take the measured value from `RODE :[1] CRC xxxx != yyyy` in the QEMU log, put it into `ProgramDependency.Crc` in `config/RoD/RoD.json`, and rebuild and re-sign the application (see section 7). Also note that TcpIpV2 TCP connection slots come from a static pool (`TCPIP_NUM_OF_TCP_CONN_CTX`); avoid leaving many ad-hoc test connections half-open while debugging — restart QEMU to reset the pool if needed.

@@ -16,7 +16,7 @@ comments: true
 | 层级 | 下方是 [CanNm](CanNm.md)/UdpNm/OsekNm，上方是 [ComM](ComM.md) |
 | 配置 | `app/app/config/Com/Nm.json` |
 | 生成器 | `tools/generator/Nm.py` -> `GEN/Nm_Cfg.c` / `GEN/Nm_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 Nm |
+| 标准 | AUTOSAR CP R23-11 [SWS_NetworkManagementInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_NetworkManagementInterface.pdf) |
 | 演示 | `CanApp` |
 
 **目录**

@@ -1,0 +1,271 @@
+from building import *
+
+# Enable DET validation in library objects linked by unit tests (libraries build
+# with their own SCons Environment, not the application's one).
+DefaultEnvironment().Append(CPPDEFINES=["USE_DET"])
+
+CWD = GetCurrentDir()
+
+TestCase = {
+    "Fee": {
+        "source": Glob("memory/Fee/*.cpp"),
+        "include": [f"{CWD}/memory/Fee/config", f"{CWD}/memory/Fee"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "USE_FLS",
+            "FEE_USE_CONTEXT_CRC",
+            "FEE_PAGE_SIZE=8",
+            "FEE_USE_BLANK_CHECK",
+        ],
+        "LIBS": ["Fee", "Fls", "Critical"],
+    },
+    "CanTp": {
+        "source": Glob("communication/CanTp/*.cpp") + Glob("communication/CanTp/config/*.c"),
+        "include": [f"{CWD}/communication/CanTp/config", f"{CWD}/communication/CanTp", "infras/communication/CanTp"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "CANTP_USE_TX_CONFIRMATION",
+        ],
+        "LIBS": ["CanTp", "Critical"],
+    },
+    "Dcm": {
+        "source": Glob("diagnostic/Dcm/*.cpp"),
+        "include": [f"{CWD}/diagnostic/Dcm/config", f"{CWD}/diagnostic/Dcm", "infras/diagnostic/Dcm"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+        ],
+        "config": {"Dcm": Glob("diagnostic/Dcm/config/Dcm.json")},
+        "LIBS": ["Dcm", "Critical"],
+    },
+    "Dem": {
+        "source": Glob("diagnostic/Dem/*.cpp"),
+        "include": [
+            f"{CWD}/diagnostic/Dem/config",
+            f"{CWD}/diagnostic/Dem/config/GEN",
+            f"{CWD}/diagnostic/Dem",
+            "infras/diagnostic/Dem",
+            # NvM_Priv.h
+            "infras/memory/NvM",
+            "infras/memory/Fee",
+        ],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            # shrink the FF/EXTD pools to 2 slots so that the displacement
+            # paths (Dem_HandleDtcDisplacement / pool-full branches) become
+            # reachable in the unit test, see gtest_Dem.cpp
+            "DEM_MAX_FREEZE_FRAME_RECORD=2",
+            "DEM_MAX_EXTENDED_DATA_RECORD=2",
+        ],
+        "config": {"Dem": Glob("diagnostic/Dem/config/Dem.json")},
+        # the NvM configuration is only generated, not registered: registering
+        # it would put the NvM and Ea libraries on the link line (the test
+        # stubs NvM_WriteBlock, the only NvM API Dem uses). The generated
+        # NvM_Cfg.c is added to the test sources instead, it defines the NvM
+        # blocks Dem works on: their Ram, their Rom defaults and the block
+        # descriptor table used to reset the Ram in the test setup
+        "genconfig": {"NvM": Glob("diagnostic/Dem/config/NvM.json")},
+        "LIBS": ["Dem", "Critical"],
+    },
+    "E2E01": {
+        "source": Glob("communication/E2E/01/*.cpp"),
+        "config": {"E2E": Glob("communication/E2E/01/config/E2E.json")},
+    },
+    "StdTimer": {
+        "source": Glob("system/timer/gtest_StdTimer.cpp"),
+        "LIBS": ["StdTimer"],
+        "CPPDEFINES": ["USE_STD_TIME_32", "STD_TIMER_UNIT_TEST"],
+    },
+    "SomeIp": {
+        "source": Glob("communication/SomeIP/gtest_SomeIp.cpp"),
+        "CPPDEFINES": ["USE_STD_DEBUG", "USE_STD_PRINTF"],
+        "precmds": (
+            []
+            if os.environ.get("SSAS_SOMEIP_SERVER_NET", "").strip() != ""
+            else [
+                "scons --app=SomeIpTestServer --gen --net=TCPIPV2"
+                if (GetOption("net").upper() == "TCPIPV2" or
+                    os.environ.get("SSAS_SOMEIP_CLIENT_NET", "").strip().upper() == "TCPIPV2")
+                else "scons --app=SomeIpTestServer --gen",
+            ]
+        ),
+        "LIBS": ["SomeIpTestClient"],
+    },
+    "J1939Tp": {
+        "source": Glob("communication/J1939Tp/*.cpp"),
+        "include": [f"{CWD}/communication/J1939Tp/config", "infras/communication/J1939Tp"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+        ],
+        "config": {"J1939Tp": Glob("communication/J1939Tp/config/J1939Tp.json")},
+        "LIBS": ["J1939Tp", "Critical"],
+    },
+    "OsekNm": {
+        "source": Glob("communication/OsekNm/*.cpp"),
+        "include": [f"{CWD}/communication/OsekNm/config", f"{CWD}/communication/OsekNm", "infras/communication/OsekNm"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "USE_NM",
+        ],
+        "config": {"OsekNm": Glob("communication/OsekNm/config/OsekNm.json")},
+        "LIBS": ["OsekNm", "Critical"],
+    },
+    "CanNm": {
+        "source": Glob("communication/CanNm/*.cpp"),
+        "include": [f"{CWD}/communication/CanNm/config", f"{CWD}/communication/CanNm", "infras/communication/CanNm"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "USE_NM",
+        ],
+        "config": {"CanNm": Glob("communication/CanNm/config/CanNm.json")},
+        "LIBS": ["CanNm", "Critical"],
+    },
+    "CanSM": {
+        "source": Glob("communication/CanSM/*.cpp"),
+        "include": [f"{CWD}/communication/CanSM/config", f"{CWD}/communication/CanSM", "infras/communication/CanSM"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "USE_COMM",
+            "USE_BSWM",
+            "USE_DEM",
+        ],
+        "config": {"CanSM": Glob("communication/CanSM/config/CanSM.json")},
+        "LIBS": ["CanSM", "Critical"],
+    },
+    "Eth": {
+        "source": Glob("mcal/Eth/*.cpp"),
+        "include": [f"{CWD}/mcal/Eth/config"],
+        "CPPDEFINES": ["USE_DET", "USE_STD_DEBUG", "USE_STD_PRINTF"],
+        "config": {"Eth": Glob("mcal/Eth/config/Eth_Config.c")},
+        "stubDet": True,
+        "LIBS": ["Eth"],
+    },
+    "EthIf": {
+        "source": Glob("communication/EthIf/*.cpp"),
+        "include": [f"{CWD}/communication/EthIf/config"],
+        "CPPDEFINES": ["USE_DET", "USE_STD_DEBUG", "USE_STD_PRINTF"],
+        "config": {"EthIf": Glob("communication/EthIf/config/EthIf.json")},
+        "stubDet": True,
+        "LIBS": ["EthIf"],
+    },
+    "TcpIpV2": {
+        "source": Glob("communication/TcpIpV2/*.cpp"),
+        "include": [f"{CWD}/communication/TcpIpV2/config", "infras/communication/TcpIpV2"],
+        "CPPDEFINES": ["USE_DET", "USE_TCPIPV2", "USE_STD_DEBUG", "USE_STD_PRINTF"],
+        "config": {"TcpIpV2": Glob("communication/TcpIpV2/config/TcpIp.json")},
+        "stubDet": True,
+        "LIBS": ["TcpIpV2", "Critical"],
+    },
+    "CanTSyn": {
+        "source": Glob("communication/CanTSyn/*.cpp") + Glob("communication/CanTSyn/config/*.c"),
+        "include": [
+            f"{CWD}/communication/CanTSyn/config",
+            f"{CWD}/communication/CanTSyn",
+            "infras/communication/CanTSyn",
+        ],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            "STD_TIMER_UNIT_TEST",
+        ],
+        "LIBS": ["CanTSyn", "Crc"],
+    },
+    "Xcp": {
+        "source": Glob("communication/Xcp/*.cpp"),
+        "include": [f"{CWD}/communication/Xcp/config", "infras/communication/Xcp"],
+        "CPPDEFINES": [
+            "USE_STD_DEBUG",
+            "USE_STD_PRINTF",
+            # enable the real MTA memory access on the host build so that
+            # UPLOAD/DOWNLOAD and the extension validation branches are reachable
+            "XCP_MTA_HOST_ACCESS",
+        ],
+        "config": {"Xcp": Glob("communication/Xcp/config/Xcp.json")},
+        "LIBS": ["Xcp", "Critical"],
+    },
+}
+
+for name, meta in TestCase.items():
+
+    def config(self):
+        old_cwd = os.getcwd()
+        os.chdir(RootDir)
+        for cmd in self.meta.get("precmds", []):
+            RunCommand(cmd)
+        os.chdir(old_cwd)
+
+        def DoGcov(target, source, env):
+            target = target[0].rstr()
+            # Set environment for the gtest binary to avoid DLL conflicts and ensure
+            # the SOME/IP stack uses the loopback adapter.
+            os.environ["AS_LOCAL_IP"] = "127.0.0.1"
+            if IsPlatformWindows():
+                mingw = "C:\\msys64\\mingw64\\bin"
+                if os.path.isdir(mingw):
+                    os.environ["PATH"] = mingw + ";" + os.environ.get("PATH", "")
+            # the shared prebuilt libraries (e.g. FlsAcRam.dll) are installed to
+            # build/<os>/<compiler>/one, make it visible to the test binary
+            onedir = os.path.abspath(os.path.join(os.path.dirname(target), "..", "one"))
+            if os.path.isdir(onedir):
+                os.environ["PATH"] = onedir + ";" + os.environ.get("PATH", "")
+            RunCommand(target)
+            MKDir(f"{os.path.dirname(target)}/coverage_report")
+            # the target directory is the gcovr search root: scoping it here keeps
+            # coverage limited to this test's own objects. Passing it as
+            # --gcov-object-directory (gcov only) made gcovr scan the whole repo and
+            # pick up stale .gcda of sources that no longer exist.
+            cmd = (
+                f"{sys.executable} -m gcovr {os.path.dirname(target)} --html-details "
+                f"-o {os.path.dirname(target)}/coverage_report/index.html"
+            )
+            RunCommand(cmd)
+
+        meta = self.meta
+        self.LIBS += meta.get("LIBS", [])
+        if meta.get("stubDet", False):
+            if "Det" in self.LIBS:
+                self.LIBS.remove("Det")
+            # Redirect DET calls to __wrap_Det_ReportError in the test source.
+            self.Append(LINKFLAGS=["-Wl,--wrap=Det_ReportError"])
+            if self.name == "gtest_TcpIpV2":
+                self.Append(LINKFLAGS=["-Wl,--wrap=Det_ReportRuntimeError"])
+        self.Append(CPPPATH=meta.get("include", []))
+        self.Append(CPPDEFINES=meta.get("CPPDEFINES", []))
+        self.Append(CPPFLAGS=["-fprofile-arcs", "-ftest-coverage", "-fPIC", "-O0"])
+        self.Append(CXXFLAGS=["-std=c++20"])
+        self.source = meta["source"]
+        for mod, cfg in meta.get("config", {}).items():
+            self.RegisterConfig(mod, cfg)
+        # configs that are generated only (see "genconfig"): the generated
+        # sources of the named module are added to the test itself, the module
+        # is never linked in
+        for name, cfgs in meta.get("genconfig", {}).items():
+            ret = self.Generate(cfgs)
+            self.source += ret[name]
+
+        self.AddPostAction(DoGcov)
+
+    cls = type(
+        f"Applicationgtest_{name}",
+        (Application,),
+        {
+            "name": f"gtest_{name}",
+            "meta": meta,
+            "config": config,
+            "CPPPATH": ["$INFRAS"],
+            "LIBS": ["Utils", "gtest", "gcov"],
+            "typed_class": True,
+        },
+    )
+    register_application(cls)
+
+# Include sub-SConscripts (e.g. SomeIP test with server/client/gtest apps)
+for sc in Glob("communication/*/SConscript"):
+    SConscript(sc)

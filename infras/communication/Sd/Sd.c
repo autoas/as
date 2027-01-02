@@ -14,6 +14,7 @@
 #include "TcpIp.h"
 #include "Std_Critical.h"
 #include "mempool.h"
+#include "NetMem.h"
 
 #include <stdlib.h>
 #include <string.h>
@@ -482,6 +483,7 @@ static Std_ReturnType Sd_DecodeIpV4Option(const uint8_t *od, uint8_t type,
       ipv4Opt->ProtocolType = opt[9];
       if ((TCPIP_IPPROTO_TCP == ipv4Opt->ProtocolType) ||
           (TCPIP_IPPROTO_UDP == ipv4Opt->ProtocolType)) {
+        ipv4Opt->Addr.Domain = TCPIP_AF_INET;
         ipv4Opt->Addr.Port = ((uint16_t)opt[10] << 8) + opt[11];
         (void)memcpy(ipv4Opt->Addr.Addr, &opt[4], 4);
         optFound = TRUE;
@@ -2014,7 +2016,7 @@ void Sd_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
 
 void Sd_MainFunction(void) {
   uint16_t i;
-  boolean bLinkedUp = TcpIp_IsLinkedUp();
+  boolean bLinkedUp = TCPIP_API(IsLinkedUp)();
   for (i = 0u; (TRUE == bLinkedUp) && (i < SD_CONFIG->NumOfInstances); i++) {
     Sd_ServerServiceMain(&SD_CONFIG->Instances[i]);
     Sd_ClientServiceMain(&SD_CONFIG->Instances[i]);
@@ -2185,28 +2187,125 @@ Std_ReturnType Sd_GetProviderAddr(uint16_t clientServiceHandleId, TcpIp_SockAddr
   return ret;
 }
 
-Std_ReturnType Sd_HeaderIndication(PduIdType rxPduId, const PduInfoType *info,
-                                   uint32_t *payloadLength) {
-  Std_ReturnType ret = E_OK;
-  uint8_t *data = info->SduDataPtr;
-  (void)rxPduId;
+static Sd_InstanceType *Sd_GetInstanceByRxPduId(PduIdType rxPduId) {
+  Sd_InstanceType *instance = NULL;
+  uint16_t i;
 
-  if (info->SduLength < 8u) {
-    ASLOG(SDE, ("malformed SD message\n"));
-    ret = E_NOT_OK;
+  for (i = 0u; i < SD_CONFIG->NumOfInstances; i++) {
+    if ((rxPduId == SD_CONFIG->Instances[i].MulticastRxPdu.RxPduId) ||
+        (rxPduId == SD_CONFIG->Instances[i].UnicastRxPdu.RxPduId)) {
+      instance = (Sd_InstanceType *)&SD_CONFIG->Instances[i];
+      break;
+    }
   }
 
-  if (E_OK == ret) {
-    if ((0xFFu != data[0]) || (0xFFu != data[1]) || (0x81u != data[2]) || (0x00u != data[3])) {
-      ASLOG(SDE, ("invalid SD message ID\n"));
-      ret = E_NOT_OK;
+  return instance;
+}
+
+static void Sd_ResetTpRx(Sd_InstanceContextType *ctx) {
+  if (NULL != ctx->TpRxData) {
+    Net_MemFree(ctx->TpRxData);
+    ctx->TpRxData = NULL;
+  }
+  ctx->TpRxLength = 0u;
+  ctx->TpRxIndex = 0u;
+}
+
+/* Lower-layer HeaderLen TP Rx: lower layer owns message
+ * begin/end and reports routing evaluation length via bufferSizePtr. */
+BufReq_ReturnType Sd_SoAdTpStartOfReception(PduIdType rxPduId, const PduInfoType *info,
+                                            PduLengthType tpSduLength,
+                                            PduLengthType *bufferSizePtr) {
+  BufReq_ReturnType ret = BUFREQ_E_NOT_OK;
+  Sd_InstanceType *instance = Sd_GetInstanceByRxPduId(rxPduId);
+
+  (void)info;
+  (void)tpSduLength;
+  if ((NULL != instance) && (NULL != bufferSizePtr)) {
+    Sd_ResetTpRx(instance->Context);
+    *bufferSizePtr = 8u;
+    ret = BUFREQ_OK;
+  }
+
+  return ret;
+}
+
+BufReq_ReturnType Sd_SoAdTpCopyRxData(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
+                                      PduLengthType *bufferSizePtr) {
+  BufReq_ReturnType ret = BUFREQ_E_NOT_OK;
+  Sd_InstanceType *instance = Sd_GetInstanceByRxPduId(rxPduId);
+  Sd_InstanceContextType *ctx;
+  uint32_t payloadLength;
+  PduLengthType take;
+
+  if ((NULL != instance) && (NULL != pduInfoPtr) && (NULL != bufferSizePtr)) {
+    ctx = instance->Context;
+    if (0u == pduInfoPtr->SduLength) {
+      *bufferSizePtr = (NULL == ctx->TpRxData) ? 8u : (ctx->TpRxLength - ctx->TpRxIndex);
+      ret = BUFREQ_OK;
+    } else if (NULL == ctx->TpRxData) {
+      if ((NULL != pduInfoPtr->SduDataPtr) && (pduInfoPtr->SduLength >= 8u)) {
+        if ((0xFFu != pduInfoPtr->SduDataPtr[0]) || (0xFFu != pduInfoPtr->SduDataPtr[1]) ||
+            (0x81u != pduInfoPtr->SduDataPtr[2]) || (0x00u != pduInfoPtr->SduDataPtr[3])) {
+          ASLOG(SDE, ("invalid SD message ID\n"));
+          *bufferSizePtr = 0u;
+        } else {
+          payloadLength = ((uint32_t)pduInfoPtr->SduDataPtr[4] << 24) +
+                          ((uint32_t)pduInfoPtr->SduDataPtr[5] << 16) +
+                          ((uint32_t)pduInfoPtr->SduDataPtr[6] << 8) +
+                          (uint32_t)pduInfoPtr->SduDataPtr[7];
+          ctx->TpRxLength = 8u + payloadLength;
+          ctx->TpRxIndex = 0u;
+          if (NULL != pduInfoPtr->MetaDataPtr) {
+            ctx->TpRxRemoteAddr = *(const TcpIp_SockAddrType *)pduInfoPtr->MetaDataPtr;
+          } else {
+            memset(&ctx->TpRxRemoteAddr, 0, sizeof(ctx->TpRxRemoteAddr));
+          }
+          ctx->TpRxData = (uint8_t *)Net_MemAlloc(ctx->TpRxLength);
+          if (NULL == ctx->TpRxData) {
+            ASLOG(SDE, ("OoM for framed SD Rx %u\n", ctx->TpRxLength));
+            Sd_ResetTpRx(ctx);
+            *bufferSizePtr = 0u;
+          } else {
+            memcpy(ctx->TpRxData, pduInfoPtr->SduDataPtr, 8u);
+            ctx->TpRxIndex = 8u;
+            *bufferSizePtr = ctx->TpRxLength - ctx->TpRxIndex;
+            ret = BUFREQ_OK;
+          }
+        }
+      }
+    } else if ((NULL != pduInfoPtr->SduDataPtr) &&
+               ((ctx->TpRxIndex + pduInfoPtr->SduLength) <= ctx->TpRxLength)) {
+      take = pduInfoPtr->SduLength;
+      memcpy(&ctx->TpRxData[ctx->TpRxIndex], pduInfoPtr->SduDataPtr, take);
+      ctx->TpRxIndex += take;
+      *bufferSizePtr = ctx->TpRxLength - ctx->TpRxIndex;
+      ret = BUFREQ_OK;
     } else {
-      *payloadLength =
-        ((uint32_t)data[4] << 24) + ((uint32_t)data[5] << 16) + ((uint32_t)data[6] << 8) + data[7];
+      ASLOG(SDE, ("framed SD Rx overflow\n"));
+      Sd_ResetTpRx(ctx);
+      *bufferSizePtr = 0u;
     }
   }
 
   return ret;
+}
+
+void Sd_SoAdTpRxIndication(PduIdType rxPduId, Std_ReturnType result) {
+  Sd_InstanceType *instance = Sd_GetInstanceByRxPduId(rxPduId);
+  Sd_InstanceContextType *ctx;
+  PduInfoType fullInfo;
+
+  if (NULL != instance) {
+    ctx = instance->Context;
+    if ((E_OK == result) && (NULL != ctx->TpRxData) && (ctx->TpRxIndex >= ctx->TpRxLength)) {
+      fullInfo.SduDataPtr = ctx->TpRxData;
+      fullInfo.SduLength = ctx->TpRxLength;
+      fullInfo.MetaDataPtr = (uint8_t *)&ctx->TpRxRemoteAddr;
+      Sd_HandleMsg(instance, &fullInfo, FALSE);
+    }
+    Sd_ResetTpRx(ctx);
+  }
 }
 
 void Sd_GetVersionInfo(Std_VersionInfoType *versionInfo) {

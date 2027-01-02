@@ -67,6 +67,9 @@ void SomeIp_SoConModeChg(SoAd_SoConIdType soConId, SoAd_SoConModeType mode);
 BufReq_ReturnType SomeIp_SoAdTpStartOfReception(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
                                                 PduLengthType tpSduLength,
                                                 PduLengthType *bufferSizePtr);
+BufReq_ReturnType SomeIp_SoAdTpCopyRxData(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
+                                          PduLengthType *bufferSizePtr);
+void SomeIp_SoAdTpRxIndication(PduIdType rxPduId, Std_ReturnType result);
 
 Std_ReturnType SomeIp_Request(uint32_t requestId, uint8_t *data, uint32_t length);
 Std_ReturnType SomeIp_FireForgot(uint32_t requestId, uint8_t *data, uint32_t length);
@@ -75,12 +78,12 @@ Std_ReturnType SomeIp_Notification(uint32_t requestId, uint8_t *data, uint32_t l
 void SomeIp_Init(const SomeIp_ConfigType *configPtr);
 void SomeIp_MainFunction(void);
 
+#ifndef USE_TCPIPV2
 Std_ReturnType SomeIp_ConnectionTakeControl(uint16_t serviceId, uint16_t conId);
 Std_ReturnType SomeIp_ConnectionRxControl(uint16_t serviceId, uint16_t conId,
                                           SomeIp_CtrlRxBufferType *buffer);
+#endif
 
-Std_ReturnType SomeIp_HeaderIndication(PduIdType rxPduId, const PduInfoType *info,
-                                       uint32_t *payloadLength);
 void SomeIp_RxIndication(PduIdType rxPduId, const PduInfoType *info);
 
 void SomeIp_GetVersionInfo(Std_VersionInfoType *versionInfo);

@@ -1,0 +1,61 @@
+{
+  "Class": "Xcp",
+  "PacketPoolSize": 8,
+  "MainFunctionPeriod": 10,
+  "EventChannels": [
+    { "Name": "100ms", "TimeCycle": 100 },
+    { "Name": "1000ms", "TimeCycle": 1000 },
+    { "Name": "10000ms", "TimeCycle": 10000 }
+  ],
+  "DaqList": {
+    "StaticDaqList": [
+      { "Name": "Daq0", "ODTs": [
+          { "Name": "ODT0", "Entries": [
+              { "Address": 0, "Length": 1 },
+              { "Address": 1, "Length": 1 },
+              { "Address": 2, "Length": 1 }
+            ]
+          },
+          { "Name": "ODT1", "Entries": [
+              { "Address": 3, "Length": 1 },
+              { "Address": 4, "Length": 1 }
+            ]
+          }
+        ]
+      }
+    ],
+    "DynamicDaqList": { "DaqPoolSize": 2, "OdtPoolSize": 16, "OdtEntryPoolSize": 128 }
+  },
+  "Services": [
+    { "Name": "Connect", "Id": "0xFF", "API": "App_XcpGetConnectPermission" },
+    { "Name": "GetStatus", "Id": "0xFD" },
+    { "Name": "GetSeed", "Id": "0xF8", "API": "App_XcpGetSeed" },
+    { "Name": "Unlock", "Id": "0xF7", "API": "App_CompareKey" },
+    { "Name": "SetMTA", "Id": "0xF6" },
+    { "Name": "Upload", "Id": "0xF5" },
+    { "Name": "ShortUpload", "Id": "0xF4" },
+    { "Name": "Download", "Id": "0xF0" },
+    { "Name": "DownloadNext", "Id": "0xEF" },
+    { "Name": "ProgramStart", "Id": "0xD2", "API": "Xcp_GetProgramStartPermission" },
+    { "Name": "ProgramClear", "Id": "0xD1" },
+    { "Name": "Program", "Id": "0xD0" },
+    { "Name": "ProgramNext", "Id": "0xCA" },
+    { "Name": "FreeDAQ", "Id": "0xD6" },
+    { "Name": "AllocDAQ", "Id": "0xD5" },
+    { "Name": "AllocODT", "Id": "0xD4" },
+    { "Name": "DAQ_ALLOC_ODT_ENTRY", "Id": "0xD3" },
+    { "Name": "ClearDAQList", "Id": "0xE3" },
+    { "Name": "SetDAQPtr", "Id": "0xE2" },
+    { "Name": "WriteDAQ", "Id": "0xE1" },
+    { "Name": "ReadDAQ", "Id": "0xDB" },
+    { "Name": "SetDAQListMode", "Id": "0xE0" },
+    { "Name": "StartStopDAQList", "Id": "0xDE" },
+    { "Name": "StartStopSynch", "Id": "0xDD" },
+    { "Name": "GetDAQProcessorInfo", "Id": "0xDA" },
+    { "Name": "GetDAQResolutionInfo", "Id": "0xD9" },
+    { "Name": "GetDAQListInfo", "Id": "0xD8" },
+    { "Name": "GetDAQEventInfo", "Id": "0xD7" },
+    { "Name": "ProgramReset", "Id": "0xCF", "Delay": "100", "API": "Xcp_GetProgramResetPermission" },
+    { "Name": "Disconnect", "Id": "0xFE", "API": "App_XcpDisconnecNotification" }
+  ]
+}

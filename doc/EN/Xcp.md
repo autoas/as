@@ -18,7 +18,7 @@ comments: true
 | Layer | Peer of the diagnostic stack: sits directly on [CanIf](CanIf.md) (fixed PDU ids), not routed through PduR |
 | Configuration | `app/app/config/Xcp/Xcp.json` |
 | Generator | `tools/generator/Xcp.py` -> `GEN/Xcp_Cfg.c` / `GEN/Xcp_Cfg.h` |
-| Standard | ASAM XCP 1.5 / AUTOSAR CP R23-11 XCP (slave side) |
+| Standard | [ASAM MCD-1 XCP 1.5](https://www.asam.net/standards/detail/mcd-1-xcp/) / AUTOSAR CP R23-11 [SWS_XCP](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_XCP.pdf) (slave side) |
 | Host counterpart | [`UIXcp`](UIXcp.md) PC tool |
 | Demo | `scons --app=CanApp` + `CanSend` / `CanDump` (section 6) |
 

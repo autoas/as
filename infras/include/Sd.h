@@ -113,8 +113,12 @@ Std_ReturnType Sd_GetSubscribers(uint16_t eventHandlerId, Sd_EventHandlerSubscri
 void Sd_RemoveSubscriber(uint16_t eventHandlerId, PduIdType txPduId);
 void Sd_NotifyServiceOffline(uint16_t sdServerServiceHandleId);
 
-Std_ReturnType Sd_HeaderIndication(PduIdType rxPduId, const PduInfoType *info,
-                                   PduLengthType *payloadLength);
+BufReq_ReturnType Sd_SoAdTpStartOfReception(PduIdType rxPduId, const PduInfoType *info,
+                                            PduLengthType tpSduLength,
+                                            PduLengthType *bufferSizePtr);
+BufReq_ReturnType Sd_SoAdTpCopyRxData(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
+                                      PduLengthType *bufferSizePtr);
+void Sd_SoAdTpRxIndication(PduIdType rxPduId, Std_ReturnType result);
 
 /* @SWS_Sd_00124 */
 void Sd_GetVersionInfo(Std_VersionInfoType *versionInfo);

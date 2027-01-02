@@ -17,7 +17,7 @@ comments: true
 | Layer | Between PduR (below, via CanTp) and the application callbacks |
 | Configuration | `app/app/config/Dcm/Dcm.json` |
 | Generator | `tools/generator/Dcm.py` -> `GEN/Dcm_Cfg.c` / `GEN/Dcm_Cfg.h` |
-| Standard | ISO 14229 / AUTOSAR CP 4.4 Dcm |
+| Standard | [ISO 14229-1](https://www.iso.org/standard/87962.html) / AUTOSAR CP 4.4 [SWS_DiagnosticCommunicationManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticCommunicationManager.pdf) |
 | Demo | `CanApp` + `IsoTpSend -v 22F15B` (Read DID FingerPrint) |
 
 **Contents**

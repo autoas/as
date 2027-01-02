@@ -9,3 +9,16 @@ class LibraryMirror(Library):
     def config(self):
         self.CPPPATH = ["$INFRAS", CWD, "$SoAd_Cfg", "$PduR_Cfg"]
         self.source = objs
+        if GetOption("net").upper() == "TCPIPV2":
+            self.CPPDEFINES += ["USE_TCPIPV2"]
+
+
+objsMT = Glob("test/mirror_test.cpp")
+
+
+@register_application
+class ApplicationMirrorTest(Application):
+    def config(self):
+        self.source = objsMT
+        self.CPPPATH = ["$INFRAS"]
+        self.LIBS += ["AsOne"]

@@ -16,7 +16,7 @@ comments: true
 | 层级 | 贯穿所有模块；下方是 Com/Dcm/SecOC，上方是 CanTp/CanIf/LinTp/... |
 | 配置 | `app/app/config/Com/PduR.json` |
 | 生成器 | `tools/generator/PduR.py` -> `GEN/PduR_Cfg.c` / `GEN/PduR_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 PduR（含 SSAS 扩展） |
+| 标准 | AUTOSAR CP 4.4 [SWS_PDURouter](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_PDURouter.pdf)（含 SSAS 扩展） |
 | 演示 | `CanApp`：CanTp <-> Dcm 的 P2P 路由、Com -> SecOC -> CanIf 的加密发送 |
 
 **目录**

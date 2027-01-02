@@ -183,9 +183,10 @@ libsForNetApp = {
     "CanIf": Glob("config/Net/CanIf.json"),
     "TLS": Glob("config/Net/TLS.json") + Glob("config/Net/TLS*.c"),
     "UdpNm": Glob("config/Net/UdpNm_Cfg.c"),
-    "Mirror": Glob("config/Mirror/Mirror.json"),
 }
 libsForNetApp.update(libsCommon)
+# Dcm calls Mirror_TestStart(); keep Mirror after Dcm in static link order.
+libsForNetApp["Mirror"] = Glob("config/Mirror/Mirror.json")
 
 objsNet = Glob("config/Net/src/*.c")
 objsNetT = Glob("config/Net/srcT/*.c")
@@ -203,9 +204,10 @@ class ApplicationNetApp(Application):
         self.LIBS += ["Simulator", "Plugin"]
 
     def gencfg(self):
+        isV2 = GetOption("net").upper() == "TCPIPV2"
         source = self.Generate(["%s/config/Net/Network.json" % (CWD), "%s/config/Net/Mempool.json" % (CWD)])
         libs = {
-            "SoAd": source["SoAd"] + source["MemCluster"],
+            "SoAd": (source["SoAdV2"] if isV2 else source["SoAd"]) + source["MemCluster"],
             "DoIP": source["DoIP"],
             "Sd": source["Sd"],
             "SomeIpXf": source["SomeIpXf"],
@@ -215,13 +217,27 @@ class ApplicationNetApp(Application):
             + objsNet
         }
         self.mylibs.update(libs)
+        if GetOption("net").upper() == "TCPIPV2":
+            # V2 generation emits TcpIpV2_Cfg.c and EthIf_Cfg.c alongside
+            # SoAdV2_Cfg.c; register them so the V2 libraries see their configs.
+            self.RegisterConfig("TcpIpV2", source["TcpIpV2"])
+            self.RegisterConfig("EthIf", source["EthIf"])
 
     def config(self):
+        isV2 = GetOption("net").upper() == "TCPIPV2"
+        # TLS now uses standard SoAd IF RxIndication/IfTransmit on both V1 and V2.
+        self.mylibs = dict(libsForNetApp)
         self.gencfg()
         self.CPPPATH = ["$INFRAS", "$EcuM_Cfg", "%s/include" % (CWD)]
         self.source = objsApp
-        self.LIBS = ["TcpIp", "StdTimer", "EcuM"]
-        self.Append(CPPDEFINES=["USE_TCPIP"])
+        if isV2:
+            self.LIBS = ["Eth", "EthIf", "EthAc", "TcpIpV2", "StdTimer", "EcuM"]
+            # USE_TCPIPV2/USE_SOADV2 are scoped to TcpIpV2/SoAdV2/EthIf/EcuM
+            # libraries only, so the legacy TcpIp/CAN simulator is unaffected.
+            self.CPPPATH += ["$Eth_Cfg"]
+        else:
+            self.LIBS = ["TcpIp", "StdTimer", "EcuM"]
+            self.Append(CPPDEFINES=["USE_TCPIP"])
         self.Append(CPPDEFINES=["DCM_DEFAULT_RXBUF_SIZE=4095", "DCM_DEFAULT_TXBUF_SIZE=4095"])
         self.platform_config()
         for libName, source in self.mylibs.items():

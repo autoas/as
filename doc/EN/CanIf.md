@@ -18,7 +18,7 @@ comments: true
 | Layer | Bus interface, between the CAN driver (below) and PduR / CanTp / CanNm / CanTSyn / Xcp / SecOC (above) |
 | Configuration | `app/app/config/Com/CanIf.json` |
 | Generator | `tools/generator/CanIf.py` -> `GEN/CanIf_Cfg.c` / `GEN/CanIf_Cfg.h` (+ intermediate `GEN/CanIf.json`) |
-| Standard | AUTOSAR CP 4.4 CanIf (with SSAS extensions) |
+| Standard | AUTOSAR CP 4.4 [SWS_CANInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANInterface.pdf) (with SSAS extensions) |
 | Demo | `CanApp`; every RX/TX frame can be traced by enabling `AS_LOG_CANIF` |
 
 **Contents**

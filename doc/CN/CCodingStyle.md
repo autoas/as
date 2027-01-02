@@ -69,7 +69,7 @@ python tools/cppcheck/cppcheck.py # 静态检查，规则见 tools/cppcheck/MISR
 各段内容：
 
 - **INCLUDES** —— 头文件；本模块头文件在最前，然后是其他 AS 头文件、系统头文件（`<string.h>`）、第三方库（如 mbedtls）。条件包含（`#ifdef USE_DOIP ... #endif`）就地书写，不要挪到最后。**不要对 include 排序**——`.clang-format` 中 `SortIncludes: false`，顺序是有意义的（例如 `Std_Types.h` 必须在依赖它的头文件之前）。
-- **MACROS** —— `AS_LOG_*` 定义在最前，随后是特性宏、协议常量。
+- **MACROS** —— `AS_LOG_*` 定义在最前，随后是特性宏、协议常量；**静态变量不放 MACROS**，定义在 DATAS（见 3.5）。
 - **TYPES** —— 本文件使用的结构体/枚举。
 - **DECLARES** —— extern 声明与 `static` 函数的前向声明。
 - **DATAS** —— 文件级变量：模块私有的 `static` 状态（`cantpConfig`），以及模块自己的配置文件里导出的对象（`Dcm_Config`）。
@@ -114,6 +114,8 @@ grep -rnE '^static [A-Za-z_][A-Za-z0-9_ *]*[ *]([a-z][A-Za-z0-9_]*)[[:space:]]*\
 移植过来的第三方源码保持上游命名（`TcpIp/config/TcpIp_Cfg.c` 里的 lwIP netif 移植层、`libraries/libc`、`libraries/heap`、`libraries/factory`）：改这些名字会让下一次同步上游的 diff 无法阅读。我们自己写的代码一律带模块前缀。
 
 同理，`infras/system/fs`（vfs 适配层）与 `infras/system/kernel/os`（POSIX 内核移植层）里的历史 `static` 函数（`vfs_open` 之外尚存的小写名字）也列为**已知例外**：这两处是对接外部 syscall 语义的适配层，存量约定已久，不要求一次性改齐；但**新写入这两个目录的代码仍须遵守本节**，否则上面那条 grep 永远清不到零。
+
+除了命名，函数本身还须满足：文件内非公开函数一律显式 `static`；函数短小、职责单一、单出口（一个 `return`），复杂分支拆成静态辅助函数。
 
 ### 3.3 类型
 
@@ -161,6 +163,31 @@ typedef struct IsoTp_s IsoTp_Type;     /* 同样的配对：IsoTp_s / IsoTp_Type
 标准规定的时序与流控参数是有意的例外：`N_As`、`N_Bs`、`N_Cr`、`BS`、`STmin`、`N_TA` 与 `BlockSize`、`LinkLayerDataLength` 之外的同族成员排在一起时，仍按 ISO 15765-2 的原文书写（见 3.7）。判断标准是「没读过标准的人能否从名字反查到它」：`N_Bs` 一望即知属于 `N_` 时序参数族，`BS`、`STmin` 是标准里的原词。反过来说，`LL_DL` **不在**例外内——它表达的是一个可读的概念（链路层数据长度），必须写成 `LinkLayerDataLength`；一份例外清单只收标准原文，不收自己发明的缩写。
 
 注意这条分界：**成员用 `PascalCase`，局部变量和全局变量用 `camelCase`**（见 3.5）。不要把 `PascalCase` 带到局部变量上。
+
+**成员排列顺序：标量/指针成员在前、从大到小；数组成员放在最后。** 在小 RAM 的 MCU 上，结构体的字段排布本身就是内存预算的一部分。所有标量与指针成员排在任何数组之前，按 `sizeof` 从大到小排列（64 位主机为 `8 → 4 → 2 → 1`，32 位目标为 `4 → 2 → 1`）；所有定长数组成员统一放到结构体最末尾，即使某个数组比任何标量都大，多个数组之间按总容量从大到小排列。这样既减少标量之间的对齐填充，也避免大块存储插在标量字段中间。生成的配置初始化器必须遵守同样的成员顺序，并为每个值标注 `/* MemberName */`。
+
+```c
+/* 正确 —— 标量从大到小，数组在末尾 */
+typedef struct {
+  const uint8_t *TxDataPtr;
+  uint32_t RemoteAddr;
+  uint16_t TxPduId;
+  SoAd_SoConModeType Mode;
+  uint8_t OpenRefCnt;
+  boolean TxPending;
+  uint8_t RxStage[64];
+} SoAd_SocketContextType;
+
+/* 错误 —— 数组排在标量之前，小标量排在大标量之前 */
+typedef struct {
+  uint8_t RxStage[64];
+  uint8_t OpenRefCnt;
+  uint32_t RemoteAddr;
+  const uint8_t *TxDataPtr;
+} SoAd_SocketContextType;
+```
+
+布局由外部规范或 ABI 固定的结构体（`PduInfoType`、硬件寄存器映射、第三方类型）保持规范给定顺序，不得重排。
 
 枚举值为 `ALL_CAPS` 并带模块前缀（`CANTP_IDLE`、`CANTP_EXTENDED`）。
 
@@ -255,7 +282,7 @@ typedef struct IsoTp_s IsoTp_Type;     /* 同样的配对：IsoTp_s / IsoTp_Type
 - 函数参数：同样用 `camelCase`，实现 SWS API 的函数也不例外——参数名不属于 ABI，因此按我们自己的风格写，而不是照抄规范的拼写（`pduInfoPtr`、`txPduId`）。
 - **`Ptr` 后缀是可选的，不是必须的。** 指针参数写成 `data`、`canFrame`、`rxNotification` 完全可以；写成 `dataPtr`、`canFramePtr` 同样可以。要表达的是「这个参数是什么意思」，而不是「它是个指针」——读代码的人从 `*` 和前一个词的上下文就能看出是指针。选一种写法后在同一个模块/同一个 API 里保持一致即可，不要出现 `dataPtr` 与 `canFrame` 混排这种前后不一的情况。
 - 缩写有歧义时要写全。参数位置不是用协议简写的地方：`LL_DL` 应写作 `linkLayerDataLength`，既不是 `llDl` 也不是 `LL_DL`。生成接口遵循同一规则：JSON 键是 `LinkLayerDataLength`（见 3.7），不是 `LL_DL`，也不是压到两个字母的 `LlDl`；`N_` 系列时序键写作 `N_TargetAddress`，不是 `N_TA`。
-- 结构体成员：`PascalCase`（AUTOSAR 惯例，见 3.3），纯 C 代码不用 `m_` 前缀——与局部变量相反，局部变量保持 `camelCase`。
+- 结构体成员：`PascalCase`（AUTOSAR 惯例，见 3.3），纯 C 代码不用 `m_` 前缀——与局部变量相反，局部变量保持 `camelCase`。排列时按尺寸从大到小、数组成员放最后（见 3.3）。
 
 ### 3.6 C++（tools/libraries、tools/asone）
 
@@ -349,6 +376,7 @@ UI 工具源文件中的自由函数可以是小写前缀的 `camelCase`（如 `
 | 文件级静态变量（内部链接） | `cantpConfig`、`dcmContext`（小写模块前缀） | 匿名命名空间中的 `semaphoreCount` |
 | 全局变量（外部链接） | `Dcm_Config`、`PduR_Config` | `Dcm_Config`（同左） |
 | 结构体 / 类成员 | `SduLength`、`BufLen` | `m_Sem`、`m_LeData` |
+| 结构体成员排列顺序 | 标量/指针从大到小，数组放最后 | 同左 |
 | 常量宏（无参数） | `CANTP_N_PCI_SF`、`CANTP_STMIN_ADJUST` | 同左 |
 | 函数式宏（带参数） | `CanTpSetAlarm(v)` | 同左 |
 | 枚举值 | `CANTP_IDLE` | 同左 |
@@ -502,6 +530,7 @@ typedef struct { /* @ECUC_SecOC_00012 */
 ## 8. 错误处理
 
 - 有状态返回的公开 API 使用 `Std_ReturnType`，取值 `E_OK` / `E_NOT_OK`。
+- 每个 API 返回值必须检查，或显式写明忽略理由；`if` / `while` 等条件中不调用 API 或 getter，先赋局部变量再判断，避免副作用隐藏在条件里。
 - 参数/状态非法时用 `ASLOG(<MODULE>E, ...)` 记录并返回 `E_NOT_OK`；`Det_ReportError` 服务是存在的（`infras/diagnostic/Det`），但目前大多数 infras 模块依赖 ASLOG——未经全局决策不要在个别模块单独引入 Det 调用。
 - 中断安全：共享状态用 `EnterCritical()` / `ExitCritical()` 保护，且封装在模块局部宏后面，以便主机构建时直接编译为空（见 `USE_CANTP_CRITICAL` → `tpEnterCritical()`）。
 - `assert()` 用于宿主机侧代码（`tools/`、`_WIN32` 下构建的 app 代码），不用于目标机路径的 AUTOSAR 模块。
@@ -528,6 +557,6 @@ typedef struct { /* @ECUC_SecOC_00012 */
 
 ---
 
-**版本**：1.7
-**日期**：2026 年 11 月
+**版本**：1.9
+**日期**：2026 年 12 月
 **依据**：SSAS 代码库现状、仓库根目录 `.clang-format`、`tools/format.py`

@@ -48,16 +48,7 @@ def Gen_TLS(cfg, dir):
     H.write("#define TLS_CONVERT_MS_TO_MAIN_CYCLES(x) \\\n")
     H.write("  ((x + TLS_MAIN_FUNCTION_PERIOD - 1u) / TLS_MAIN_FUNCTION_PERIOD)\n\n")
     H.write("%s#define TLS_USE_PB_CONFIG\n\n" % ("" if cfg.get("UsePostBuildConfig", False) else "// "))
-    headerMaxLen = 1
-    for srv in servers:
-        up = srv["Up"]
-        headerLen = 0
-        if up in ["DoIP", "SD", "SOMEIP"]:
-            headerLen = 8
-        if headerLen > headerMaxLen:
-            headerMaxLen = headerLen
     H.write("\n")
-    H.write("#define TLS_HEADER_MAX_LEN %su\n" % (headerMaxLen))
     H.write("/* ================================ [ TYPES     ] ============================================== */\n")
     H.write("/* ================================ [ DECLARES  ] ============================================== */\n")
     H.write("/* ================================ [ DATAS     ] ============================================== */\n")
@@ -74,6 +65,7 @@ def Gen_TLS(cfg, dir):
     C.write('#include "SoAd_Cfg.h"\n')
     C.write('#include "TLS_Priv.h"\n')
     if any(server["Up"] == "DoIP" for server in servers):
+        C.write('#include "DoIP.h"\n')
         C.write('#include "DoIP_Cfg.h"\n')
     C.write("/* ================================ [ MACROS    ] ============================================== */\n")
     C.write("/* ================================ [ TYPES     ] ============================================== */\n")
@@ -85,20 +77,33 @@ def Gen_TLS(cfg, dir):
             ups.append(up)
             C.write("void %s_SoConModeChg(SoAd_SoConIdType SoConId, SoAd_SoConModeType Mode);\n" % (up))
             C.write(
-                "Std_ReturnType %s_HeaderIndication(PduIdType id, "
-                "const PduInfoType *info, uint32_t *payloadLength);\n" % (up)
+                "BufReq_ReturnType %s_SoAdTpStartOfReception(PduIdType id, const PduInfoType *info,\n"
+                "                                            PduLengthType TpSduLength,\n"
+                "                                            PduLengthType *bufferSizePtr);\n" % (up)
             )
-            C.write("void %s_RxIndication(PduIdType id, const PduInfoType *info);\n" % (up))
+            C.write(
+                "BufReq_ReturnType %s_SoAdTpCopyRxData(PduIdType id, const PduInfoType *info,\n"
+                "                                      PduLengthType *bufferSizePtr);\n" % (up)
+            )
+            C.write("void %s_SoAdTpRxIndication(PduIdType id, Std_ReturnType result);\n" % (up))
+            C.write(
+                "BufReq_ReturnType %s_SoAdTpCopyTxData(PduIdType id, const PduInfoType *info,\n"
+                "                                      const RetryInfoType *retry,\n"
+                "                                      PduLengthType *availableDataPtr);\n" % (up)
+            )
+            C.write("void %s_SoAdTpTxConfirmation(PduIdType id, Std_ReturnType result);\n" % (up))
     C.write("/* ================================ [ DATAS     ] ============================================== */\n")
     ups = []
     for idx, srv in enumerate(servers):
         up = srv["Up"]
         if up not in ups:
             ups.append(up)
-            C.write("static const SoAd_InterfaceType SoAd_%s_IF = {\n" % (up))
-            C.write("  %s_HeaderIndication,\n" % (up))
-            C.write("  %s_RxIndication,\n" % (up))
-            C.write("  NULL,\n")
+            C.write("static const TLS_UpperLayerType TLS_%s_IF = {\n" % (up))
+            C.write("  %s_SoAdTpStartOfReception,\n" % (up))
+            C.write("  %s_SoAdTpCopyRxData,\n" % (up))
+            C.write("  %s_SoAdTpRxIndication,\n" % (up))
+            C.write("  %s_SoAdTpCopyTxData,\n" % (up))
+            C.write("  %s_SoAdTpTxConfirmation,\n" % (up))
             C.write("};\n\n")
     if len(servers) > 0:
         C.write(
@@ -116,15 +121,12 @@ def Gen_TLS(cfg, dir):
         idx = 0
         for srv in servers:
             up = srv["Up"]
-            headerLen = 0
-            if up in ["DoIP", "SD", "SOMEIP"]:
-                headerLen = 8
             if "Repeat" in srv:
                 for i in range(srv["Repeat"]):
                     C.write("  { /* %s %s */\n" % (srv["Name"], i))
                     C.write("    &TLS_ServerContexts[%s],\n" % (idx))
                     C.write('    "%s%s",\n' % (srv["Name"], i))
-                    C.write("    &SoAd_%s_IF,\n" % (up))
+                    C.write("    &TLS_%s_IF,\n" % (up))
                     C.write("    &%s_SoConModeChg,\n" % (up))
                     C.write("    (const uint8_t*)TLS_%s_ServerCerts,\n" % (srv["Name"]))
                     C.write("    (const uint8_t*)TLS_%s_CasCerts,\n" % (srv["Name"]))
@@ -134,15 +136,17 @@ def Gen_TLS(cfg, dir):
                     C.write("    sizeof(TLS_%s_ServerKey),\n" % (srv["Name"]))
                     C.write("    SOAD_SOCKID_%s%s, /* SoConId */\n" % (srv["SoConId"], i))
                     C.write("    SOAD_TX_PID_%s%s, /* TxPduId */\n" % (srv["SoConId"], i))
-                    C.write("    %s%s, /* RxPduId */\n" % (srv["RxPduId"], i))
-                    C.write("    %s, /* HeaderLen */\n" % (headerLen))
+                    C.write("    TLS_RX_PID_%s%s, /* RxPduId (SoAd-facing) */\n" % (srv["Name"], i))
+                    C.write("    %s%s, /* UpperRxPduId */\n" % (srv["RxPduId"], i))
+                    C.write("    TLS_TX_PID_%s%s, /* UpperTxPduId */\n" % (srv["Name"], i))
+                    C.write("    %su, /* HeaderLen */\n" % (srv.get("HeaderLen", 8)))
                     C.write("  },\n")
                     idx += 1
             else:
                 C.write("  { /* %s */\n" % (srv["Name"]))
                 C.write("    &TLS_ServerContexts[%s],\n" % (idx))
                 C.write('    "%s",\n' % (srv["Name"]))
-                C.write("    &SoAd_%s_IF,\n" % (up))
+                C.write("    &TLS_%s_IF,\n" % (up))
                 C.write("    &%s_SoConModeChg,\n" % (up))
                 C.write("    (const uint8_t*)TLS_%s_ServerCerts,\n" % (srv["Name"]))
                 C.write("    (const uint8_t*)TLS_%s_CasCerts,\n" % (srv["Name"]))
@@ -152,8 +156,10 @@ def Gen_TLS(cfg, dir):
                 C.write("    sizeof(TLS_%s_ServerKey),\n" % (srv["Name"]))
                 C.write("    SOAD_SOCKID_%s, /* SoConId */\n" % (srv["SoConId"]))
                 C.write("    SOAD_TX_PID_%s, /* TxPduId */\n" % (srv["SoConId"]))
-                C.write("    %s, /* RxPduId */\n" % (srv["RxPduId"]))
-                C.write("    %s, /* HeaderLen */\n" % (headerLen))
+                C.write("    TLS_RX_PID_%s, /* RxPduId (SoAd-facing) */\n" % (srv["Name"]))
+                C.write("    %s, /* UpperRxPduId */\n" % (srv["RxPduId"]))
+                C.write("    TLS_TX_PID_%s, /* UpperTxPduId */\n" % (srv["Name"]))
+                C.write("    %su, /* HeaderLen */\n" % (srv.get("HeaderLen", 8)))
                 C.write("  },\n")
                 idx += 1
         C.write("};\n\n")

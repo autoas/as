@@ -1,0 +1,26 @@
+{
+    "Class": "CanSM",
+    "MainFunctionPeriod": 10,
+    "ModeRequestRepetitionMax": 2,
+    "RequestRepetitionTime": 10,
+    "Networks": [
+      {
+        "Name": "CANSM_TEST0",
+        "BorTimeL1": 20,
+        "BorTimeL2": 40,
+        "BorTimeTxEnsured": 30,
+        "TxRecoveryTime": 20,
+        "BorCounterL1ToL2": 1,
+        "BusOffEventId": 100
+      },
+      {
+        "Name": "CANSM_TEST1",
+        "BorTimeL1": 20,
+        "BorTimeL2": 40,
+        "BorTimeTxEnsured": 30,
+        "TxRecoveryTime": 20,
+        "BorCounterL1ToL2": 1,
+        "BusOffEventId": 101
+      }
+    ]
+  }

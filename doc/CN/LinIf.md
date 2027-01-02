@@ -17,7 +17,7 @@ comments: true
 | 所处层次 | Lin 驱动之上，[LinTp](LinTp.md) 与 [Com](Com.md) 之下 |
 | 配置文件 | `LinIf.json`（如 `app/bootloader/config/LinIf/LinIf.json`，平台配置在 `app/platform/*/config/Com/LinIf.json`） |
 | 代码生成器 | `tools/generator/LinIf.py` -> `GEN/LinIf_Cfg.c` / `GEN/LinIf_Cfg.h`（支持 LDF 导入） |
-| 规范依据 | AUTOSAR CP 4.4 LinIf（简化版：仅 2 个总线状态，无完整调度表运行时校验） |
+| 规范依据 | AUTOSAR CP R23-11 [SWS_LINInterface](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_LINInterface.pdf)（简化版：仅 2 个总线状态，无完整调度表运行时校验） |
 | 示例 | `scons --app=LinApp`（LIN 从节点 + 诊断帧 + Mirror） |
 
 **目录**

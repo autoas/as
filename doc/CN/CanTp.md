@@ -16,7 +16,7 @@ comments: true
 | 所处层次 | 传输层，下接 CanIf，上接 PduR |
 | 配置文件 | `app/app/config/CanTp/CanTp.json` |
 | 生成器 | `tools/generator/CanTp.py` -> `GEN/CanTp_Cfg.c` / `GEN/CanTp_Cfg.h` |
-| 相关标准 | ISO 15765-2（AUTOSAR CP 4.4 CanTp） |
+| 相关标准 | [ISO 15765-2](https://www.iso.org/standard/84211.html) / AUTOSAR CP 4.4 [SWS_CANTransportLayer](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANTransportLayer.pdf) |
 | 示例程序 | `CanApp`（ECU 侧）+ `IsoTpSend`（测试机侧），跑在虚拟 CAN 总线上 |
 
 **目录**

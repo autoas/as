@@ -16,7 +16,7 @@ comments: true
 | 层级 | 下方是 Dcm（0x14/0x19），上方是应用监控逻辑 |
 | 配置 | `app/app/config/Dcm/Dem.json` |
 | 生成器 | `tools/generator/Dem.py` -> `GEN/Dem_Cfg.c` / `GEN/Dem_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 Dem（子集） |
+| 标准 | AUTOSAR CP 4.4 [SWS_DiagnosticEventManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_DiagnosticEventManager.pdf)（子集） |
 | 演示 | `CanApp` - 例程 `31 01 DEED`（`Dem_TestStart`）触发一个模拟事件 |
 
 **目录**

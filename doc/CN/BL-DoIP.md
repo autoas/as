@@ -13,9 +13,9 @@ comments: true
 | --- | --- |
 | 应用 | `app/bootloader`，构建为 `DoIPBL`（`USE_BL` + `USE_TCPIP`/`USE_SOAD`/`USE_DOIP`） |
 | 协议栈 | DoIP -> PduR -> Dcm -> BL，外加可选的 DoIP -> CanTp 网关 |
-| 配置 | `app/bootloader/config/Net/*.json`（Network/PduR/Dcm/Mempool/CanTp） |
-| PC 工具 | `Loader -d DOIP.<ip>` |
-| 相关 | [BL](BL.md)、[DoIP](DoIP.md)、[BL-DoIP-QEMU](BL-DoIP-QEMU.md) |
+| 配置 | `app/bootloader/config/Net/*.json`（Network/PduR/Dcm/Mempool/CanTp/TLS） |
+| PC 工具 | `Loader -d DOIP.<ip>`（TLS 时另加 `-C <ca_pem>`） |
+| 相关 | [BL](BL.md)、[DoIP](DoIP.md)、[TLS](TLS.md)、[BL-DoIP-QEMU](BL-DoIP-QEMU.md) |
 
 ## 目录
 
@@ -33,6 +33,9 @@ comments: true
    - [网关配置](#71-网关配置)
    - [运行网关环回示例](#72-运行网关环回示例)
    - [Loader 端的 SA/TA 映射](#73-loader-端的-sata-映射)
+8. [启用 TLS 的构建与手动验证](#8-启用-tls-的构建与手动验证)
+   - [TLS 配置与构建](#81-tls-配置与构建)
+   - [手动验证（V1 / V2）](#82-手动验证v1--v2)
 
 ## 1. 简介
 
@@ -84,6 +87,7 @@ DoIP 相关的所有配置位于 `app/bootloader/config/Net`：
 | `Dcm.json` | DoIPBL 专用的 Dcm 配置，仅 `P2P` 物理通道用于路由（`P2A` 通道仅为满足生成器要求而保留） |
 | `PduR.json` | PduR 路由：`P2P_RX` 从 DoIP 到 Dcm，`P2P_TX` 从 Dcm 到 DoIP |
 | `Mempool.json` | SoAd/DoIP 使用的内存池（名为 `Net` 的 `MemCluster`） |
+| `TLS.json` | 启用 DoIP over TLS 时的服务器配置（证书、SoConId、上层 `Up: DoIP`），V1/V2 通用 |
 
 DoIP 目标命名为 `P2P`，PduR 例程命名为 `P2P_RX`/`P2P_TX`，从而映射到 `Dcm.json` 生成的 Dcm `P2P` 通道（索引 0）。
 
@@ -113,6 +117,21 @@ Windows 下的构建产物为：
 
 构建 `DoIPBL` 时还会根据 `app/bootloader/config/Net/*.json` 在构建目录中生成 Dcm/PduR/SoAd/DoIP 配置代码。
 
+DoIPBL 默认走明文 TCP（`app/bootloader/config/Net/Network.json` 中 `EnableTLS: false`）。构建 TLS 版时通过环境变量 `DOIP_ENABLE_TLS=YES` 打开（`1`/`YES`/`TRUE`/`ON` 均可，不设置或设 `0`/`NO` 则为默认明文），生成器会同时切换 SoAd 的 TCP 上层与 DoIP 的 TLS 发送路径；切换该变量后无需 `--gen`，构建缓存会自动重新生成配置。带 `-C` 选项的 `Loader` 需与 `DoIPBL` 一并重建，避免 `AsOne.dll`/`libIsoTp.a` 残留旧版本：
+
+```bash
+scons --lib=AsOne
+scons --lib=IsoTp
+scons --app=Loader
+scons --app=DoIPBL                       # 默认明文 SoAd V1（lwIP/TcpIp）
+DOIP_ENABLE_TLS=YES scons --app=DoIPBL   # TLS 版 SoAd V1（Loader 用 -C <ca_pem>）
+# 或 SoAd V2（TcpIpV2）：
+scons --app=DoIPBL --net=TCPIPV2
+DOIP_ENABLE_TLS=YES scons --app=DoIPBL --net=TCPIPV2
+```
+
+`app/bootloader/config/Net/TLS.json` 中的 PEM 路径相对配置目录解析，直接复用 NetApp 的 `app/app/config/Net/Cert/TLS0_*.pem`，不另存副本；详见[第 8 节](#8-启用-tls-的构建与手动验证)。
+
 ## 5. 运行 DoIPBL
 
 启动 Bootloader（Windows 下请确保 MSYS2 `mingw64/bin` 中的运行时 DLL（如 `libstdc++-6.dll`）在 `PATH` 中）：
@@ -131,6 +150,7 @@ DoIPBL 主机构建既不会跳转到应用，也不会复位，因此它会持�
 - TcpIp/SoAd 报告链路 up，DoIP 在 UDP/TCP `13400` 端口监听。
 - `-v <级别>` 可设置全局日志详细程度，数值越大日志越多；也可用 `AS_LOG_<模块>` 环境变量按模块控制（如 `AS_LOG_DCMI=1` 打开 Dcm 日志）。
 - 可用 `netstat -ano | findstr 13400` 验证监听 socket，应能看到 `TCP 0.0.0.0:13400 LISTENING` 条目以及 13400 端口上的 UDP 发现 socket。
+- 当使用 `--net=TCPIPV2` 构建时，`TcpIpV2` 运行在默认 `EthAc.c` 裸以太网适配器（`vbox0`，ECU IP `172.18.0.200`）上，而不是主机 OS socket，因此 `netstat` **不会**显示 `13400` 端口；请按第 6 节的 Loader 刷写流程做端到端验证。
 - 按 `Ctrl+C` 退出。
 
 ## 6. 测试通过 DoIP 烧写
@@ -280,3 +300,72 @@ build\nt\GCC\Loader\Loader.exe -d DOIP.224.244.224.245 -t 0x731 -r 0xe80 -c FBL 
 - Loader 不校验 UDS 响应的 SA，因此无需修改代码。
 
 可选：若希望不带 `-r/-t` 时默认走网关转发（而不是烧写网关自身），可在 `loader_cmd.cpp` 的 DOIP 分支按设备名区分默认值，例如设备名 `DOIP-CANBL.224.244.224.245` 时默认 `rxid = 0xe80`（CANBL 诊断仪）、`txid = 0x731`（`CAN_BL` 目标）。注意保留既有的 `0xbeef/0xdead` 默认值（第 6 节依赖）。不建议将 `toU32` 改为默认十六进制解析：`-s`（签名区偏移）、`-T`（超时）等参数同样使用它，会改变既有用法的行为，保持 `0x` 前缀约定即可。
+
+## 8. 启用 TLS 的构建与手动验证
+
+DoIPBL 支持 DoIP over TLS（TCP 13400 上的 TLS 1.x），SoAd V1（`--net` 默认）与 SoAd V2（`--net=TCPIPV2`）两条路径共用同一份配置与验证命令；协议细节见 [TLS.md](TLS.md) 与 [DoIP.md §3.3](DoIP.md#33-tls)。
+
+### 8.1 TLS 配置与构建
+
+启用 TLS 的关键配置与构建方式：
+
+- `DOIP_ENABLE_TLS=YES`（或编辑 `app/bootloader/config/Net/Network.json` 的 `"EnableTLS": true`）：使 DoIP 在 TCP 连接上走 TLS（编译开关 `USE_TLS`）；默认不设置该环境变量时为 `"EnableTLS": false`（明文 TCP）；
+- `app/bootloader/config/Net/TLS.json`：`Up: DoIP`、`SoConId: DOIP_TCP_APT`、`RxPduId: DOIP_RX_PID_TCP`、`Repeat: 3`，PEM 路径相对本目录解析，直接复用 NetApp 的 `app/app/config/Net/Cert/TLS0_ServerCerts.pem`、`TLS0_CasCerts.pem`、`TLS0_ServerKey.pem`；
+- `app/bootloader/main.c`：`TLS_Init(NULL)` 与 10 ms 周期调度 `TLS_MainFunction()`（`TLS_MAIN_FUNCTION_PERIOD=10`），由 `app/bootloader/SConscript` 生成并链接 `TLS` 库。
+
+在仓库根目录执行（先构建带 `-C` 参数的 `Loader`，再构建 `DoIPBL`；切换 V1/V2 时重新执行对应的 `scons --app=DoIPBL --gen` 以重新生成配置并链接）：
+
+```bash
+export PATH="/c/msys64/mingw64/bin:$PATH"   # Git Bash / MSYS2；Windows CMD 用 set PATH=C:\msys64\mingw64\bin;%PATH%
+export DOIP_ENABLE_TLS=YES                  # 打开 DoIPBL 的 TLS（不设置则为默认明文）
+scons --lib=AsOne
+scons --lib=IsoTp
+scons --app=Loader
+scons --app=DoIPBL                       # SoAd V1
+# 或 SoAd V2：
+scons --app=DoIPBL --net=TCPIPV2
+```
+
+生成结果可用 `grep -c "BEGIN CERTIFICATE" app/bootloader/config/Net/GEN/TLS_Cfg.c` 检查，应输出 `4`（服务器证书链 + CA 证书）；用 `strings build/nt/GCC/Loader/Loader.exe | grep "\[-C ca_pem\]"` 检查 Loader 已包含 `-C` 选项。
+
+### 8.2 手动验证（V1 / V2）
+
+按第 6.1–6.3 节准备好 `build/FlashDriverDummy.s19.sign` 与 `build/AppDummy.s19.A.sign`、`build/AppDummy.s19.B.sign` 后，在仓库根目录执行以下步骤（Windows 下确保 `C:\msys64\mingw64\bin` 与 `build\nt\GCC\one` 在 `PATH` 中，以提供 Loader 运行时 DLL）：
+
+1. 启动 DoIPBL（`AS_LOCAL_IP` 指定环回发现地址，`AS_LOG_TLSE=2` 打开 TLS 错误日志；调握手问题时可加 `AS_LOG_TLS=1 AS_LOG_SOAD=1`）：
+
+   ```bash
+   export PATH="/c/msys64/mingw64/bin:$PATH"
+   export AS_LOCAL_IP=172.18.0.1
+   export AS_LOG_TLSE=2
+   ./build/nt/GCC/DoIPBL/DoIPBL.exe > tmp/doipbl_tls.log 2>&1
+   ```
+
+   日志应出现 `bootloader build @ ...`、`Partition A is active`（或 B）、`Going to update Partition ...`、`TCPIPI :link up`，且**没有** `TLSE` / `mbedtls_ssl_handshake returned`。
+
+2. 烧写第一个分区（按步骤 1 日志中的 `Going to update Partition X` 选择 `.X.sign`，例如 `Going to update Partition B` 就用 `AppDummy.s19.B.sign`）：在另一个终端给 Loader 传 `-C app/app/config/Net/Cert/TLS0_CasCerts.pem`（与 DoIPBL 服务端同一份 CA 证书），加载流程与非 TLS 完全一致，只是 TCP 上先完成 TLS 握手再传 DoIP/UDS：
+
+   ```bash
+   export AS_LOCAL_IP=172.18.0.1
+   export PATH="/c/msys64/mingw64/bin:$PWD/build/nt/GCC/one:$PATH"
+   ./build/nt/GCC/Loader/Loader.exe -d DOIP.224.244.224.245 -c FBL -S crc32 \
+     -C app/app/config/Net/Cert/TLS0_CasCerts.pem \
+     -f build/FlashDriverDummy.s19.sign -a build/AppDummy.s19.B.sign
+   ```
+
+   成功标志：`DOIP default activated`、`Flash Driver is ready`、`programming Counter`、`app sampled CRC` 以及最后 8 个 `check integrity on section ...`，Loader 侧最后 `progress 100.00%`、每步 `PASS`；DoIPBL 日志中无 `SOADE`/`TLSE`/`DOIPE` 错误。
+
+3. 烧写另一个分区：每次烧写成功后会切换 A/B active 分区，因此先停止 DoIPBL 再重新启动（观察新日志中 active 分区已翻转、`Going to update Partition` 指向另一个分区），然后改 `-a` 为另一分区镜像再执行一次 Loader：
+
+   ```bash
+   # 重启 DoIPBL（同步骤 1，日志重定向到另一个文件），确认 "Going to update Partition A"
+   ./build/nt/GCC/Loader/Loader.exe -d DOIP.224.244.224.245 -c FBL -S crc32 \
+     -C app/app/config/Net/Cert/TLS0_CasCerts.pem \
+     -f build/FlashDriverDummy.s19.sign -a build/AppDummy.s19.A.sign
+   ```
+
+   同样应看到 `DOIP default activated`、`Flash Driver is ready`、`V2 sinature`、`app sampled CRC` 与 `check integrity on section 0..7`；结束后出现的 `INFO :DCM s3server timeout!` 属正常 S3Server 超时。
+
+4. 反向确认（可选）：去掉 `-C` 直接跑明文 TCP DoIP，应无法激活且 DoIPBL 日志出现 `TLSE :mbedtls_ssl_handshake returned -29184` 与 `DOIP_TCP0: fatal error, close`，证明链路确实经过 TLS 握手而非回退到明文。
+
+V1 与 V2 使用完全相同的 Loader 命令；两者差异仅在 `DoIPBL` 的构建参数（是否带 `--net=TCPIPV2`）与底层 SoAd/TcpIp 实现。

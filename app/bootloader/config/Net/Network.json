@@ -5,6 +5,7 @@
       "Name": "DoIp",
       "Class": "DoIp",
       "Discovery": "224.244.224.245:13400",
+      "EnableTLS": false,
       "MaxConnections": 3,
       "Targets": [
         { "Name": "P2P", "Address": "0xdead" },

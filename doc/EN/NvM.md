@@ -17,7 +17,7 @@ comments: true
 | Layer | Above Fee/Ea (via MemIf), below Dem/Dcm/application |
 | Configuration | `app/app/config/NvM/NvM.json` |
 | Generator | `tools/generator/NvM.py` -> `GEN/NvM_Cfg.c` / `GEN/NvM_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 NvM (subset) |
+| Standard | AUTOSAR CP R23-11 [SWS_NVRAMManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_NVRAMManager.pdf) (subset) |
 | Demo | `CanApp` + DCM routine `31 01 FEEF` (`NvM_TestStart`) |
 
 **Contents**

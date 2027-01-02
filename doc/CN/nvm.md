@@ -17,7 +17,7 @@ comments: true
 | 层级 | Fee/Ea（经 MemIf）之上，Dem/Dcm/应用之下 |
 | 配置 | `app/app/config/NvM/NvM.json` |
 | 生成器 | `tools/generator/NvM.py` -> `GEN/NvM_Cfg.c` / `GEN/NvM_Cfg.h` |
-| 标准 | AUTOSAR CP 4.4 NvM（子集） |
+| 标准 | AUTOSAR CP R23-11 [SWS_NVRAMManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_NVRAMManager.pdf)（子集） |
 | 演示 | `CanApp` + DCM 例程 `31 01 FEEF`（`NvM_TestStart`） |
 
 **目录**

@@ -17,8 +17,13 @@
       ret;                                                                                         \
     }                                                                                              \
   } while (0)
+#define DET_REPORT_RUNTIME_ERROR(ApiId, ErrorId)                                                   \
+  do {                                                                                             \
+    (void)Det_ReportRuntimeError(DET_THIS_MODULE_ID, 0, ApiId, ErrorId);                           \
+  } while (0)
 #else
 #define DET_VALIDATE(condition, ApiId, ErrorId, ret)
+#define DET_REPORT_RUNTIME_ERROR(ApiId, ErrorId)
 #endif
 /* ================================ [ TYPES     ] ============================================== */
 typedef struct Det_Config_s Det_ConfigType;

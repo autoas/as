@@ -10,3 +10,5 @@ class LibraryDoIP(Library):
         self.CPPPATH = ["$INFRAS", CWD, "$PduR_Cfg"]
         self.LIBS = ["SoAd", "MemPool"]
         self.source = objs
+        if GetOption("net").upper() == "TCPIPV2":
+            self.CPPDEFINES += ["USE_TCPIPV2"]

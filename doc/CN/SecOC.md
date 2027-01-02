@@ -18,7 +18,7 @@ comments: true
 | 配置文件 | `app/app/config/SecOC/SecOC.json` |
 | 代码生成器 | `tools/generator/SecOC.py` -> `GEN/SecOC_Cfg.c` / `GEN/SecOC_Cfg.h` |
 | 加密后端 | Csm `MAC_GENERATE` 作业（SecOC 内不含任何加密算法代码） |
-| 规范依据 | AUTOSAR CP R23-11 SecOC（代码注释标注 `@SWS_SecOC_*`） |
+| 规范依据 | AUTOSAR CP R23-11 [SWS_SecureOnboardCommunication](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_SecureOnboardCommunication.pdf) / [PRS_SecOcProtocol](https://www.autosar.org/fileadmin/standards/R23-11/FO/AUTOSAR_FO_PRS_SecOcProtocol.pdf)（代码注释标注 `@SWS_SecOC_*`） |
 | 示例 | `scons --app=SecOCDemoIfTx` / `SecOCDemoIfRx` / `SecOCDemoTpTx` / `SecOCDemoTpRx` |
 
 **目录**

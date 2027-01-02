@@ -10,6 +10,10 @@ class LibrarySomeIp(Library):
 
     def config(self):
         self.CPPDEFINES = []
+        if GetOption("net").upper() == "TCPIPV2":
+            # Hide the non-AUTOSAR SoAd control bypass; SoAdV2 has no
+            # SoAd_TakeControl/SoAd_ControlRecv/SoAd_SetTimeout.
+            self.CPPDEFINES += ["USE_TCPIPV2"]
         self.CPPPATH = ["$INFRAS", CWD]
         self.LIBS = ["SoAd", "MemPool", "OSAL"]
         self.source = objs

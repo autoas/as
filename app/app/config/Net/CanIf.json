@@ -3,6 +3,7 @@
   "Networks": [
     {
       "Name": "CAN0",
+      "NumHth": 2,
       "RxPdus": [
         { "Name": "GW_P2P_RX", "Id": "0x732", "Hoh": 0, "Up": "CanTp" },
         { "Name": "GW_P2A0_RX", "Id": "0x7D0", "Hoh": 0, "Up": "CanTp" },

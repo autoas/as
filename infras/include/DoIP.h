@@ -76,8 +76,12 @@ void DoIP_SoAdTpRxIndication(PduIdType rxPduId, Std_ReturnType result);
 BufReq_ReturnType DoIP_SoAdTpCopyRxData(PduIdType rxPduId, const PduInfoType *info,
                                         PduLengthType *bufferSizePtr);
 
-Std_ReturnType DoIP_HeaderIndication(PduIdType rxPduId, const PduInfoType *info,
-                                     uint32_t *payloadLength);
+/* @SWS_DoIP_00031, @SWS_DoIP_00032 */
+BufReq_ReturnType DoIP_SoAdTpCopyTxData(PduIdType id, const PduInfoType *info,
+                                        const RetryInfoType *retry,
+                                        PduLengthType *availableDataPtr);
+void DoIP_SoAdTpTxConfirmation(PduIdType id, Std_ReturnType result);
+
 void DoIP_RxIndication(PduIdType rxPduId, const PduInfoType *info);
 
 /* @SWS_DoIP_00039 */

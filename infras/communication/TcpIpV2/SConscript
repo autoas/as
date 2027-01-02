@@ -1,0 +1,15 @@
+from building import *
+
+CWD = GetCurrentDir()
+objs = Glob("*.c")
+
+
+@register_library
+class LibraryTcpIpV2(Library):
+    def config(self):
+        self.CPPPATH = ["$INFRAS", CWD, "$TcpIpV2_Cfg", "$EthIf_Cfg"]
+        self.LIBS = ["EthIf"]
+        self.source = objs
+        self.CPPDEFINES += ["USE_TCPIPV2"]
+        if GetOption("det") or IsBuildForHost():
+            self.CPPDEFINES += ["USE_DET"]

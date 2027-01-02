@@ -188,6 +188,8 @@ def Gen(cfgj):
         cfg = json.load(f)
     ProcSoAd(cfg, dir)
     source = Gen_Net(cfg, dir)
+    from .NetV2 import Gen_NetV2
+    source.update(Gen_NetV2(cfg, dir))
     if cfg.get("AntiTest", False):
         sourceAnti = GenAntiTestForSomeIp(cfgj)
         for name, src in sourceAnti.items():

@@ -17,7 +17,7 @@ comments: true
 | Layer | Between [ComM](ComM.md) (above) and [CanIf](CanIf.md) (below) |
 | Configuration | `app/app/config/Com/CanSM.json` |
 | Generator | `tools/generator/CanSM.py` -> `GEN/CanSM_Cfg.c` / `GEN/CanSM_Cfg.h` |
-| Standard | AUTOSAR CP 4.4 CanSM (subset) |
+| Standard | AUTOSAR CP 4.4 [SWS_CANStateManager](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_CANStateManager.pdf) (subset) |
 | Demo | `CanApp` (started via ComM in `EcuM_AL_EnterRUN()`) |
 
 **Contents**

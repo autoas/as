@@ -11,6 +11,7 @@
 #include "Std_Debug.h"
 #include "Std_Critical.h"
 #include "Sd.h"
+#include "NetMemApi.h"
 #include "mempool.h"
 #include <string.h>
 #ifdef USE_PCAP
@@ -51,7 +52,10 @@
 #define SOMEIP_CONFIG (someIpConfigPtr)
 
 #ifndef SOMEIP_TX_NOK_RETRY_MAX
-#define SOMEIP_TX_NOK_RETRY_MAX 3u
+/* Over TCP, SoAd holds Tx busy until the peer ACKs the whole chunk, which can
+ * take several RTTs when the peer receive window is small; allow enough main
+ * cycles for SOME/IP-TP segments to complete instead of aborting early. */
+#define SOMEIP_TX_NOK_RETRY_MAX 20u
 #endif
 
 #ifdef USE_PCAP
@@ -586,6 +590,12 @@ static Std_ReturnType SomeIp_SendNextTxTpEvtMsg(const SomeIp_ServerServiceType *
     ret = SomeIp_TransmitEvtMsg(config, event, data, len + 4, TRUE, list, var->SessionId);
     if (E_OK == ret) {
       var->Offset += len;
+#ifndef DISABLE_SOMEIP_TX_NOK_RETRY
+    } else if ((E_NOT_OK == ret) && (var->RetryCounter < SOMEIP_TX_NOK_RETRY_MAX)) {
+      var->RetryCounter++;
+      ASLOG(SOMEIPW, ("Tx TP EVT NOK, try %d\n", var->RetryCounter));
+      ret = E_OK;
+#endif
     } else {
       ASLOG(SOMEIPE, ("Tx TP EVT NOK\n"));
     }
@@ -808,6 +818,9 @@ static Std_ReturnType SomeIp_SendNotification(const SomeIp_ServerServiceType *co
       var->SessionId = sessionId;
       var->Offset = 0u;
       var->Length = req->Length;
+#ifndef DISABLE_SOMEIP_TX_NOK_RETRY
+      var->RetryCounter = 0u;
+#endif
       var->Timer = config->SeparationTime;
       ret = SomeIp_SendNextTxTpEvtMsg(config, event, var, list);
       if (E_OK == ret) {
@@ -1548,12 +1561,49 @@ static void SomeIp_MainClientOnClose(const SomeIp_ClientServiceType *config) {
   SomeIp_MainClientWaitResMsgOnClose(config);
 }
 
+static SomeIp_RxFrameContextType *SomeIp_GetRxFrame(PduIdType rxPduId) {
+  SomeIp_RxFrameContextType *frame = NULL;
+  uint16_t index;
+
+  if (rxPduId < SOMEIP_CONFIG->NumOfPIDs) {
+    index = SOMEIP_CONFIG->PID2ServiceMap[rxPduId];
+    if (index < SOMEIP_CONFIG->NumOfService) {
+      if (TRUE == SOMEIP_CONFIG->Services[index].IsServer) {
+        const SomeIp_ServerServiceType *ss =
+          (const SomeIp_ServerServiceType *)SOMEIP_CONFIG->Services[index].Service;
+        uint16_t conId = SOMEIP_CONFIG->PID2ServiceConnectionMap[rxPduId];
+        if (conId < ss->NumOfConnections) {
+          frame = &ss->Connections[conId].Context->RxFrame;
+        }
+      } else {
+        const SomeIp_ClientServiceType *cs =
+          (const SomeIp_ClientServiceType *)SOMEIP_CONFIG->Services[index].Service;
+        frame = &cs->Context->RxFrame;
+      }
+    }
+  }
+
+  return frame;
+}
+
+static void SomeIp_ResetRxFrame(SomeIp_RxFrameContextType *frame) {
+  if (NULL != frame->Data) {
+    Net_MemFree(frame->Data);
+    frame->Data = NULL;
+  }
+  frame->Length = 0u;
+  frame->Index = 0u;
+}
+
 static void SomeIp_ServerServiceModeChg(const SomeIp_ServerServiceType *service, uint16_t conId,
                                         SoAd_SoConModeType mode) {
   SomeIp_ServerConnectionContextType *context = service->Connections[conId].Context;
   uint16_t i;
   if (SOAD_SOCON_OFFLINE == mode) {
     SomeIp_MainServerOnClose(service, conId);
+    for (i = 0u; i < service->NumOfConnections; i++) {
+      SomeIp_ResetRxFrame(&service->Connections[i].Context->RxFrame);
+    }
     context->Online = FALSE;
     service->OnConnect(conId, FALSE);
     for (i = 0u; i < service->NumOfEvents; i++) {
@@ -1572,6 +1622,7 @@ static void SomeIp_ClientServiceModeChg(const SomeIp_ClientServiceType *service,
 
   if (SOAD_SOCON_OFFLINE == mode) {
     SomeIp_MainClientOnClose(service);
+    SomeIp_ResetRxFrame(&context->RxFrame);
     context->Online = FALSE;
     service->OnAvailability(FALSE);
   } else {
@@ -1615,6 +1666,7 @@ static Std_ReturnType SomeIp_HandleRxMsg(PduIdType rxPduId, SomeIp_MsgType *msg)
   return ret;
 }
 /* ================================ [ FUNCTIONS ] ============================================== */
+/* UDP IF Rx: each datagram is an atomic SOME/IP message (zero copy). */
 void SomeIp_RxIndication(PduIdType rxPduId, const PduInfoType *pduInfoPtr) {
   SomeIp_MsgType msg;
   Std_ReturnType ret;
@@ -1810,7 +1862,7 @@ void SomeIp_Init(const SomeIp_ConfigType *configPtr) {
 
 void SomeIp_MainFunction(void) {
   uint16_t i;
-  boolean bLinkedUp = TcpIp_IsLinkedUp();
+  boolean bLinkedUp = TCPIP_API(IsLinkedUp)();
   for (i = 0u; (TRUE == bLinkedUp) && (i < SOMEIP_CONFIG->NumOfService); i++) {
     if (TRUE == SOMEIP_CONFIG->Services[i].IsServer) {
       SomeIp_MainServer((const SomeIp_ServerServiceType *)SOMEIP_CONFIG->Services[i].Service);
@@ -1820,6 +1872,8 @@ void SomeIp_MainFunction(void) {
   }
 }
 
+#ifndef USE_TCPIPV2
+/* The non-AUTOSAR socket control bypass exists only for the lwIP-based SoAd. */
 Std_ReturnType SomeIp_ConnectionTakeControl(uint16_t serviceId, uint16_t conId) {
   Std_ReturnType ret = E_NOT_OK;
   const SomeIp_ServerServiceType *config;
@@ -1884,7 +1938,17 @@ Std_ReturnType SomeIp_ConnectionRxControl(uint16_t serviceId, uint16_t conId,
             PduInfo.SduDataPtr = buffer->Data;
             PduInfo.SduLength = buffer->Offset;
             PduInfo.MetaDataPtr = (uint8_t *)&RemoteAddr;
-            ret = SomeIp_HeaderIndication(connection->RxPduId, &PduInfo, &buffer->Length);
+            /* lwIP SoAd control bypass: parse the 16B SOME/IP header locally
+             * (payload length field is bytes 4..7, excluding the 8B header). */
+            if (PduInfo.SduLength < 8u) {
+              ASLOG(SOMEIPE, ("malformed SOMEIP message\n"));
+              ret = E_NOT_OK;
+            } else {
+              buffer->Length =
+                ((uint32_t)PduInfo.SduDataPtr[4] << 24) + ((uint32_t)PduInfo.SduDataPtr[5] << 16) +
+                ((uint32_t)PduInfo.SduDataPtr[6] << 8u) + (uint32_t)PduInfo.SduDataPtr[7];
+              ret = E_OK;
+            }
             if (E_OK == ret) {
               buffer->Length += 8; /* SOME/IP length field excludes the first 8 header bytes */
               if (buffer->Length > buffer->Size) {
@@ -1958,24 +2022,103 @@ Std_ReturnType SomeIp_ConnectionRxControl(uint16_t serviceId, uint16_t conId,
   }
   return ret;
 }
+#endif /* !USE_TCPIPV2 */
 
-Std_ReturnType SomeIp_HeaderIndication(PduIdType rxPduId, const PduInfoType *info,
-                                       uint32_t *payloadLength) {
-  Std_ReturnType ret = E_OK;
-  uint8_t *data = info->SduDataPtr;
-  (void)rxPduId;
+/* Lower-layer HeaderLen TP Rx: the lower layer owns
+ * message begin/end, delivers 8B for routing evaluation and then the remaining
+ * bytes reported through bufferSizePtr. */
+BufReq_ReturnType SomeIp_SoAdTpStartOfReception(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
+                                                PduLengthType tpSduLength,
+                                                PduLengthType *bufferSizePtr) {
+  BufReq_ReturnType ret = BUFREQ_E_NOT_OK;
+  SomeIp_RxFrameContextType *frame = SomeIp_GetRxFrame(rxPduId);
 
-  if (info->SduLength < 8u) {
-    ASLOG(SOMEIPE, ("malformed SOMEIP message\n"));
-    ret = E_NOT_OK;
-  }
-
-  if (E_OK == ret) {
-    *payloadLength =
-      ((uint32_t)data[4] << 24) + ((uint32_t)data[5] << 16) + ((uint32_t)data[6] << 8u) + data[7];
+  (void)pduInfoPtr;
+  (void)tpSduLength;
+  if ((NULL != frame) && (NULL != bufferSizePtr)) {
+    SomeIp_ResetRxFrame(frame);
+    *bufferSizePtr = 8u; /* bytes needed to evaluate routing (SOME/IP header) */
+    ret = BUFREQ_OK;
   }
 
   return ret;
+}
+
+BufReq_ReturnType SomeIp_SoAdTpCopyRxData(PduIdType rxPduId, const PduInfoType *pduInfoPtr,
+                                          PduLengthType *bufferSizePtr) {
+  BufReq_ReturnType ret = BUFREQ_E_NOT_OK;
+  SomeIp_RxFrameContextType *frame = SomeIp_GetRxFrame(rxPduId);
+  SomeIp_MsgType msg;
+  PduInfoType fullInfo;
+  Std_ReturnType stdRet;
+  uint32_t payloadLength;
+  uint16_t take;
+
+  if ((NULL != frame) && (NULL != pduInfoPtr) && (NULL != bufferSizePtr)) {
+    if ((0u == pduInfoPtr->SduLength) && (NULL != pduInfoPtr->SduDataPtr) &&
+        (8u == *bufferSizePtr)) {
+      /* HeaderLen contract: SoAd stages the first 8 bytes and passes them with
+       * SduLength=0, *bufferSizePtr=8u; parse SOME/IP Length and allocate. */
+      SomeIp_ResetRxFrame(frame);
+      payloadLength = ((uint32_t)pduInfoPtr->SduDataPtr[4] << 24) +
+                      ((uint32_t)pduInfoPtr->SduDataPtr[5] << 16) +
+                      ((uint32_t)pduInfoPtr->SduDataPtr[6] << 8u) +
+                      (uint32_t)pduInfoPtr->SduDataPtr[7];
+      frame->Length = 8u + payloadLength;
+      frame->Index = 0u;
+      if (NULL != pduInfoPtr->MetaDataPtr) {
+        frame->RemoteAddr = *(const TcpIp_SockAddrType *)pduInfoPtr->MetaDataPtr;
+      } else {
+        memset(&frame->RemoteAddr, 0, sizeof(frame->RemoteAddr));
+      }
+      frame->Data = (uint8_t *)Net_MemAlloc(frame->Length);
+      if (NULL == frame->Data) {
+        ASLOG(SOMEIPE, ("OoM for framed SOMEIP Rx %u\n", frame->Length));
+        *bufferSizePtr = 0u;
+      } else {
+        memcpy(frame->Data, pduInfoPtr->SduDataPtr, 8u);
+        frame->Index = 8u;
+        *bufferSizePtr = frame->Length - frame->Index;
+        ret = BUFREQ_OK;
+      }
+    } else if (0u == pduInfoPtr->SduLength) {
+      *bufferSizePtr = 8u;
+      ret = BUFREQ_OK;
+    } else if ((NULL != frame->Data) && (NULL != pduInfoPtr->SduDataPtr) &&
+               ((frame->Index + pduInfoPtr->SduLength) <= frame->Length)) {
+      take = (uint16_t)pduInfoPtr->SduLength;
+      memcpy(&frame->Data[frame->Index], pduInfoPtr->SduDataPtr, take);
+      frame->Index = (uint32_t)(frame->Index + take);
+      *bufferSizePtr = frame->Length - frame->Index;
+      ret = BUFREQ_OK;
+    } else {
+      ASLOG(SOMEIPE, ("framed SOMEIP Rx overflow\n"));
+      SomeIp_ResetRxFrame(frame);
+      *bufferSizePtr = 0u;
+    }
+    /* SoAd only calls TpRxIndication() once on socket close, so a complete
+     * framed message must be decoded and dispatched here (also for a message
+     * with zero payload whose Length is 8u). */
+    if ((BUFREQ_OK == ret) && (NULL != frame->Data) && (frame->Index >= frame->Length)) {
+      fullInfo.SduDataPtr = frame->Data;
+      fullInfo.SduLength = frame->Length;
+      fullInfo.MetaDataPtr = (uint8_t *)&frame->RemoteAddr;
+      stdRet = SomeIp_DecodeMsg(&fullInfo, &msg);
+      if (E_OK == stdRet) {
+        (void)SomeIp_HandleRxMsg(rxPduId, &msg);
+      } else {
+        ASLOG(SOMEIPE, ("TP message malformed\n"));
+      }
+      SomeIp_ResetRxFrame(frame);
+    }
+  }
+
+  return ret;
+}
+
+void SomeIp_SoAdTpRxIndication(PduIdType rxPduId, Std_ReturnType result) {
+  (void)rxPduId;
+  (void)result;
 }
 
 void SomeIp_GetVersionInfo(Std_VersionInfoType *versionInfo) {

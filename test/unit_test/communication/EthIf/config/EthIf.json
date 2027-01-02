@@ -1,0 +1,7 @@
+{
+  "Class": "EthIf",
+  "Controllers": [
+    {"Name": "ETHIF_CTRL_0", "EthIfCtrlIdx": 0, "EthCtrlIdx": 0, "PhysControllerIdx": 0, "MainFunctionPeriod": 1},
+    {"Name": "ETHIF_CTRL_1", "EthIfCtrlIdx": 1, "EthCtrlIdx": 1, "PhysControllerIdx": 1, "MainFunctionPeriod": 10}
+  ]
+}

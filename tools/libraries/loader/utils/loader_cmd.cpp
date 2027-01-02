@@ -30,7 +30,7 @@ static void Loader_SigintHandler(int sig) {
 static void Loader_Usage(char *prog) {
   printf("Loader_Usage: %s -a app_srecord_file [-f flash_driver_srecord_file] [-l 8|64 ] [-s range]"
          "[-S crc16|crc32] [-c choice] [-F funcAddr] [-n N_TA] [-s delayUs]\n"
-         "[-d device] [-p port] [-r rxid] [-t txid] [-b baudrate] [-V version]\n",
+         "[-d device] [-p port] [-r rxid] [-t txid] [-b baudrate] [-V version] [-C ca_pem]\n",
          prog);
 }
 static uint32_t Loader_ToU32(const char *strV) {
@@ -81,9 +81,11 @@ int main(int argc, char *argv[]) {
   Loader_Type *loader = NULL;
 
   IsoTp_ParameterType params;
+  const char *caPem = NULL;
 
+  memset(&params, 0, sizeof(params));
   opterr = 0;
-  while ((ch = getopt(argc, argv, "a:b:c:d:D:f:F:l:n:p:r:s:S:t:T:vV:")) != -1) {
+  while ((ch = getopt(argc, argv, "a:b:c:C:d:D:f:F:l:n:p:r:s:S:t:T:vV:")) != -1) {
     switch (ch) {
     case 'a':
       appSRecPath = optarg;
@@ -93,6 +95,9 @@ int main(int argc, char *argv[]) {
       break;
     case 'c':
       choice = optarg;
+      break;
+    case 'C':
+      caPem = optarg;
       break;
     case 'd':
       device = optarg;
@@ -252,6 +257,9 @@ int main(int argc, char *argv[]) {
     params.U.DoIP.SourceAddress = (uint32_t)rxid;
     params.U.DoIP.TargetAddress = (uint32_t)txid;
     params.U.DoIP.ActivationType = 0;
+    if (NULL != caPem) {
+      strncpy(params.U.DoIP.CAsPem, caPem, sizeof(params.U.DoIP.CAsPem) - 1);
+    }
   } else {
     printf("%s not supported\n", device);
     Loader_Usage(argv[0]);

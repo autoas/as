@@ -17,7 +17,7 @@ comments: true
 | 所处层次 | 由 [Com](Com.md) 内部调用的**库**，不是独立的协议栈层 |
 | 配置文件 | `app/app/config/E2E/E2E.json` + `Com.json` 中的 `"E2E"` 段 |
 | 代码生成器 | `tools/generator/E2E.py` -> `GEN/E2E_Cfg.c` / `GEN/E2E_Cfg.h`；callout 代码由 `tools/generator/Com.py` 生成 |
-| 规范依据 | AUTOSAR R23-11 PRS E2E Protocol（代码标注 `@PRS_E2E_*`），支持 P11 / P22 / P44 / P05 |
+| 规范依据 | AUTOSAR R23-11 [PRS_E2EProtocol](https://www.autosar.org/fileadmin/standards/R23-11/FO/AUTOSAR_FO_PRS_E2EProtocol.pdf) / [SWS_E2ELibrary](https://www.autosar.org/fileadmin/standards/R23-11/CP/AUTOSAR_CP_SWS_E2ELibrary.pdf)（代码标注 `@PRS_E2E_*`），支持 P11 / P22 / P44 / P05 |
 | 示例 | `scons --app=E2EDemoTx` / `E2EDemoRx` |
 
 **目录**
